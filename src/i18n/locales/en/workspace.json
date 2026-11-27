@@ -1,0 +1,131 @@
+{
+  "title": "Workspace",
+  "badge": { "demo": "Synthetic demo", "local": "Local file" },
+  "noCase": "No case loaded",
+  "topbar": {
+    "import": "Import",
+    "demoCase": "Demo case",
+    "export": "Export",
+    "patient": "Patient Mode",
+    "settings": "Settings",
+    "session": "Session",
+    "clearSession": "Clear session",
+    "clearSessionHint": "Unloads imported files and notes, reopens the demo",
+    "toggleSidebar": "Toggle side panel"
+  },
+  "export": {
+    "screenshot": "Screenshot (PNG)",
+    "glb": "Demo model (GLB)",
+    "glbDisabled": "Imported files are never re-exported. GLB export is available for the synthetic demo only.",
+    "glbFailed": "GLB export is not available right now.",
+    "notesJson": "Case notes (JSON)",
+    "notesTxt": "Case notes (TXT)",
+    "note": "Exports are not surgically accurate."
+  },
+  "tools": {
+    "select": "Select (V)",
+    "rotate": "Rotate (R)",
+    "pan": "Pan (P)",
+    "zoom": "Zoom (Z)",
+    "reset": "Reset camera (0)",
+    "front": "Front view (F)",
+    "side": "Side view (S)",
+    "top": "Top view (T)",
+    "grid": "Toggle grid (G)",
+    "fullscreen": "Fullscreen",
+    "measure": "Measurements — disabled: requires verified geometric scale",
+    "toolNames": { "select": "Select", "rotate": "Rotate", "pan": "Pan", "zoom": "Zoom" }
+  },
+  "layout": {
+    "label": "Layout",
+    "3d-focus": "3D Focus",
+    "quad": "Quad View",
+    "split": "Split View"
+  },
+  "slices": {
+    "axial": "Axial",
+    "coronal": "Coronal",
+    "sagittal": "Sagittal",
+    "emptyTitle": "No volumetric data",
+    "emptyBody": "3D surface models do not contain slice images.",
+    "future": "DICOM viewer & MPR — v0.3"
+  },
+  "overlay": {
+    "local": "Local file — not validated for clinical use"
+  },
+  "info": {
+    "title": "Case information",
+    "id": "Case ID",
+    "source": "Source",
+    "created": "Opened",
+    "objects": "Objects",
+    "visible": "Visible",
+    "teeth": "Mapped teeth",
+    "notes": "Notes",
+    "sourceDemo": "Synthetic demo (procedural geometry)",
+    "sourceImported": "Imported 3D model (local file)",
+    "syntheticNotice": "Synthetic demonstration anatomy — not patient data. No real patient information is used.",
+    "importedNotice": "This file was parsed in your browser. Mesh names come from the file; no anatomical labels are assigned automatically."
+  },
+  "tabs": { "anatomy": "Anatomy", "properties": "Properties", "ai": "AI Studio", "notes": "Notes" },
+  "tree": {
+    "search": "Filter objects",
+    "isolate": "Isolate",
+    "showAll": "Show all",
+    "resetVisibility": "Reset",
+    "resetVisibilityHint": "Restore the initial visibility of this case",
+    "hide": "Hide",
+    "show": "Show",
+    "empty": "No objects",
+    "noMatch": "No matching objects",
+    "meshes": "Meshes"
+  },
+  "chart": {
+    "title": "Dental chart (FDI)",
+    "upper": "Upper",
+    "lower": "Lower",
+    "note": "Absent or unmapped teeth are not a diagnosis.",
+    "unmapped": "No reliably mapped teeth in this model.",
+    "toothLabel": "Tooth {{fdi}}"
+  },
+  "props": {
+    "empty": "Nothing selected",
+    "emptyHint": "Select an object in the 3D view, the tree or the dental chart.",
+    "name": "Name",
+    "type": "Type",
+    "fdi": "FDI",
+    "source": "Source",
+    "synthetic": "Synthetic",
+    "yes": "Yes",
+    "no": "No",
+    "visible": "Visible",
+    "opacity": "Opacity",
+    "color": "Color",
+    "resetColor": "Reset color",
+    "isolate": "Isolate",
+    "types": { "jaw": "Jaw", "tooth-group": "Tooth group", "tooth": "Tooth", "structure": "Structure", "mesh": "Mesh" },
+    "sources": { "synthetic-demo": "Synthetic demo", "imported-file": "Imported file" }
+  },
+  "notes": {
+    "placeholder": "Add a note…",
+    "add": "Add note",
+    "linkTo": "Linked to: {{name}}",
+    "empty": "No notes yet",
+    "delete": "Delete note",
+    "hint": "Notes stay in this browser session."
+  },
+  "status": {
+    "prototype": "Research Prototype",
+    "mode": "Mode",
+    "modelLoaded": "Model loaded",
+    "modelLoading": "Model loading",
+    "objects": "{{count}} objects",
+    "fps": "{{fps}} FPS",
+    "localSession": "Local session"
+  },
+  "mobile": {
+    "title": "The workspace needs a larger screen",
+    "body": "The professional workspace is designed for desktop and tablet. On a phone, use Patient Mode — a simplified, touch-first 3D view.",
+    "cta": "Open Patient Mode"
+  }
+}

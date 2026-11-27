@@ -14,7 +14,7 @@
   "close": "Жабуу",
   "comingSoon": "Жакында",
   "notImplemented": "v0.1де жеткиликсиз",
-  "nav": { "home": "Башкы бет", "dashboard": "Панель", "workspace": "Иш чөйрөсү", "cases": "Изилдөөлөр", "patient": "Бейтап режими", "settings": "Жөндөөлөр" },
+  "nav": { "home": "Башкы бет", "dashboard": "Панель", "workspace": "Иш аймагы", "cases": "Изилдөөлөр", "patient": "Бейтап режими", "settings": "Жөндөөлөр" },
   "webglMissing": "Бул браузерде WebGL жеткиликсиз. 3D көрүнүш көрсөтүлбөйт.",
   "loading": "Жүктөлүүдө…"
 }

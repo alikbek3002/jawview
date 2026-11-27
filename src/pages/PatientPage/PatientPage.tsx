@@ -1,4 +1,5 @@
-// PLACEHOLDER — replaced by the owning agent.
+import { PatientMode } from '@/features/patient-mode/PatientMode';
+
 export default function PatientPage() {
-  return <div className="p-8 text-fg-2">Patient</div>;
+  return <PatientMode />;
 }

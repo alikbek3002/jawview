@@ -1,0 +1,25 @@
+{
+  "demoLabel": "AI demonstration — pre-segmented or synthetic anatomy. No neural network inference is performed.",
+  "sections": {
+    "segmentation": { "title": "Automatic Segmentation", "desc": "Separating structures in a volume" },
+    "toothId": { "title": "Tooth Identification", "desc": "Assigning FDI numbers to teeth" },
+    "bone": { "title": "Bone Separation", "desc": "Upper and lower jaw as separate objects" },
+    "quality": { "title": "Quality Assessment", "desc": "Checking input data before processing" },
+    "edge": { "title": "Edge AI", "desc": "Running models locally on the device" }
+  },
+  "status": { "demo": "Demo", "planned": "Planned" },
+  "run": "Run Demo Segmentation",
+  "unavailableImported": "Demo segmentation works only on the synthetic demo cases. Imported models are shown as they are; real segmentation requires a validated model (planned).",
+  "progress": "Progress",
+  "jobStatus": { "idle": "Idle", "preparing": "Preparing", "running": "Running", "completed": "Completed", "cancelled": "Cancelled", "error": "Error" },
+  "steps": {
+    "loading": "Loading demonstration case",
+    "preparing": "Preparing demonstration objects",
+    "revealing": "Revealing predefined anatomical layers",
+    "completed": "Demonstration completed"
+  },
+  "legend": "Predefined layers",
+  "groups": { "upper-jaw": "Upper jaw", "lower-jaw": "Lower jaw", "incisor": "Incisors", "canine": "Canines", "premolar": "Premolars", "molar": "Molars", "neutral": "General model" },
+  "restoreColors": "Restore original colors",
+  "footnote": "The layers shown already exist in the synthetic model. The demo illustrates the planned workflow only."
+}

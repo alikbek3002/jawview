@@ -1,0 +1,27 @@
+{
+  "title": "Patient Mode",
+  "back": "Back to Workspace",
+  "selected": "Selected",
+  "nothingSelected": "Tap a tooth or a jaw",
+  "tooth": "Tooth",
+  "educational": "General anatomy for education. Not a diagnosis or treatment advice — ask your doctor about your own case.",
+  "explain": {
+    "none": "Touch any part of the model to see its name and a short description. Use one finger to rotate and two fingers to zoom.",
+    "upperJaw": "The upper jaw (maxilla) is fixed to the skull. It holds the upper teeth and forms the roof of the mouth.",
+    "lowerJaw": "The lower jaw (mandible) is the only movable bone of the skull. It holds the lower teeth and moves when you talk and chew.",
+    "teeth": "An adult usually has 32 permanent teeth, 16 in each jaw. Different teeth have different shapes for different jobs.",
+    "incisor": "Incisors are the flat front teeth. They have a thin edge for biting and cutting food.",
+    "canine": "Canines are the pointed teeth at the corners of the mouth. They have the longest roots and help to grip and tear food.",
+    "premolar": "Premolars sit between the canines and molars. They have two cusps and help to crush and grind food.",
+    "molar": "Molars are the large back teeth with wide chewing surfaces. They do most of the grinding when you chew.",
+    "mesh": "This is a part of an imported 3D model. It has no anatomical label — your doctor can explain what it shows."
+  },
+  "view": { "upper": "Upper jaw", "lower": "Lower jaw", "all": "Show all" },
+  "reset": "Reset view",
+  "hint": { "rotate": "Drag to rotate", "zoom": "Pinch or scroll to zoom" },
+  "notes": {
+    "title": "Doctor's notes (demo)",
+    "sampleLabel": "Demo sample",
+    "sample": "Example note: here the doctor can leave a short explanation for the patient. This text is a placeholder, not a medical record."
+  }
+}

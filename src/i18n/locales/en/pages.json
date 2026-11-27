@@ -1,0 +1,54 @@
+{
+  "nav": { "label": "Application" },
+  "dashboard": {
+    "title": "Dashboard",
+    "subtitle": "Start from a synthetic demo case or open a 3D model from this device.",
+    "actions": {
+      "openWorkspace": { "title": "Open Workspace", "desc": "Continue with the current session" },
+      "import": { "title": "Import 3D Model", "desc": "GLB, GLTF or STL from this device" },
+      "demo": { "title": "Open Demo Case", "desc": "JV-DEMO-001 · full synthetic jaw" }
+    },
+    "recent": "Demo cases",
+    "allCases": "All cases",
+    "status": {
+      "title": "System status",
+      "webglLabel": "WebGL",
+      "browserLabel": "Browser",
+      "localLabel": "Local processing",
+      "dicomLabel": "DICOM engine",
+      "aiLabel": "AI engine",
+      "versionLabel": "Version",
+      "available": "{{v}} available",
+      "unavailable": "Not available",
+      "on": "On",
+      "planned": "Planned {{v}}",
+      "demoOnly": "Demo provider only"
+    }
+  },
+  "cases": {
+    "title": "Cases",
+    "subtitle": "Synthetic demonstration cases. Each opens the same generated anatomy with a different view.",
+    "synthetic": "Synthetic",
+    "cols": { "id": "ID", "title": "Case", "source": "Source", "objects": "Objects" },
+    "notice": "Real studies are not stored. Files you import stay in this browser tab only and are released when you clear the session or close the page."
+  },
+  "settings": {
+    "title": "Settings",
+    "general": "General",
+    "layout": "Workspace layout",
+    "layoutHint": "Applies to the current session",
+    "layouts": { "3d-focus": "3D Focus", "quad": "Quad", "split": "Split" },
+    "grid": "Show grid",
+    "axes": "Show axes",
+    "session": "Session",
+    "clear": "Clear session",
+    "clearHint": "Releases imported models and notes, reopens the demo case",
+    "cleared": "Session cleared",
+    "privacy": "Privacy",
+    "privacyText": "JawView runs entirely in your browser. The only value written to local storage is:",
+    "storedLang": "interface language",
+    "privacyNot": "Medical files, models and notes are never written to storage and never sent anywhere.",
+    "about": "About",
+    "docs": "Documentation in the repository:"
+  }
+}

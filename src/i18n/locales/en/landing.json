@@ -1,0 +1,90 @@
+{
+  "nav": { "label": "Main", "menu": "Menu", "product": "Product", "technology": "Technology", "doctors": "For Doctors", "patients": "For Patients" },
+  "hero": {
+    "title1": "Advanced medical imaging.",
+    "title2": "Accessible to everyone.",
+    "sub": "Transform dental imaging into interactive 3D anatomy. Explore, visualize and understand medical data through an intuitive digital workspace.",
+    "launch": "Launch JawView",
+    "demo": "Explore Demo",
+    "dragHint": "Drag to rotate"
+  },
+  "how": {
+    "title": "How it works",
+    "lead": "Three steps, all inside the browser. Nothing is installed and nothing is sent to a server.",
+    "steps": {
+      "import": { "title": "Import a local 3D model", "desc": "Open a GLB, GLTF or STL file from your device, or start from the synthetic demo jaw.", "meta": "GLB · GLTF · STL — DICOM planned" },
+      "explore": { "title": "Explore it in 3D", "desc": "Rotate, zoom and pan. Select a jaw or a single tooth, hide what is in the way, adjust opacity.", "meta": "Object tree · FDI chart · camera presets" },
+      "explain": { "title": "Explain it to the patient", "desc": "Switch to Patient Mode: a simplified, touch-friendly view with plain-language descriptions.", "meta": "Works on phones and tablets" }
+    }
+  },
+  "anatomy": {
+    "title": "Interactive 3D anatomy",
+    "lead": "The demo model is generated in code: separate upper and lower jaws and 32 individually selectable teeth. Every interaction in the workspace is real — no pre-rendered video.",
+    "items": {
+      "rotate": { "k": "Navigate", "v": "360° rotation, zoom, pan, smooth camera presets" },
+      "select": { "k": "Select", "v": "Click in 3D or in the object list — both stay in sync" },
+      "isolate": { "k": "Isolate", "v": "Show one structure, hide or restore everything else" },
+      "opacity": { "k": "Opacity", "v": "Look through the bone to see the teeth" },
+      "chart": { "k": "Dental chart", "v": "FDI numbering for the synthetic demo teeth" }
+    },
+    "fdi": "FDI numbering used in the demo"
+  },
+  "ai": {
+    "title": "AI-assisted visualization",
+    "lead": "The goal is automatic separation of bone and teeth from CT/CBCT volumes. This is research for future versions — in v0.1 the AI Studio only demonstrates the workflow on pre-segmented synthetic anatomy.",
+    "badge": "Future · research",
+    "pipeline": { "volume": "CT / CBCT volume", "segment": "Segmentation", "identify": "Tooth identification", "surface": "3D surfaces", "review": "Doctor review" },
+    "status": { "volume": "Planned v0.3", "segment": "Planned v0.4", "identify": "Planned v0.4", "surface": "Planned v0.4", "review": "Always required" },
+    "note": "No neural network runs in this version. We do not publish accuracy figures until a model has been validated on real, properly consented data."
+  },
+  "privacy": {
+    "title": "Privacy by design",
+    "lead": "Medical data is sensitive. JawView is built so that it never needs to leave the device.",
+    "items": {
+      "local": { "title": "Local processing", "desc": "Models are parsed and rendered in your browser." },
+      "uploads": { "title": "No uploads", "desc": "There is no server that receives files." },
+      "analytics": { "title": "No analytics", "desc": "No third-party trackers or telemetry." },
+      "accounts": { "title": "No accounts", "desc": "No registration, no personal data collected." },
+      "storage": { "title": "Only UI preferences are stored", "desc": "The selected language is kept locally. Medical files are never stored." }
+    }
+  },
+  "audience": {
+    "title": "Built for doctors and patients",
+    "doctors": {
+      "title": "For doctors",
+      "lead": "A dense workspace for looking at a model from every side.",
+      "items": { "a": "Object tree, FDI chart and properties in one view", "b": "Local notes attached to the case", "c": "Screenshots and notes export" },
+      "cta": "Open the workspace"
+    },
+    "patients": {
+      "title": "For patients",
+      "lead": "A calm, simple view to understand what the doctor is talking about.",
+      "items": { "a": "Large model, touch gestures", "b": "Plain-language descriptions of each part", "c": "No diagnoses, no automated advice" },
+      "cta": "Open Patient Mode"
+    }
+  },
+  "tech": {
+    "title": "Research and technology",
+    "lead": "An open, browser-only stack. Each next step is gated by validation, not by a release date.",
+    "stackTitle": "Stack",
+    "planned": "Planned",
+    "stack": {
+      "react": { "k": "Interface", "v": "React · TypeScript · Vite" },
+      "three": { "k": "3D rendering", "v": "Three.js · React Three Fiber" },
+      "state": { "k": "State", "v": "Zustand" },
+      "i18n": { "k": "Languages", "v": "English · Русский · Кыргызча" },
+      "dicom": { "k": "Medical imaging", "v": "DICOM · Cornerstone3D" },
+      "ai": { "k": "Segmentation", "v": "nnU-Net · ONNX Runtime Web" }
+    },
+    "roadmapTitle": "Roadmap",
+    "roadmap": {
+      "v01": { "v": "v0.1", "title": "Interactive prototype", "desc": "Synthetic 3D jaw, workspace, patient mode, local import." },
+      "v02": { "v": "v0.2", "title": "Medical image import", "desc": "Robust import of more 3D and image formats." },
+      "v03": { "v": "v0.3", "title": "DICOM viewer and MPR", "desc": "Study/series handling, slice views, volume rendering." },
+      "v04": { "v": "v0.4", "title": "Real AI segmentation", "desc": "Validated model for bone and teeth, run locally." },
+      "v05": { "v": "v0.5", "title": "Edge AI research", "desc": "Measuring speed and memory on ordinary hardware." },
+      "v06": { "v": "v0.6", "title": "Controlled pilot", "desc": "Limited use with clinicians under an approved protocol." }
+    }
+  },
+  "footer": { "country": "Kyrgyzstan" }
+}

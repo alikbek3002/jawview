@@ -1,0 +1,36 @@
+{
+  "title": "Import Center",
+  "subtitle": "Open a 3D model from this device. Files are parsed in your browser and never uploaded.",
+  "drop": "Drop files here",
+  "or": "or",
+  "browse": "Browse files",
+  "formats": "Supported formats",
+  "formatGlb": "GLB — binary glTF",
+  "formatGltf": "GLTF — with .bin and texture files selected together",
+  "formatStl": "STL — binary or ASCII",
+  "dicomFuture": "DICOM / ZIP — DICOM processing — coming in the next research build.",
+  "maxSize": "Up to {{size}} MB",
+  "files": "Selected files",
+  "remove": "Remove",
+  "clear": "Clear list",
+  "noFiles": "No files selected",
+  "status": {
+    "idle": "Ready",
+    "validating": "Validating…",
+    "loading": "Loading model…",
+    "success": "Model loaded",
+    "error": "Import failed"
+  },
+  "warning": "Imported models are shown as-is. No anatomical labels or tooth numbers are assigned automatically.",
+  "errors": {
+    "unsupported-format": "Unsupported file format. Use GLB, GLTF or STL.",
+    "dicom-not-yet": "DICOM processing — coming in the next research build.",
+    "image-not-3d": "Images (JPG, PNG…) are not 3D models and cannot be turned into 3D anatomy.",
+    "too-large": "The file is too large for this prototype (limit {{size}} MB).",
+    "missing-resources": "The GLTF file references resources that were not selected. Select the .gltf together with its .bin and textures.",
+    "parse-failed": "The file could not be read. It may be damaged or in an unsupported variant.",
+    "empty-model": "The file contains no meshes.",
+    "cancelled": "Import cancelled.",
+    "unknown": "Unexpected error while importing."
+  }
+}

@@ -1,0 +1,104 @@
+# JawView — notes for Claude Code and contributors
+
+JawView is a browser-only **research prototype** (v0.1) by Aalam Team (Bishkek, Kyrgyzstan)
+for exploring dental / maxillofacial anatomy in interactive 3D. It is **not a medical device**,
+does not diagnose, and does not produce or reconstruct medical images in v0.1.
+
+The full product brief is [docs/SPEC.md](docs/SPEC.md). Read it before changing behaviour.
+
+## Commands
+
+```bash
+npm install
+npm run dev          # Vite dev server (http://localhost:5173)
+npm run typecheck    # tsc -b, strict
+npm run lint         # oxlint src
+npm run build        # typecheck + production build
+npm test             # Vitest unit tests (tests/unit)
+npm run test:e2e     # Playwright (starts Vite on :5180 itself)
+npx playwright install chromium   # once per machine
+```
+
+Open the dev server via `localhost`, not `127.0.0.1`.
+
+## Stack
+
+React 19 + TypeScript (strict) + Vite 8 + Tailwind 4 · three 0.187 + @react-three/fiber 9 +
+@react-three/drei 10 · zustand 5 · react-router 7 · i18next / react-i18next · lucide-react ·
+Vitest 5 + Playwright. Do **not** add Cornerstone3D, VTK.js, ONNX Runtime or any backend
+in v0.1 — they are documented as future work only.
+
+## Architecture rules
+
+Layers are separated; a lower layer never imports a higher one.
+
+| Layer | Folder | May contain |
+|---|---|---|
+| Types | `src/types/` | domain contracts (`AnatomyObject`, `JawCase`, `SegmentationJob`) |
+| Data | `src/data/` | synthetic demo anatomy and demo case presets |
+| State | `src/stores/` | zustand stores — plain serialisable data only |
+| Engines | `src/engines/geometry`, `imaging`, `segmentation` | file parsing, procedural geometry, AI providers — no React |
+| Services | `src/services/sceneRegistry.ts` | live Three.js objects (GPU resources) |
+| Features | `src/features/*` | one folder per feature (viewer3d, anatomy, dental-chart, import-center, ai-studio, case-notes, export, patient-mode, workspace) |
+| Pages | `src/pages/*` | route composition only |
+
+- **GPU objects never go into React or zustand state.** Meshes, materials, textures, renderer,
+  scene and camera live in `sceneRegistry`. Stores hold ids, visibility, opacity, colour.
+- `caseStore` is the single source of truth for anatomy state; the 3D scene, tree, dental
+  chart, properties panel and patient mode all read/write it. Selection is synced both ways.
+- Camera moves are **requests** (`viewerStore.requestCameraPreset`) with an incrementing
+  nonce, so pressing the same preset twice still animates.
+- No React state updates inside `useFrame`. FPS is shown only when actually measured.
+- Dispose geometry, materials, textures and Object URLs when a case is replaced.
+- Heavy routes/components are lazy-loaded.
+
+## i18n
+
+EN (primary), RU, KG. **Every UI string goes through i18next.** Each feature owns one
+namespace file per language: `src/i18n/locales/{en,ru,kg}/<feature>.json`; the file name is
+the top-level key (`t('workspace.topbar.import')`). Add a key to all three files at once —
+`tests/unit/i18n.test.ts` fails otherwise. Uncertain Kyrgyz medical terms go into
+[docs/KG_TERMS_REVIEW.md](docs/KG_TERMS_REVIEW.md).
+
+## Medical and honesty constraints (non-negotiable)
+
+- **Never present demo / synthetic data as real medical results.** The demo jaw is procedural
+  geometry generated in code and is labelled "Synthetic demonstration anatomy — not patient data."
+- The AI Studio runs a **demonstration** (`DemoSegmentationProvider`) that reveals predefined
+  objects. It must say that no neural network inference is performed. No confidence scores,
+  Dice, accuracy figures or diagnoses anywhere.
+- FDI numbers only on teeth we generate ourselves. Imported meshes are generic `mesh` objects
+  without clinical ids.
+- Missing teeth on the chart are "not mapped", never a diagnosis.
+- DICOM / ZIP imports show "coming in the next research build" — never fake a reconstruction.
+  JPG/PNG never become 3D anatomy.
+- No measurements in mm until scale and geometric accuracy are verified.
+- Never claim certification, clinical validation, proven safety, customers, partners or
+  accuracy numbers. Visible disclaimer: "Research prototype. Not intended for diagnosis or
+  clinical decision-making."
+
+## Privacy rules
+
+- Everything runs locally in the browser. Files are read with the File API and never uploaded.
+- No analytics, no third-party requests, no cloud storage, no LLM/AI API calls with user files.
+- localStorage holds UI preferences only (language). Never medical files or notes content.
+- `.gitignore` blocks DICOM/NIfTI/NRRD, `private/`, `patient-data/`, archives and `.env`.
+  Do not commit real patient data, even anonymised.
+- An e2e test asserts that the import flow makes no requests to non-localhost origins.
+
+## Dev standards
+
+- TypeScript strict, no `any` in `src/` except at well-commented boundaries.
+- No decorative buttons: a control either works or is disabled with an explanation tooltip.
+- Do not hide build or type errors; do not claim a feature works without running it.
+- New dependencies need a reason and an entry in [docs/ASSET_LICENSES.md](docs/ASSET_LICENSES.md).
+- Stable `data-testid`s are part of the e2e contract (see `tests/e2e/main.spec.ts`).
+- Dev builds expose `window.__jawview = { caseStore, viewerStore }` for tests and debugging.
+
+## Docs map
+
+README · [PRODUCT_VISION](docs/PRODUCT_VISION.md) · [ARCHITECTURE](docs/ARCHITECTURE.md) ·
+[ROADMAP](docs/ROADMAP.md) · [DICOM_INTEGRATION](docs/DICOM_INTEGRATION.md) ·
+[AI_INTEGRATION](docs/AI_INTEGRATION.md) · [ASSET_LICENSES](docs/ASSET_LICENSES.md) ·
+[RESEARCH_PLAN](docs/RESEARCH_PLAN.md) · [PERFORMANCE](docs/PERFORMANCE.md) ·
+[DEMO_SCRIPT](docs/DEMO_SCRIPT.md) · [KG_TERMS_REVIEW](docs/KG_TERMS_REVIEW.md)

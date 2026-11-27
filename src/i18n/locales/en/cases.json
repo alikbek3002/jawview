@@ -1,0 +1,5 @@
+{
+  "full": { "title": "Full Jaw Anatomy", "desc": "Upper and lower jaws with all 32 synthetic teeth." },
+  "mandible": { "title": "Mandibular Anatomy", "desc": "Lower jaw and lower teeth, front view." },
+  "teeth": { "title": "Individual Teeth Exploration", "desc": "Teeth only, viewed from above, tooth 36 selected." }
+}

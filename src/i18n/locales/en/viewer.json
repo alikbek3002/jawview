@@ -1,0 +1,7 @@
+{
+  "webgl": "3D view is unavailable: this browser or device does not support WebGL. Try a recent Chrome, Edge, Firefox or Safari with hardware acceleration enabled.",
+  "error": "The 3D view stopped because of an error. Reload the page or open the demo case again.",
+  "importedMissing": "The imported model is no longer in memory. Import the file again or open a demo case.",
+  "syntheticLabel": "Synthetic demonstration anatomy — not patient data.",
+  "loading": "Preparing 3D view…"
+}
