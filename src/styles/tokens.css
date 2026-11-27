@@ -1,0 +1,37 @@
+/*
+ * JawView design tokens. Dark theme is default; a light theme can be added
+ * by redefining the same variables under [data-theme="light"].
+ * Tailwind utilities map to these via @theme in index.css (bg-bg, text-fg, border-line, ...).
+ */
+:root {
+  /* color */
+  --jv-bg: #0b1118;
+  --jv-bg-2: #101923;
+  --jv-panel: #141f2b;
+  --jv-panel-hover: #1a2836;
+  --jv-line: #263545;
+  --jv-accent: #43d9ba;
+  --jv-accent-2: #38a9c4;
+  --jv-fg: #eaf1f7;
+  --jv-fg-2: #8c9dad;
+  --jv-fg-3: #5d6e7e;
+  --jv-warn: #e5b567;
+  --jv-error: #ef7272;
+
+  /* radius */
+  --jv-r-sm: 4px;
+  --jv-r-md: 6px;
+  --jv-r-lg: 10px;
+
+  /* sizing */
+  --jv-topbar-h: 56px;
+  --jv-toolbar-w: 52px;
+  --jv-sidebar-w: 288px;
+  --jv-statusbar-h: 28px;
+
+  /* type */
+  --jv-font: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  --jv-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, ui-monospace, monospace;
+
+  color-scheme: dark;
+}

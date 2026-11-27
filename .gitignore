@@ -1,0 +1,31 @@
+node_modules
+dist
+dist-ssr
+*.local
+.env
+.env.*
+!.env.example
+*.log
+coverage
+test-results
+playwright-report
+.vite
+.DS_Store
+.idea
+.vscode/*
+!.vscode/extensions.json
+
+# Medical / private data must never be committed
+private/
+patient-data/
+data/private/
+**/*.dcm
+**/*.DCM
+**/*.nii
+**/*.nii.gz
+**/*.nrrd
+**/DICOM/
+*.zip
+# user-imported models dropped locally for testing
+imports/
+public/models/private/

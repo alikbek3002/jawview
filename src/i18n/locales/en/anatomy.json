@@ -1,0 +1,2 @@
+{ "upperJaw": "Upper Jaw", "lowerJaw": "Lower Jaw", "upperTeeth": "Upper Teeth", "lowerTeeth": "Lower Teeth",
+  "tooth": { "incisor-central": "Central incisor", "incisor-lateral": "Lateral incisor", "canine": "Canine", "premolar": "Premolar", "molar": "Molar" } }

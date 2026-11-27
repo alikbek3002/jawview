@@ -1,0 +1,2 @@
+{ "upperJaw": "Верхняя челюсть", "lowerJaw": "Нижняя челюсть", "upperTeeth": "Верхние зубы", "lowerTeeth": "Нижние зубы",
+  "tooth": { "incisor-central": "Центральный резец", "incisor-lateral": "Боковой резец", "canine": "Клык", "premolar": "Премоляр", "molar": "Моляр" } }
