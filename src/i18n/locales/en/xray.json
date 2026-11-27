@@ -1,0 +1,118 @@
+{
+  "title": "X-ray → 3D",
+  "disclaimer": "Estimated 3D from a 2D X-ray — not a measured reconstruction. Not for diagnosis, surgery or measurements.",
+  "steps": {
+    "label": "Steps",
+    "load": "Load X-ray",
+    "calibrate": "Calibrate",
+    "annotate": "Annotate",
+    "result": "3D result"
+  },
+  "nav": {
+    "workspace": "Workspace",
+    "discard": "Discard image",
+    "back": "Back",
+    "toAnnotate": "Annotate teeth",
+    "toResult": "View 3D"
+  },
+  "image": {
+    "alt": "Panoramic X-ray",
+    "synthetic": "Synthetic sample"
+  },
+  "load": {
+    "title": "Estimated 3D from a panoramic X-ray",
+    "lead": "Load a panoramic (OPG) image. You mark the arch and the teeth on it; JawView personalises a template jaw from your annotation. CBCT is not required.",
+    "drop": "Drop a panoramic X-ray here",
+    "formats": "PNG, JPG or WebP · up to {{size}} MB",
+    "browse": "Choose image",
+    "sampleText": "No image at hand? Use a generated sample radiograph with two missing teeth, an implant and a crown.",
+    "sample": "Use synthetic sample",
+    "how": {
+      "1": "Align the guides with the arch ends, the occlusal plane and the root apices.",
+      "2": "Mark each tooth: present, missing, implant or crown. Adjust roots and arch shape.",
+      "3": "See the estimated 3D update live, then open it in the workspace."
+    },
+    "privacy": "The image stays in this browser tab's memory. It is never uploaded or saved, and is gone after a reload."
+  },
+  "errors": {
+    "too-large": "The image is too large (limit {{size}} MB).",
+    "dicom-not-supported": "DICOM files are not supported here yet. Export the panoramic image as PNG or JPG.",
+    "unsupported-type": "Unsupported file. Use a PNG, JPG or WebP image of a panoramic X-ray.",
+    "decode-failed": "The image could not be read. It may be damaged.",
+    "unknown": "Something went wrong while loading the image."
+  },
+  "calibrate": {
+    "title": "Calibrate the guides",
+    "body": "Drag the lines on the image. The tooth grid in the next step is placed between them, so a rough fit is enough.",
+    "reset": "Reset guides",
+    "guides": {
+      "left": "Arch end (patient right)",
+      "right": "Arch end (patient left)",
+      "occlusalY": "Occlusal plane",
+      "upperApexY": "Upper apices",
+      "lowerApexY": "Lower apices"
+    },
+    "hints": {
+      "left": "distal surface of the last tooth on the image left",
+      "right": "distal surface of the last tooth on the image right",
+      "occlusalY": "where upper and lower teeth meet",
+      "upperApexY": "approximate level of upper root tips",
+      "lowerApexY": "approximate level of lower root tips"
+    }
+  },
+  "annotate": {
+    "brush": "Tooth status",
+    "cycle": "Cycle",
+    "cycleHint": "Click a tooth on the image to cycle: present → missing → implant → crown.",
+    "brushHint": "Click teeth on the image to apply this status.",
+    "toothTitle": "Tooth {{fdi}}",
+    "noTooth": "Tooth",
+    "noToothHint": "Select a tooth on the image to adjust its root length and tilt.",
+    "toothAria": "Tooth {{fdi}}: {{status}}"
+  },
+  "status": {
+    "present": "Present",
+    "missing": "Missing",
+    "implant": "Implant",
+    "crown": "Crown"
+  },
+  "params": {
+    "title": "Arch shape",
+    "archWidth": "Arch width",
+    "archDepth": "Arch depth",
+    "boneHeight": "Bone height",
+    "rootScale": "Root length",
+    "tilt": "Tilt (crown to distal)"
+  },
+  "origin": {
+    "label": "Values from",
+    "template": "template",
+    "manual": "your annotation",
+    "model": "neural model",
+    "modelCount": "Teeth suggested by the model: {{n}}. Review each one.",
+    "modelLegend": "from model"
+  },
+  "neural": {
+    "title": "Automatic annotation",
+    "detect": "Auto-detect with neural model",
+    "fallbackUnavailable": "The neural model is not available in this build.",
+    "note": "A model suggestion is a starting point for your annotation, not a finding.",
+    "result": {
+      "ok": "Model suggestions applied — marked with a dot. Check every tooth.",
+      "notModel": "The model returned no suggestion. Annotate manually.",
+      "error": "The model failed to run on this image. Annotate manually."
+    }
+  },
+  "result": {
+    "label": "Estimated from X-ray — not measured",
+    "title": "Estimated 3D",
+    "body": "A template jaw personalised from your annotation. Depth, bone thickness and canals are not recovered from a 2D image. Edits update the 3D live.",
+    "openWorkspace": "Open in Workspace",
+    "patient": "Patient view"
+  },
+  "phone": {
+    "body": "On a phone you can preview the flow with a synthetic sample. Annotation needs a larger screen.",
+    "build": "Build estimated 3D",
+    "desktop": "Use a desktop or tablet to calibrate and annotate your own X-ray."
+  }
+}

@@ -32,5 +32,10 @@
     "empty-model": "The file contains no meshes.",
     "cancelled": "Import cancelled.",
     "unknown": "Unexpected error while importing."
+  },
+  "xray": {
+    "notModel": "An image is not a 3D model and is not opened as one. A panoramic X-ray can instead seed an estimated 3D.",
+    "action": "Build estimated 3D from this X-ray",
+    "hint": "Estimated from a 2D image — not a measured reconstruction. Not for diagnosis."
   }
 }

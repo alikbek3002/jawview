@@ -29,3 +29,7 @@ data/private/
 # user-imported models dropped locally for testing
 imports/
 public/models/private/
+# neural weights are distributed separately after licence review (manifest stays in git)
+public/models/xray/*.onnx
+research/xray2d3d/runs/
+research/xray2d3d/data/

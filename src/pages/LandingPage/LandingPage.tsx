@@ -1,7 +1,7 @@
-import { lazy, Suspense, useState, type ReactNode } from 'react';
+import { Fragment, lazy, Suspense, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, Check, Menu, X, Minus } from 'lucide-react';
+import { ArrowRight, Check, Menu, X, Minus, ScanLine } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { FDI_LOWER, FDI_UPPER } from '@/data/demoAnatomy';
@@ -16,6 +16,7 @@ const NAV = [
 ] as const;
 
 const ROADMAP = ['v01', 'v02', 'v03', 'v04', 'v05', 'v06'] as const;
+const XRAY_STEPS = ['load', 'calibrate', 'annotate', 'generate'] as const;
 const STACK = ['react', 'three', 'state', 'i18n', 'dicom', 'ai'] as const;
 
 function SectionHead({ index, title, lead }: { index: string; title: string; lead?: string }) {
@@ -60,6 +61,159 @@ function FdiStrip() {
         </div>
       ))}
     </div>
+  );
+}
+
+/** Schematic of the X-ray → 3D flow: panoramic → per-tooth annotation → parametric arch. Not real data. */
+function XrayFlowDiagram() {
+  const { t } = useTranslation();
+  const teeth = Array.from({ length: 14 }, (_, i) => i);
+  const panels = [
+    {
+      key: 'pano',
+      svg: (
+        <svg viewBox="0 0 160 90" className="h-full w-full" aria-hidden>
+          <rect x="2" y="2" width="156" height="86" rx="4" className="fill-bg stroke-line" />
+          <path d="M14 48 Q80 12 146 48" fill="none" className="stroke-fg-3" strokeDasharray="2 3" />
+          {teeth.map((i) => {
+            const x = 22 + i * 8.9;
+            const lift = Math.sin((i / 13) * Math.PI) * 9;
+            return (
+              <g key={i} className="fill-fg-2/70">
+                <rect x={x} y={34 - lift} width="6" height="12" rx="1.5" />
+                <rect x={x} y={50 - lift} width="6" height="12" rx="1.5" />
+              </g>
+            );
+          })}
+          <line x1="12" y1="48" x2="148" y2="48" className="stroke-accent" strokeWidth="0.8" />
+        </svg>
+      ),
+    },
+    {
+      key: 'annot',
+      svg: (
+        <svg viewBox="0 0 160 90" className="h-full w-full" aria-hidden>
+          <rect x="2" y="2" width="156" height="86" rx="4" className="fill-bg stroke-line" />
+          {[0, 1].map((r) =>
+            Array.from({ length: 8 }, (_, i) => {
+              const status = (r === 0 && i === 2) ? 'missing' : (r === 1 && i === 5) ? 'implant' : 'present';
+              const x = 14 + i * 17.5;
+              const y = 22 + r * 28;
+              return (
+                <g key={`${r}-${i}`}>
+                  <rect
+                    x={x}
+                    y={y}
+                    width="14"
+                    height="18"
+                    rx="2"
+                    className={status === 'implant' ? 'fill-none stroke-accent' : status === 'missing' ? 'fill-none stroke-fg-3' : 'fill-fg-2/30 stroke-line'}
+                    strokeDasharray={status === 'missing' ? '2 2' : undefined}
+                  />
+                  {status === 'implant' && <line x1={x + 7} y1={y + 3} x2={x + 7} y2={y + 15} className="stroke-accent" strokeWidth="1.5" />}
+                </g>
+              );
+            }),
+          )}
+        </svg>
+      ),
+    },
+    {
+      key: 'model',
+      svg: (
+        <svg viewBox="0 0 160 90" className="h-full w-full" aria-hidden>
+          <rect x="2" y="2" width="156" height="86" rx="4" className="fill-bg stroke-line" />
+          <path d="M30 78 Q30 16 80 16 Q130 16 130 78" fill="none" className="stroke-fg-3" strokeWidth="10" strokeOpacity="0.25" />
+          {teeth.map((i) => {
+            const a = Math.PI * (0.05 + (i / 13) * 0.9);
+            const cx = 80 - Math.cos(a) * 50;
+            const cy = 78 - Math.sin(a) * 60;
+            return <ellipse key={i} cx={cx} cy={cy} rx="4" ry="3.4" className={i === 9 ? 'fill-accent' : 'fill-fg-2/80'} />;
+          })}
+        </svg>
+      ),
+    },
+  ] as const;
+
+  return (
+    <figure className="m-0" aria-label={t('landing.xray.diagram.label')}>
+      <div className="flex items-start">
+        {panels.map((p, i) => (
+          <Fragment key={p.key}>
+            <div className="min-w-0 flex-1">
+              <div className="aspect-[16/9] rounded-md border border-line bg-bg-2 p-1 sm:p-1.5">{p.svg}</div>
+              <div className="mt-1.5 truncate font-mono text-[10.5px] text-fg-3 sm:text-[11px]">{t(`landing.xray.diagram.${p.key}`)}</div>
+            </div>
+            {i < panels.length - 1 && <ArrowRight size={14} className="mx-1 mt-[7%] shrink-0 text-fg-3 sm:mx-2" aria-hidden />}
+          </Fragment>
+        ))}
+      </div>
+    </figure>
+  );
+}
+
+function XraySection() {
+  const { t } = useTranslation();
+  return (
+    <Section id="xray">
+      <div className="flex flex-wrap items-start justify-between gap-6">
+        <SectionHead index="01" title={t('landing.xray.title')} lead={t('landing.xray.lead')} />
+        <Tag tone="accent">{t('landing.xray.badge')}</Tag>
+      </div>
+
+      <div className="mt-10">
+        <XrayFlowDiagram />
+      </div>
+
+      <ol className="mt-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+        {XRAY_STEPS.map((k, i) => (
+          <li key={k} className="bg-bg p-4">
+            <span className="font-mono text-[12px] text-accent">{String(i + 1).padStart(2, '0')}</span>
+            <h3 className="mt-2 text-[15px] font-semibold">{t(`landing.xray.steps.${k}.title`)}</h3>
+            <p className="mt-1 text-[13.5px] leading-relaxed text-fg-2">{t(`landing.xray.steps.${k}.desc`)}</p>
+          </li>
+        ))}
+      </ol>
+
+      <div className="mt-8 grid gap-8 md:grid-cols-2">
+        <div>
+          <h3 className="mb-2 text-[12px] font-semibold tracking-wide text-fg-2 uppercase">{t('landing.xray.canTitle')}</h3>
+          <ul className="divide-y divide-line border-y border-line text-[14px]">
+            {(['a', 'b', 'c', 'd'] as const).map((k) => (
+              <li key={k} className="flex gap-2.5 py-2 text-fg">
+                <Check size={15} className="mt-0.5 shrink-0 text-accent" aria-hidden />
+                {t(`landing.xray.can.${k}`)}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h3 className="mb-2 text-[12px] font-semibold tracking-wide text-fg-2 uppercase">{t('landing.xray.cannotTitle')}</h3>
+          <ul className="divide-y divide-line border-y border-line text-[14px]">
+            {(['a', 'b', 'c'] as const).map((k) => (
+              <li key={k} className="flex gap-2.5 py-2 text-fg-2">
+                <X size={15} className="mt-0.5 shrink-0 text-warn" aria-hidden />
+                {t(`landing.xray.cannot.${k}`)}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <p className="mt-8 max-w-3xl border-l-2 border-warn/60 pl-3 text-[13.5px] leading-relaxed text-warn/90" data-testid="landing-xray-limit">
+        {t('landing.xray.limit')}
+      </p>
+      <p className="mt-3 max-w-3xl text-[13px] leading-relaxed text-fg-2">{t('landing.xray.next')}</p>
+
+      <Link
+        to="/xray"
+        data-testid="landing-xray-cta"
+        className="mt-6 inline-flex items-center gap-2 rounded-md bg-accent px-4 py-2.5 text-[14px] font-medium text-bg transition-opacity hover:opacity-90"
+      >
+        {t('landing.xray.cta')}
+        <ArrowRight size={15} aria-hidden />
+      </Link>
+    </Section>
   );
 }
 
@@ -143,6 +297,14 @@ export default function LandingPage() {
             >
               {t('landing.hero.demo')}
             </Link>
+            <Link
+              to="/xray"
+              data-testid="hero-xray"
+              className="flex items-center gap-2 rounded-md border border-line px-4 py-2.5 text-[14px] font-medium text-fg transition-colors hover:border-fg-3"
+            >
+              <ScanLine size={15} className="text-accent" aria-hidden />
+              {t('landing.hero.xray')}
+            </Link>
           </div>
           <p className="mt-6 text-[12px] text-warn/90">{t('common.disclaimer')}</p>
         </div>
@@ -159,9 +321,11 @@ export default function LandingPage() {
         </figure>
       </section>
 
+      <XraySection />
+
       {/* how it works */}
       <Section id="product">
-        <SectionHead index="01" title={t('landing.how.title')} lead={t('landing.how.lead')} />
+        <SectionHead index="02" title={t('landing.how.title')} lead={t('landing.how.lead')} />
         <ol className="mt-10 grid gap-px overflow-hidden rounded-lg border border-line bg-line md:grid-cols-3">
           {(['import', 'explore', 'explain'] as const).map((k, i) => (
             <li key={k} className="bg-bg p-5">
@@ -180,7 +344,7 @@ export default function LandingPage() {
       {/* interactive anatomy */}
       <Section alt>
         <div className="grid gap-12 lg:grid-cols-2">
-          <SectionHead index="02" title={t('landing.anatomy.title')} lead={t('landing.anatomy.lead')} />
+          <SectionHead index="03" title={t('landing.anatomy.title')} lead={t('landing.anatomy.lead')} />
           <div>
             <ul className="divide-y divide-line border-y border-line text-[14px]">
               {(['rotate', 'select', 'isolate', 'opacity', 'chart'] as const).map((k) => (
@@ -201,7 +365,7 @@ export default function LandingPage() {
       {/* AI */}
       <Section>
         <div className="flex flex-wrap items-start justify-between gap-6">
-          <SectionHead index="03" title={t('landing.ai.title')} lead={t('landing.ai.lead')} />
+          <SectionHead index="04" title={t('landing.ai.title')} lead={t('landing.ai.lead')} />
           <Tag tone="warn">{t('landing.ai.badge')}</Tag>
         </div>
         <div className="mt-10 overflow-x-auto">
@@ -225,7 +389,7 @@ export default function LandingPage() {
       {/* privacy */}
       <Section alt>
         <div className="grid gap-12 lg:grid-cols-2">
-          <SectionHead index="04" title={t('landing.privacy.title')} lead={t('landing.privacy.lead')} />
+          <SectionHead index="05" title={t('landing.privacy.title')} lead={t('landing.privacy.lead')} />
           <ul className="divide-y divide-line border-y border-line">
             {(['local', 'uploads', 'analytics', 'accounts', 'storage'] as const).map((k) => (
               <li key={k} className="flex items-start gap-3 py-3">
@@ -242,7 +406,7 @@ export default function LandingPage() {
 
       {/* doctors & patients */}
       <Section>
-        <SectionHead index="05" title={t('landing.audience.title')} />
+        <SectionHead index="06" title={t('landing.audience.title')} />
         <div className="mt-10 grid gap-px overflow-hidden rounded-lg border border-line bg-line md:grid-cols-2">
           {(['doctors', 'patients'] as const).map((a) => (
             <div key={a} id={a} className="scroll-mt-20 bg-bg p-6">
@@ -270,7 +434,7 @@ export default function LandingPage() {
 
       {/* research & technology */}
       <Section id="technology" alt>
-        <SectionHead index="06" title={t('landing.tech.title')} lead={t('landing.tech.lead')} />
+        <SectionHead index="07" title={t('landing.tech.title')} lead={t('landing.tech.lead')} />
         <div className="mt-10 grid gap-12 lg:grid-cols-2">
           <div>
             <h3 className="mb-3 text-[12px] font-semibold tracking-wide text-fg-2 uppercase">{t('landing.tech.stackTitle')}</h3>
@@ -292,11 +456,11 @@ export default function LandingPage() {
               {ROADMAP.map((k, i) => (
                 <li key={k} className="relative pb-4 last:pb-0">
                   <span
-                    className={`absolute top-1.5 -left-[24.5px] h-2 w-2 rounded-full ${i === 0 ? 'bg-accent' : 'border border-fg-3 bg-bg-2'}`}
+                    className={`absolute top-1.5 -left-[24.5px] h-2 w-2 rounded-full ${i <= 1 ? 'bg-accent' : 'border border-fg-3 bg-bg-2'}`}
                     aria-hidden
                   />
                   <div className="flex items-baseline gap-3">
-                    <span className={`font-mono text-[12px] ${i === 0 ? 'text-accent' : 'text-fg-3'}`}>{t(`landing.tech.roadmap.${k}.v`)}</span>
+                    <span className={`font-mono text-[12px] ${i <= 1 ? 'text-accent' : 'text-fg-3'}`}>{t(`landing.tech.roadmap.${k}.v`)}</span>
                     <span className="text-[14px] text-fg">{t(`landing.tech.roadmap.${k}.title`)}</span>
                   </div>
                   <p className="text-[13px] text-fg-2">{t(`landing.tech.roadmap.${k}.desc`)}</p>

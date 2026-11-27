@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Mesh, Object3D } from 'three';
 import { buildSyntheticJaw, type SyntheticJaw } from '@/engines/geometry/syntheticJaw';
 import { sceneRegistry } from '@/services/sceneRegistry';
@@ -31,6 +31,54 @@ export function DemoModel() {
     syncNow();
     useViewerStore.getState().setModelLoaded(true);
   }, [jaw]);
+  return jaw ? <primitive object={jaw.group} /> : null;
+}
+
+const REBUILD_MS = 100;
+
+/**
+ * Personalised parametric jaw estimated from a 2D X-ray (case.estimate).
+ * Rebuilt (throttled to ~100 ms) whenever the estimate object changes; the old
+ * geometry/materials are disposed after the new model is committed. The camera is
+ * not touched here: it is fitted once by the case's camera request.
+ */
+export function EstimatedModel() {
+  const estimate = useCaseStore((s) => s.currentCase?.estimate);
+  const [params, setParams] = useState(estimate);
+  const [jaw, setJaw] = useState<SyntheticJaw | null>(null);
+  const lastBuild = useRef(0);
+
+  // throttle: at most one rebuild per REBUILD_MS while sliders move, trailing edge guaranteed
+  useEffect(() => {
+    if (estimate === params) return;
+    const wait = Math.max(0, REBUILD_MS - (performance.now() - lastBuild.current));
+    const t = setTimeout(() => setParams(estimate), wait);
+    return () => clearTimeout(t);
+  }, [estimate, params]);
+
+  useEffect(() => {
+    if (!params) return;
+    lastBuild.current = performance.now();
+    setJaw(buildSyntheticJaw(params));
+  }, [params]);
+
+  useEffect(() => {
+    if (!jaw) return;
+    for (const [ref, mesh] of jaw.meshes) sceneRegistry.register(ref, mesh);
+    syncNow();
+    useViewerStore.getState().setModelLoaded(true);
+    return () => {
+      for (const [ref, mesh] of jaw.meshes) sceneRegistry.unregister(ref, mesh);
+      jaw.dispose();
+    };
+  }, [jaw]);
+
+  useEffect(
+    () => () => {
+      useViewerStore.getState().setModelLoaded(false);
+    },
+    [],
+  );
   return jaw ? <primitive object={jaw.group} /> : null;
 }
 

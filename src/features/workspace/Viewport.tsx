@@ -4,6 +4,7 @@ import { Columns2, Info, LayoutGrid, Square, TriangleAlert, Layers3 } from 'luci
 import { useViewerStore } from '@/stores/viewerStore';
 import { useCaseStore, isEffectivelyVisible } from '@/stores/caseStore';
 import type { WorkspaceLayout } from '@/types/anatomy';
+import { XrayEstimateInfo } from '@/features/xray-to-3d/XrayEstimateInfo';
 
 const JawScene = lazy(() => import('@/features/viewer3d/JawScene'));
 
@@ -45,6 +46,7 @@ function ScenePane({ showChrome }: { showChrome: boolean }) {
   const { t } = useTranslation();
   const isDemo = useCaseStore((s) => s.currentCase?.isDemo ?? true);
   const hasCase = useCaseStore((s) => s.currentCase !== null);
+  const isXray = useCaseStore((s) => s.currentCase?.sourceType === 'xray-estimate');
   return (
     <div className="relative min-h-0 min-w-0 flex-1 overflow-hidden bg-bg-2" data-testid="viewport-3d">
       <Suspense fallback={<div className="h-full w-full bg-bg-2" />}>
@@ -63,7 +65,7 @@ function ScenePane({ showChrome }: { showChrome: boolean }) {
           }`}
         >
           {isDemo ? <Layers3 size={11} /> : <TriangleAlert size={11} />}
-          {isDemo ? t('common.syntheticLabel') : t('workspace.overlay.local')}
+          {isDemo ? t('common.syntheticLabel') : isXray ? t('workspace.overlay.xray') : t('workspace.overlay.local')}
         </p>
       )}
     </div>
@@ -91,9 +93,13 @@ function InfoPane() {
   const objs = c.anatomyObjects;
   const visible = objs.filter((o) => isEffectivelyVisible(objs, o.id)).length;
   const teeth = objs.filter((o) => o.type === 'tooth' && o.fdiNumber).length;
+  const isXray = c.sourceType === 'xray-estimate';
   const rows: [string, React.ReactNode][] = [
     [t('workspace.info.id'), <span className="font-mono">{c.id}</span>],
-    [t('workspace.info.source'), c.isDemo ? t('workspace.info.sourceDemo') : t('workspace.info.sourceImported')],
+    [
+      t('workspace.info.source'),
+      isXray ? t('workspace.info.sourceXray') : c.isDemo ? t('workspace.info.sourceDemo') : t('workspace.info.sourceImported'),
+    ],
     [t('workspace.info.created'), new Date(c.createdAt).toLocaleString(i18n.language === 'kg' ? 'ky' : i18n.language)],
     [t('workspace.info.objects'), objs.length],
     [t('workspace.info.visible'), visible],
@@ -114,9 +120,13 @@ function InfoPane() {
           </div>
         ))}
       </dl>
-      <p className={`mt-3 text-[12px] leading-snug ${c.isDemo ? 'text-fg-2' : 'text-warn'}`}>
-        {c.isDemo ? t('workspace.info.syntheticNotice') : t('workspace.info.importedNotice')}
-      </p>
+      {isXray ? (
+        <XrayEstimateInfo />
+      ) : (
+        <p className={`mt-3 text-[12px] leading-snug ${c.isDemo ? 'text-fg-2' : 'text-warn'}`}>
+          {c.isDemo ? t('workspace.info.syntheticNotice') : t('workspace.info.importedNotice')}
+        </p>
+      )}
     </aside>
   );
 }

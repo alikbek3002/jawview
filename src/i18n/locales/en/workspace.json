@@ -1,6 +1,10 @@
 {
   "title": "Workspace",
-  "badge": { "demo": "Synthetic demo", "local": "Local file" },
+  "badge": {
+    "demo": "Synthetic demo",
+    "local": "Local file",
+    "xray": "Estimated from X-ray"
+  },
   "noCase": "No case loaded",
   "topbar": {
     "import": "Import",
@@ -34,7 +38,12 @@
     "grid": "Toggle grid (G)",
     "fullscreen": "Fullscreen",
     "measure": "Measurements — disabled: requires verified geometric scale",
-    "toolNames": { "select": "Select", "rotate": "Rotate", "pan": "Pan", "zoom": "Zoom" }
+    "toolNames": {
+      "select": "Select",
+      "rotate": "Rotate",
+      "pan": "Pan",
+      "zoom": "Zoom"
+    }
   },
   "layout": {
     "label": "Layout",
@@ -51,7 +60,8 @@
     "future": "DICOM viewer & MPR — v0.3"
   },
   "overlay": {
-    "local": "Local file — not validated for clinical use"
+    "local": "Local file — not validated for clinical use",
+    "xray": "Estimated from a 2D X-ray — not a measured reconstruction"
   },
   "info": {
     "title": "Case information",
@@ -65,9 +75,15 @@
     "sourceDemo": "Synthetic demo (procedural geometry)",
     "sourceImported": "Imported 3D model (local file)",
     "syntheticNotice": "Synthetic demonstration anatomy — not patient data. No real patient information is used.",
-    "importedNotice": "This file was parsed in your browser. Mesh names come from the file; no anatomical labels are assigned automatically."
+    "importedNotice": "This file was parsed in your browser. Mesh names come from the file; no anatomical labels are assigned automatically.",
+    "sourceXray": "Estimate from a 2D X-ray (parametric)"
   },
-  "tabs": { "anatomy": "Anatomy", "properties": "Properties", "ai": "AI Studio", "notes": "Notes" },
+  "tabs": {
+    "anatomy": "Anatomy",
+    "properties": "Properties",
+    "ai": "AI Studio",
+    "notes": "Notes"
+  },
   "tree": {
     "search": "Filter objects",
     "isolate": "Isolate",
@@ -86,7 +102,8 @@
     "lower": "Lower",
     "note": "Absent or unmapped teeth are not a diagnosis.",
     "unmapped": "No reliably mapped teeth in this model.",
-    "toothLabel": "Tooth {{fdi}}"
+    "toothLabel": "Tooth {{fdi}}",
+    "noteXray": "Missing per X-ray annotation — not a diagnosis."
   },
   "props": {
     "empty": "Nothing selected",
@@ -103,8 +120,17 @@
     "color": "Color",
     "resetColor": "Reset color",
     "isolate": "Isolate",
-    "types": { "jaw": "Jaw", "tooth-group": "Tooth group", "tooth": "Tooth", "structure": "Structure", "mesh": "Mesh" },
-    "sources": { "synthetic-demo": "Synthetic demo", "imported-file": "Imported file" }
+    "types": {
+      "jaw": "Jaw",
+      "tooth-group": "Tooth group",
+      "tooth": "Tooth",
+      "structure": "Structure",
+      "mesh": "Mesh"
+    },
+    "sources": {
+      "synthetic-demo": "Synthetic demo",
+      "imported-file": "Imported file"
+    }
   },
   "notes": {
     "placeholder": "Add a note…",
@@ -127,5 +153,13 @@
     "title": "The workspace needs a larger screen",
     "body": "The professional workspace is designed for desktop and tablet. On a phone, use Patient Mode — a simplified, touch-first 3D view.",
     "cta": "Open Patient Mode"
+  },
+  "xray": {
+    "edit": "Edit estimate",
+    "title": "Source X-ray",
+    "noImage": "The X-ray image is no longer in memory (page was reloaded).",
+    "params": "Arch width ×{{w}} · depth ×{{d}} · bone ×{{b}}",
+    "counts": "Present {{present}} · missing {{missing}} · implants {{implant}} · crowns {{crown}}",
+    "notice": "Template jaw personalised from a manual annotation of a 2D X-ray. Depth, bone thickness and canals are not recovered. Not for diagnosis, surgery or measurements."
   }
 }

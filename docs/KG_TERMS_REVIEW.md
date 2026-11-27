@@ -66,9 +66,47 @@ Prefilled on 2026-11-27 from `src/i18n/locales/kg/anatomy.json`, `common.json`, 
 | workspace.info.teeth | Mapped teeth | Дал келтирилген тиштер | | | to review |
 | common.localOnly | Local processing | Жергиликтүү иштетүү | | | to review |
 
-## To be added by feature owners
+## X-ray → 3D terms (`xray`, `neural`, `viewer`, `landing.xray`, `pages.dashboard`) — added v0.2
 
-`ai.json`, `patient.json`, `landing.json`, `pages.json`, `cases.json`, `viewer.json` — KG files
-were added after the prefill and are not yet reviewed here. Add their medical terms
-(segmentation, uncertainty, specialist review, explanations shown to patients — highest
-priority, since patients read them directly).
+Highest priority after the safety wording: doctors use these while annotating, and the
+estimate label is the main honesty guarantee.
+
+| Key | EN | RU | KG (current) | Reviewer question | Reviewed KG | Status |
+|---|---|---|---|---|---|---|
+| viewer.estimatedLabel / xray.result.label | Estimated from a 2D X-ray — not a measured reconstruction | Оценка по 2D-снимку — не измеренная реконструкция | 2D-сүрөт боюнча баалоо — өлчөнгөн реконструкция эмес / Рентгенден болжолдонгон — өлчөнгөн эмес | **Safety wording.** "Болжолдуу" (approximate) vs "баалоо" (assessment) — which reads as "estimate, not measurement"? Should be one wording everywhere | | to review |
+| xray.disclaimer, landing.xray.limit | … not a measured reconstruction … CBCT remains necessary | … по-прежнему нужна КЛКТ | … КНКТ мурдагыдай эле керек | **Is "КНКТ" (конустук нурлуу КТ) used in Kyrgyz clinics, or do doctors say "КЛКТ" / "CBCT"?** | | to review |
+| xray.image.alt, landing.xray.diagram.pano | Panoramic X-ray / 2D panoramic | Панорамный снимок / ОПТГ | Панорамалык рентген сүрөт / 2D панорама | "ОПТГ" kept from Russian in `xray.load.lead` — acceptable? | | to review |
+| xray.params.title, archWidth, archDepth | Arch shape / width / depth | Форма / ширина / глубина дуги | Доганын формасы / туурасы / тереңдиги | **Inconsistent:** `landing.xray` uses "тиш катары" for dental arch, `xray` uses "дога". Pick one clinical term | | to review |
+| xray.calibrate.guides.occlusalY | Occlusal plane | Окклюзионная плоскость | Окклюзиялык тегиздик | Accepted term? | | to review |
+| xray.calibrate.guides.upperApexY / lowerApexY | Upper / lower apices | Верхушки корней | Үстүнкү / астынкы тамыр учтары | "Тамыр учу" for root apex — accepted? | | to review |
+| xray.calibrate.hints.left | distal surface | дистальная поверхность | дисталдык бет | | | to review |
+| xray.params.rootScale | Root length | Длина корня | Тамырдын узундугу | | | to review |
+| xray.params.tilt, landing.xray.steps.annotate | Tilt (crown to distal) | Наклон | Жантаюу | "Жантаюу" vs "кыйшаюу" for tooth inclination | | to review |
+| xray.params.boneHeight | Bone height | Высота кости | Сөөктүн бийиктиги | "Альвеолярдык сөөк" needed? | | to review |
+| xray.status.present / missing / implant / crown | Present / Missing / Implant / Crown | Есть / Отсутствует / Имплант / Коронка | Бар / Жок / Имплант / Коронка | "Жок" must not read as a diagnosis ("tooth absent" ≠ "extraction indicated") | | to review |
+| xray.origin.model, neural.title | neural model / Neural estimate | нейросетевая модель | нейрон тармак / нейрондук баалоо / нейрондук модель (pages) | **Three variants** for "neural model" across files — unify | | to review |
+| neural.unavailable.noModel, pages.dashboard.status.notInstalled | No trained model is installed / Not installed | Не установлена | Үйрөтүлгөн модель орнотулган эмес / Орнотулган эмес | "Үйрөтүлгөн" (trained) — natural for ML context? | | to review |
+| xray.neural.note | A model suggestion is … not a finding | … не заключение | … корутунду эмес | "Корутунду" for clinical finding/conclusion — accepted? | | to review |
+| landing.xray.cannot.b | Position of the nerve canal | Положение нервного канала | Нерв каналынын жайгашуусу | Clinical term for mandibular canal in KG | | to review |
+| landing.xray.lead | estimated, personalised 3D jaw | оценочная персональная 3D-модель | болжолдуу жеке 3D жаак модели | "Жеке" for personalised — natural? | | to review |
+| landing.xray.title | From an ordinary X-ray to 3D | Из обычного рентгена — в 3D | Кадимки рентген сүрөттөн — 3D моделге | Headline wording; native-speaker check | | to review |
+| landing.tech.roadmap.v04 | Training pairs synthesised from CBCT | Пары синтезируются из КЛКТ | Окутуучу жуптар КНКТдан синтезделет | Research term; low priority | | to review |
+
+## Other namespaces (`ai`, `patient`, `cases`, `pages`) — patient-facing first
+
+| Key | EN | KG (current) | Reviewer question | Reviewed KG | Status |
+|---|---|---|---|---|---|
+| ai.demoLabel | AI demonstration — … No neural network inference is performed | ИИ демонстрациясы — … Нейрон тармагы иштетилген жок | **Safety wording**; "ИИ" vs "ЖИ" (жасалма интеллект) — which is standard in KG? | | to review |
+| ai.sections.segmentation.title | Automatic Segmentation | Автоматтык сегментация | Loanword acceptable? | | to review |
+| ai.sections.bone.title | Bone Separation | Сөөктү бөлүү | | | to review |
+| patient.educational | Not a diagnosis or treatment advice | Бул диагноз же дарылоо боюнча кеңеш эмес | **Safety wording** read by patients | | to review |
+| patient.explain.upperJaw / lowerJaw | maxilla / mandible | Үстүнкү жаак / Астынкы жаак … баш сөөк | Latin terms omitted in KG — add in brackets? | | to review |
+| patient.explain.canine | Canines | Азуу тиштер | **Conflicts** with "азуу" for molars (see Dental terms above) | | to review |
+| patient.explain.molar | Molars | Чоң азуулар | see above | | to review |
+| patient.notes.title | Doctor's notes (demo) | Дарыгердин эскертмелери (демо) | | | to review |
+| cases.teeth.title | Individual Teeth Exploration | Тиштерди өзүнчө изилдөө | | | to review |
+| pages.dashboard.status.xrayLabel | X-ray estimation | Рентген боюнча баалоо | consistent with estimate label? | | to review |
+
+## Still to add
+
+`landing.json` (non-X-ray sections), `pages.json` (settings), `import.json` — mostly UI wording, lower priority. Feature owners add new medical terms here when they add keys.

@@ -45,38 +45,56 @@ export async function exportScreenshot(): Promise<void> {
   download(await res.blob(), `${caseIdForFile()}-screenshot.png`);
 }
 
-/** GLB of the visible synthetic demo model only. Returns false if not possible (e.g. imported case). */
+export const ESTIMATE_NOTE = 'Estimated from a 2D X-ray - personalised parametric model, not a measured reconstruction.';
+
+/**
+ * GLB of the visible generated model: the synthetic demo or an X-ray estimate.
+ * Returns false if not possible (e.g. imported case - the original file is never re-exported).
+ */
 export async function exportDemoGlb(): Promise<boolean> {
   const c = useCaseStore.getState().currentCase;
-  if (!c || c.sourceType !== 'synthetic-demo' || !c.isDemo) return false;
+  if (!c) return false;
+  const estimated = c.sourceType === 'xray-estimate';
+  if (!estimated && (c.sourceType !== 'synthetic-demo' || !c.isDemo)) return false;
   const objs = c.anatomyObjects;
   const scene = new Scene();
-  scene.name = `${c.id} synthetic demonstration anatomy`;
+  scene.name = estimated ? `${c.id} estimated from a 2D X-ray` : `${c.id} synthetic demonstration anatomy`;
   const tmpMaterials: Material[] = [];
-  for (const o of objs) {
-    if (!o.isSynthetic || !isEffectivelyVisible(objs, o.id)) continue;
-    const src = sceneRegistry.meshes.get(o.meshReference) as Mesh | undefined;
-    if (!src?.isMesh || !src.userData.synthetic) continue;
-    src.updateWorldMatrix(true, false);
-    const mat = (src.material as MeshStandardMaterial).clone();
+  const prep = (src: MeshStandardMaterial, opacity: number): Material => {
+    const mat = src.clone();
     if ('emissive' in mat) mat.emissive.setRGB(0, 0, 0);
-    mat.transparent = o.opacity < 1;
-    mat.opacity = o.opacity;
+    mat.transparent = opacity < 1;
+    mat.opacity = opacity;
     mat.depthWrite = true;
     tmpMaterials.push(mat);
+    return mat;
+  };
+  for (const o of objs) {
+    if (!estimated && !o.isSynthetic) continue;
+    if (!isEffectivelyVisible(objs, o.id)) continue;
+    const src = sceneRegistry.meshes.get(o.meshReference) as Mesh | undefined;
+    if (!src?.isMesh || !(estimated ? src.userData.estimated : src.userData.synthetic)) continue;
+    src.updateWorldMatrix(true, false);
+    const mat = Array.isArray(src.material)
+      ? src.material.map((m) => prep(m as MeshStandardMaterial, o.opacity))
+      : prep(src.material as MeshStandardMaterial, o.opacity);
     const m = new Mesh(src.geometry, mat);
     m.name = o.fdiNumber ? `${o.id} (FDI ${o.fdiNumber})` : o.id;
     m.applyMatrix4(src.matrixWorld);
-    m.userData = { id: o.id, synthetic: true };
+    m.userData = estimated
+      ? { id: o.id, estimated: true, status: o.fdiNumber ? c.estimate?.teeth[o.fdiNumber]?.status : undefined }
+      : { id: o.id, synthetic: true };
     scene.add(m);
   }
   if (scene.children.length === 0) return false;
-  scene.userData = { caseId: c.id, synthetic: true, note: 'Synthetic demonstration anatomy - not patient data. ' + DISCLAIMER };
+  scene.userData = estimated
+    ? { caseId: c.id, estimated: true, estimate: c.estimate, note: ESTIMATE_NOTE + ' ' + DISCLAIMER }
+    : { caseId: c.id, synthetic: true, note: 'Synthetic demonstration anatomy - not patient data. ' + DISCLAIMER };
   try {
     const { GLTFExporter } = await import('three/examples/jsm/exporters/GLTFExporter.js');
     const result = await new GLTFExporter().parseAsync(scene, { binary: true });
     const blob = new Blob([result as ArrayBuffer], { type: 'model/gltf-binary' });
-    download(blob, `${caseIdForFile()}-synthetic.glb`);
+    download(blob, `${caseIdForFile()}-${estimated ? 'estimated' : 'synthetic'}.glb`);
     return true;
   } finally {
     tmpMaterials.forEach((m) => m.dispose());
@@ -86,6 +104,22 @@ export async function exportDemoGlb(): Promise<boolean> {
 
 function caseTitle(c: JawCase): string {
   return c.titleIsKey ? i18n.t(c.title) : c.title;
+}
+
+function estimateLines(c: JawCase): string[] {
+  const e = c.estimate;
+  if (c.sourceType !== 'xray-estimate' || !e) return [];
+  const teeth = Object.values(e.teeth)
+    .sort((a, b) => a.fdi - b.fdi)
+    .filter((t) => t.status !== 'present' || t.rootScale !== 1 || t.tiltDeg !== 0)
+    .map((t) => `  FDI ${t.fdi}: ${t.status}, root x${t.rootScale.toFixed(2)}, tilt ${t.tiltDeg.toFixed(1)} deg (${t.origin})`);
+  return [
+    '',
+    'Estimate parameters (no image pixels):',
+    `  X-ray file: ${c.xray?.fileName ?? '-'}${c.xray?.isSynthetic ? ' (synthetic sample)' : ''}`,
+    `  Arch width x${e.archWidth.toFixed(2)}, arch depth x${e.archDepth.toFixed(2)}, bone height x${e.boneHeight.toFixed(2)}`,
+    ...(teeth.length ? teeth : ['  All teeth: present, template proportions']),
+  ];
 }
 
 /** Download case notes; never includes file contents. */
@@ -106,6 +140,14 @@ export function exportNotes(c: JawCase, format: 'json' | 'txt'): void {
       sourceType: c.sourceType,
       synthetic,
       exportedAt,
+      ...(c.sourceType === 'xray-estimate'
+        ? {
+            estimateNote: ESTIMATE_NOTE,
+            // parameters only - X-ray pixels are never exported
+            xray: c.xray ? { fileName: c.xray.fileName, width: c.xray.width, height: c.xray.height, isSynthetic: c.xray.isSynthetic } : undefined,
+            estimate: c.estimate,
+          }
+        : {}),
       disclaimer: DISCLAIMER,
       notes: c.notes.map((n) => ({ id: n.id, text: n.text, createdAt: n.createdAt, object: objName(n.objectId) })),
     };
@@ -115,9 +157,11 @@ export function exportNotes(c: JawCase, format: 'json' | 'txt'): void {
   const lines = [
     `JawView case notes`,
     `Case: ${c.id} - ${caseTitle(c)}`,
-    `Source: ${synthetic ? 'synthetic demonstration anatomy (not patient data)' : 'local imported 3D model'}`,
+    `Source: ${synthetic ? 'synthetic demonstration anatomy (not patient data)' : c.sourceType === 'xray-estimate' ? ESTIMATE_NOTE : 'local imported 3D model'}`,
+    `Source type: ${c.sourceType}`,
     `Exported: ${exportedAt}`,
     DISCLAIMER,
+    ...estimateLines(c),
     '',
     ...(c.notes.length
       ? c.notes.map((n) => {

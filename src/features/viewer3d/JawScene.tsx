@@ -91,6 +91,14 @@ export function JawScene({ variant = 'workspace', className = '', showSyntheticL
           {t('viewer.syntheticLabel')}
         </div>
       )}
+      {showSyntheticLabel && webgl && currentCase?.sourceType === 'xray-estimate' && (
+        <div
+          data-testid="estimated-label"
+          className="pointer-events-none absolute bottom-2 left-3 select-none text-[11px] text-fg-2"
+        >
+          {t('viewer.estimatedLabel')}
+        </div>
+      )}
     </div>
   );
 }

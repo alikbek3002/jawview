@@ -1,0 +1,11 @@
+{
+  "title": "Neural estimate (experimental)",
+  "unavailable": {
+    "noModel": "No trained model is installed. The neural estimate will become available once a validated model is added; use manual annotation for now.",
+    "loadFailed": "The model could not be loaded or run in this browser.",
+    "noWebgpuWasm": "This browser does not support WebAssembly, which is required to run the model locally."
+  },
+  "running": "Running the model locally…",
+  "done": "Model suggestion applied — please review every tooth.",
+  "disclaimer": "Model suggestion from a 2D panoramic, computed locally in your browser. It is an approximation, not a diagnosis or a measurement, and must be reviewed by a dentist. A single 2D X-ray cannot reconstruct individual 3D anatomy."
+}

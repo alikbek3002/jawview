@@ -6,11 +6,30 @@ JawView turns dental and maxillofacial 3D data into interactive anatomy that run
 ordinary web browser — no installation, no powerful workstation, no uploads.
 Built by **Aalam Team** (Bishkek, Kyrgyzstan).
 
-> **Status: v0.1 — Interactive Research Prototype.**
+**Core direction: 3D from an ordinary X-ray.** CBCT is costly and not available everywhere;
+a panoramic X-ray is. JawView turns a 2D panoramic into an *estimated*, personalised 3D jaw —
+for understanding and consultation. CBCT remains necessary for surgery and implant planning.
+See [docs/XRAY_TO_3D.md](docs/XRAY_TO_3D.md).
+
+> **Status: v0.2 research build — X-ray → estimated 3D (manual annotation).**
 > Research prototype. Not intended for diagnosis or clinical decision-making.
 > JawView is not a medical device and has not been clinically validated or certified.
 
-## What v0.1 does
+## X-ray → estimated 3D (v0.2, `/xray`)
+
+- Load a panoramic X-ray from the device (kept in memory only, never uploaded or stored) or the
+  **synthetic sample panoramic** we generate ourselves (we have no licensed real X-rays).
+- Calibrate guide lines; mark each FDI tooth present / missing / implant / crown; adjust root
+  length and tilt, arch width / depth and bone height.
+- A parametric 3D jaw updates live and opens in the workspace and Patient Mode, always labelled
+  **"Estimated 3D from a 2D X-ray — not a measured reconstruction."**
+- Neural detection plumbing (`NeuralOnnxProvider`, onnxruntime-web, model manifest in
+  `public/models/xray/manifest.json`, Python research in `research/xray2d3d/`) — **no trained
+  model is shipped**; the app reports "Neural model: not installed".
+- 2D can give tooth presence, numbering, implants/crowns, approximate roots and arch
+  proportions. It cannot give bone thickness, the nerve canal position or mm accuracy.
+
+## What v0.1 added
 
 - **Interactive 3D engine** (Three.js / React Three Fiber): rotate, zoom, pan, camera presets
   (front / back / left / right / top / bottom), reset, smooth transitions, hover and selection
@@ -34,8 +53,12 @@ Built by **Aalam Team** (Bishkek, Kyrgyzstan).
 
 ## Known limitations
 
-- No DICOM loading, no 2D slices from real data, no MPR, no volume rendering (planned v0.2–v0.3).
-- No real AI segmentation (planned v0.4); no edge-AI benchmarks yet (v0.5).
+- X-ray-based 3D is an estimate from a population template plus the doctor's annotation —
+  not measured anatomy; no accuracy has been measured yet (protocol in
+  [docs/RESEARCH_PLAN.md](docs/RESEARCH_PLAN.md)).
+- No trained neural model (tooth detection planned v0.3; 2D→3D shape research v0.4).
+- No DICOM loading, no 2D slices from real data, no MPR (CBCT viewer planned v0.5, for validation).
+- No real AI segmentation of CBCT; the AI Studio is a demonstration.
 - No measurements: disabled until scale and geometric accuracy are verified.
 - Imported meshes are generic objects; JawView does not assign tooth numbers to them.
 - Notes and imported models live only in the current browser session.
@@ -64,7 +87,8 @@ npm run dev            # http://localhost:5173
 
 ## Routes
 
-`/` landing · `/dashboard` · `/workspace` · `/cases` · `/patient` · `/settings`
+`/` landing · `/dashboard` · `/xray` (X-ray → estimated 3D) · `/workspace` · `/cases` ·
+`/patient` · `/settings`
 
 ## Privacy
 
@@ -74,6 +98,7 @@ localStorage. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#privacy-boundaries
 
 ## Documentation
 
+- [X-ray → estimated 3D](docs/XRAY_TO_3D.md) — method, limits, evaluation, honest claims
 - [Product vision](docs/PRODUCT_VISION.md) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md)
 - [DICOM integration plan](docs/DICOM_INTEGRATION.md) · [AI integration plan](docs/AI_INTEGRATION.md)
 - [Research plan](docs/RESEARCH_PLAN.md) · [Performance](docs/PERFORMANCE.md)
@@ -83,7 +108,8 @@ localStorage. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#privacy-boundaries
 ## Disclaimer
 
 JawView is a research prototype. It is not intended for diagnosis, treatment planning or any
-clinical decision-making. All demo anatomy is synthetic. Nothing in this repository is a
+clinical decision-making. All demo anatomy and the sample panoramic are synthetic.
+X-ray-based 3D is an estimate, not a reconstruction, and does not replace CBCT. Nothing in this repository is a
 claim of clinical accuracy, safety or regulatory approval.
 
 © Aalam Team. Third-party libraries are used under their own licenses (see

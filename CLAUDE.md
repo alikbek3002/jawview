@@ -1,8 +1,12 @@
 # JawView — notes for Claude Code and contributors
 
-JawView is a browser-only **research prototype** (v0.1) by Aalam Team (Bishkek, Kyrgyzstan)
+JawView is a browser-only **research prototype** (v0.2) by Aalam Team (Bishkek, Kyrgyzstan)
 for exploring dental / maxillofacial anatomy in interactive 3D. It is **not a medical device**,
-does not diagnose, and does not produce or reconstruct medical images in v0.1.
+does not diagnose, and does not produce or reconstruct medical images.
+
+**Core direction since v0.2: 2D X-ray → estimated personalised 3D** (CBCT is costly; a
+panoramic is everywhere). Method, limits and the "we say / we never say" list:
+[docs/XRAY_TO_3D.md](docs/XRAY_TO_3D.md).
 
 The full product brief is [docs/SPEC.md](docs/SPEC.md). Read it before changing behaviour.
 
@@ -25,8 +29,10 @@ Open the dev server via `localhost`, not `127.0.0.1`.
 
 React 19 + TypeScript (strict) + Vite 8 + Tailwind 4 · three 0.187 + @react-three/fiber 9 +
 @react-three/drei 10 · zustand 5 · react-router 7 · i18next / react-i18next · lucide-react ·
-Vitest 5 + Playwright. Do **not** add Cornerstone3D, VTK.js, ONNX Runtime or any backend
-in v0.1 — they are documented as future work only.
+Vitest 5 + Playwright · onnxruntime-web (v0.2, X-ray neural provider only, lazy-loaded).
+Do **not** add Cornerstone3D, VTK.js or any backend — documented as future work only.
+Python research code (training, DRR synthesis, ONNX export) lives in `research/xray2d3d/`
+and is not part of the web build.
 
 ## Architecture rules
 
@@ -42,6 +48,12 @@ Layers are separated; a lower layer never imports a higher one.
 | Features | `src/features/*` | one folder per feature (viewer3d, anatomy, dental-chart, import-center, ai-studio, case-notes, export, patient-mode, workspace) |
 | Pages | `src/pages/*` | route composition only |
 
+- **X-ray module:** `src/types/xray.ts` (contracts) · `src/engines/xray/` (calibration,
+  synthetic panoramic, `ManualEstimationProvider`, `NeuralOnnxProvider`) ·
+  `src/services/xraySession.ts` (decoded image, memory only) · `src/features/xray-to-3d/`
+  (UI + editor store) · `src/pages/XrayPage` (`/xray`). Flow: image → `xraySession` →
+  calibration / annotation → `JawEstimateParams` → `caseStore.loadEstimatedCase` /
+  `updateEstimate` → parametric geometry in `engines/geometry/syntheticJaw.ts`.
 - **GPU objects never go into React or zustand state.** Meshes, materials, textures, renderer,
   scene and camera live in `sceneRegistry`. Stores hold ids, visibility, opacity, colour.
 - `caseStore` is the single source of truth for anatomy state; the 3D scene, tree, dental
@@ -73,6 +85,14 @@ the top-level key (`t('workspace.topbar.import')`). Add a key to all three files
 - DICOM / ZIP imports show "coming in the next research build" — never fake a reconstruction.
   JPG/PNG never become 3D anatomy.
 - No measurements in mm until scale and geometric accuracy are verified.
+- **Estimated 3D from X-ray:** every view of an `xray-estimate` case shows "Estimated 3D from a
+  2D X-ray — not a measured reconstruction." Never call it a reconstruction, never say it
+  replaces CBCT or is fit for surgery / implant planning, no mm measurements on it.
+- X-ray images stay in memory (`xraySession`): never in localStorage/IndexedDB, never uploaded.
+  The sample panoramic is synthetic and labelled so; do not add real X-rays to the repo.
+- Neural suggestions carry `origin: 'model'` and need doctor review; detector scores are never
+  shown as accuracy. If the manifest says `not-trained` or weights are missing, the UI says
+  "not installed" — never fall back to a fake detection.
 - Never claim certification, clinical validation, proven safety, customers, partners or
   accuracy numbers. Visible disclaimer: "Research prototype. Not intended for diagnosis or
   clinical decision-making."
@@ -97,7 +117,7 @@ the top-level key (`t('workspace.topbar.import')`). Add a key to all three files
 
 ## Docs map
 
-README · [PRODUCT_VISION](docs/PRODUCT_VISION.md) · [ARCHITECTURE](docs/ARCHITECTURE.md) ·
+README · [XRAY_TO_3D](docs/XRAY_TO_3D.md) · [PRODUCT_VISION](docs/PRODUCT_VISION.md) · [ARCHITECTURE](docs/ARCHITECTURE.md) ·
 [ROADMAP](docs/ROADMAP.md) · [DICOM_INTEGRATION](docs/DICOM_INTEGRATION.md) ·
 [AI_INTEGRATION](docs/AI_INTEGRATION.md) · [ASSET_LICENSES](docs/ASSET_LICENSES.md) ·
 [RESEARCH_PLAN](docs/RESEARCH_PLAN.md) · [PERFORMANCE](docs/PERFORMANCE.md) ·

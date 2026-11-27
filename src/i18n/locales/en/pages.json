@@ -1,12 +1,27 @@
 {
-  "nav": { "label": "Application" },
+  "nav": {
+    "label": "Application"
+  },
   "dashboard": {
     "title": "Dashboard",
     "subtitle": "Start from a synthetic demo case or open a 3D model from this device.",
     "actions": {
-      "openWorkspace": { "title": "Open Workspace", "desc": "Continue with the current session" },
-      "import": { "title": "Import 3D Model", "desc": "GLB, GLTF or STL from this device" },
-      "demo": { "title": "Open Demo Case", "desc": "JV-DEMO-001 · full synthetic jaw" }
+      "openWorkspace": {
+        "title": "Open Workspace",
+        "desc": "Continue with the current session"
+      },
+      "import": {
+        "title": "Import 3D Model",
+        "desc": "GLB, GLTF or STL from this device"
+      },
+      "demo": {
+        "title": "Open Demo Case",
+        "desc": "JV-DEMO-001 · full synthetic jaw"
+      },
+      "xray": {
+        "title": "X-ray → 3D",
+        "desc": "Estimated 3D jaw from a panoramic X-ray"
+      }
     },
     "recent": "Demo cases",
     "allCases": "All cases",
@@ -22,14 +37,23 @@
       "unavailable": "Not available",
       "on": "On",
       "planned": "Planned {{v}}",
-      "demoOnly": "Demo provider only"
+      "demoOnly": "Demo provider only",
+      "xrayLabel": "X-ray estimation",
+      "manual": "Manual annotation",
+      "neuralLabel": "Neural model",
+      "notInstalled": "Not installed"
     }
   },
   "cases": {
     "title": "Cases",
     "subtitle": "Synthetic demonstration cases. Each opens the same generated anatomy with a different view.",
     "synthetic": "Synthetic",
-    "cols": { "id": "ID", "title": "Case", "source": "Source", "objects": "Objects" },
+    "cols": {
+      "id": "ID",
+      "title": "Case",
+      "source": "Source",
+      "objects": "Objects"
+    },
     "notice": "Real studies are not stored. Files you import stay in this browser tab only and are released when you clear the session or close the page."
   },
   "settings": {
@@ -37,7 +61,11 @@
     "general": "General",
     "layout": "Workspace layout",
     "layoutHint": "Applies to the current session",
-    "layouts": { "3d-focus": "3D Focus", "quad": "Quad", "split": "Split" },
+    "layouts": {
+      "3d-focus": "3D Focus",
+      "quad": "Quad",
+      "split": "Split"
+    },
     "grid": "Show grid",
     "axes": "Show axes",
     "session": "Session",

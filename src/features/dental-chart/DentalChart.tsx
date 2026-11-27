@@ -14,6 +14,7 @@ export function DentalChart() {
   const selectedId = useCaseStore((s) => s.selectedObjectId);
   const select = useCaseStore((s) => s.select);
   const hover = useCaseStore((s) => s.hover);
+  const isXray = useCaseStore((s) => s.currentCase?.sourceType === 'xray-estimate');
 
   const byFdi = useMemo(() => {
     const m = new Map<number, AnatomyObject>();
@@ -78,7 +79,9 @@ export function DentalChart() {
         <div className="my-0.5 h-px bg-line" aria-hidden />
         {arch(t('workspace.chart.lower'), FDI_LOWER)}
       </div>
-      <p className="mt-2 text-[11px] text-fg-3">{t('workspace.chart.note')}</p>
+      <p className="mt-2 text-[11px] text-fg-3" data-testid="chart-note">
+        {isXray ? t('workspace.chart.noteXray') : t('workspace.chart.note')}
+      </p>
     </section>
   );
 }

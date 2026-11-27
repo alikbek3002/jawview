@@ -103,3 +103,22 @@ No pseudocode, no decorative-only buttons, no static image instead of 3D, no inv
 
 ## Acceptance criteria
 Runs locally; Landing & Dashboard work; Workspace opens; demo 3D model offline; mouse rotate; zoom; camera presets; import user 3D model; select objects; hide; opacity; selection synced with UI; Patient Mode works; languages switch; AI demo clearly labelled; unsupported formats give clear errors; no data sent out; typecheck passes; production build passes; main flows covered by tests; docs match reality.
+
+## Addendum: 2D→3D (founders' decision, v0.2)
+
+"CBCT is very expensive; the platform must be affordable — we must make 3D from 2D." The X-Ray AI
+module becomes the core research line, with the same honesty rules:
+- Stage 1 (v0.2, in the app, `/xray`): doctor loads a panoramic locally, calibrates guide lines,
+  marks each FDI tooth present / missing / implant / crown, adjusts arch width / depth, bone
+  height, root length / tilt → parametric 3D jaw generated live. Label: "Estimated 3D from a 2D
+  X-ray — not a measured reconstruction." Synthetic sample panoramic (no licensed real X-rays).
+- Stage 2 (v0.3): neural detector (ONNX, in-browser, offline, no upload) pre-fills the annotation;
+  the doctor reviews.
+- Stage 3 (v0.4): 2D→3D shape regression trained on DRRs synthesised from CBCT, evaluated against
+  real CBCT in mm.
+- 2D can give tooth presence, numbering, implants/crowns, approximate root length / tilt and arch
+  proportions; it cannot give bone thickness, canal/nerve position or mm accuracy.
+- Positioning: "3D from an ordinary X-ray for understanding and consultation; CBCT for surgery."
+  The v0.1 rule "JPG/PNG never become 3D anatomy" still holds for the Import Center: images go to
+  `/xray`, where the output is explicitly an estimate.
+- Roadmap re-centred accordingly — see docs/ROADMAP.md; details in docs/XRAY_TO_3D.md.

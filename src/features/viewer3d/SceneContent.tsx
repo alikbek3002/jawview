@@ -8,7 +8,7 @@ import { useCaseStore } from '@/stores/caseStore';
 import { useViewerStore } from '@/stores/viewerStore';
 import { sceneRegistry } from '@/services/sceneRegistry';
 import { CameraRig } from './CameraRig';
-import { DemoModel, ImportedModel, syncNow } from './models';
+import { DemoModel, EstimatedModel, ImportedModel, syncNow } from './models';
 
 export type Variant = 'workspace' | 'patient' | 'hero';
 
@@ -121,6 +121,7 @@ function Model() {
     const root = sceneRegistry.importedRoot;
     return root ? <ImportedModel key={caseId} root={root} /> : null;
   }
+  if (sourceType === 'xray-estimate') return <EstimatedModel key={caseId} />;
   return <DemoModel />;
 }
 

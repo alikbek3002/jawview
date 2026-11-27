@@ -14,8 +14,10 @@ import {
   Shape,
   Vector2,
   Vector3,
+  type Material,
 } from 'three';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import type { JawEstimateParams, ToothEstimate } from '@/types/xray';
 import { BONE_COLOR, FDI_LOWER, FDI_UPPER, TOOTH_COLOR, toothArch, toothId, toothKind, type ToothKind } from '@/data/demoAnatomy';
 
 /**
@@ -80,7 +82,14 @@ const OCCLUSAL_GAP = 0.35;
 // ---------------------------------------------------------------- arch curve
 
 /** Half arch (patient's left, X > 0) from the midline backwards. */
-function halfArch(scale: number): CatmullRomCurve3 {
+/** Per-axis multipliers of the arch form (X = width, Z = depth). */
+interface ArchScale {
+  x: number;
+  z: number;
+}
+const UNIT: ArchScale = { x: 1, z: 1 };
+
+function halfArch(scale: number, as: ArchScale = UNIT): CatmullRomCurve3 {
   const pts = [
     [0, 27],
     [8, 25],
@@ -91,13 +100,13 @@ function halfArch(scale: number): CatmullRomCurve3 {
     [27.5, -17],
     [29, -28],
     [30, -36],
-  ].map(([x, z]) => new Vector3(x * scale, 0, z * scale));
+  ].map(([x, z]) => new Vector3(x * scale * as.x, 0, z * scale * as.z));
   return new CatmullRomCurve3(pts, false, 'centripetal');
 }
 
 /** Full arch from right back (X<0) through the midline to left back (X>0). */
-function fullArch(scale: number, extendBack = 1): CatmullRomCurve3 {
-  const half = halfArch(scale).points.map((p) => p.clone());
+function fullArch(scale: number, extendBack = 1, as: ArchScale = UNIT): CatmullRomCurve3 {
+  const half = halfArch(scale, as).points.map((p) => p.clone());
   const last = half[half.length - 1];
   const prev = half[half.length - 2];
   const ext = last.clone().add(last.clone().sub(prev).multiplyScalar(extendBack * 0.4));
@@ -217,9 +226,9 @@ interface PlacedTooth {
   tangent: Vector3;
 }
 
-function placeArch(fdis: number[], upper: boolean): PlacedTooth[] {
+function placeArch(fdis: number[], upper: boolean, as: ArchScale = UNIT): PlacedTooth[] {
   const scale = upper ? 1 : 0.93;
-  const curve = halfArch(scale);
+  const curve = halfArch(scale, as);
   const len = curve.getLength();
   const out: PlacedTooth[] = [];
   // fdis given on the chart order; split into patient's right (q1/q4) and left (q2/q3)
@@ -252,7 +261,7 @@ function placeArch(fdis: number[], upper: boolean): PlacedTooth[] {
   return out;
 }
 
-function toothMatrix(t: PlacedTooth, upper: boolean): Matrix4 {
+function toothMatrix(t: PlacedTooth, upper: boolean, tiltDeg = 0): Matrix4 {
   const kind = toothKind(t.fdi);
   const yaw = Math.atan2(t.outward.x, t.outward.z);
   const q = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), yaw);
@@ -261,6 +270,13 @@ function toothMatrix(t: PlacedTooth, upper: boolean): Matrix4 {
   const tilt = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), upper ? -flare : flare);
   q.multiply(tilt);
   if (upper) q.multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), Math.PI));
+  if (tiltDeg) {
+    // mesiodistal tilt about the CEJ (tooth origin): + moves the crown towards distal.
+    // Axis = crownDir x distal, so rotating crownDir by +angle swings it towards distal.
+    const crownDir = new Vector3(0, upper ? -1 : 1, 0);
+    const axis = new Vector3().crossVectors(crownDir, t.tangent).normalize();
+    q.premultiply(new Quaternion().setFromAxisAngle(axis, (tiltDeg * Math.PI) / 180));
+  }
   const pos = t.position.clone();
   // curve of Spee / compensating curve: back teeth rise slightly towards the occlusal plane
   const back = Math.max(0, -pos.z - 5) * 0.03;
@@ -368,8 +384,8 @@ function roughen(g: BufferGeometry, amp: number, seed: number) {
   g.computeVertexNormals();
 }
 
-function upperJawGeometry(): BufferGeometry {
-  const curve = fullArch(1.0, 1.2);
+function upperJawGeometry(as: ArchScale = UNIT): BufferGeometry {
+  const curve = fullArch(1.0, 1.2, as);
   const alveolar = sweep(curve, 140, 28, (u) => {
     const front = 1 - Math.min(1, Math.abs(u - 0.5) / 0.5); // 1 at midline
     return {
@@ -383,7 +399,7 @@ function upperJawGeometry(): BufferGeometry {
   roughen(alveolar, 0.25, 1.7);
 
   // palate: a vaulted plate closing the arch
-  const half = halfArch(1.0);
+  const half = halfArch(1.0, as);
   const rows = 26;
   const cols = 18;
   const pp: number[] = [];
@@ -436,8 +452,8 @@ function ramusShape(): Shape {
   return s;
 }
 
-function lowerJawGeometry(): BufferGeometry {
-  const curve = fullArch(0.93, 1.0);
+function lowerJawGeometry(as: ArchScale = UNIT): BufferGeometry {
+  const curve = fullArch(0.93, 1.0, as);
   const body = sweep(curve, 160, 28, (u) => {
     const front = 1 - Math.min(1, Math.abs(u - 0.5) / 0.5);
     const chin = Math.pow(front, 6);
@@ -487,6 +503,87 @@ function lowerJawGeometry(): BufferGeometry {
   return welded;
 }
 
+// ---------------------------------------------------------------- estimate helpers
+
+/** Alveolar crest levels: bone height scaling keeps the crest and moves the base. */
+const UPPER_CREST_Y = OCCLUSAL_GAP + 10;
+const LOWER_CREST_Y = -OCCLUSAL_GAP - 10;
+
+/** Stretches bone away from the crest (upper: above it, lower: below it). */
+function scaleBoneHeight(g: BufferGeometry, upper: boolean, k: number) {
+  if (Math.abs(k - 1) < 1e-4) return;
+  const pos = g.getAttribute('position') as BufferAttribute;
+  const c = upper ? UPPER_CREST_Y : LOWER_CREST_Y;
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i);
+    if (upper ? y > c : y < c) pos.setY(i, c + (y - c) * k);
+  }
+  pos.needsUpdate = true;
+  g.computeVertexNormals();
+}
+
+function fillColor(g: BufferGeometry, r: number, gg: number, b: number) {
+  const n = g.getAttribute('position').count;
+  const c = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    c[i * 3] = r;
+    c[i * 3 + 1] = gg;
+    c[i * 3 + 2] = b;
+  }
+  g.setAttribute('color', new Float32BufferAttribute(c, 3));
+}
+
+/** Prosthetic crown shell: crown shape with a stub root, slightly oversized, uniform colour. */
+function prostheticCrownGeometry(kind: ToothKind, d: ToothDims, lowerMolar: boolean): BufferGeometry {
+  const g = toothGeometry(kind, { ...d, root: 0.8 }, lowerMolar);
+  g.scale(1.04, 1.02, 1.04);
+  fillColor(g, 1, 1, 1);
+  return g;
+}
+
+/** Threaded implant fixture (CEJ at y=0, apex at y=-length) with a short abutment. */
+function implantFixtureGeometry(d: ToothDims, length: number): BufferGeometry {
+  const radius = Math.min(2.4, Math.max(1.6, Math.min(d.width, d.depth) * 0.22));
+  const pitch = 0.8;
+  const top = -0.2;
+  const prof: Vector2[] = [new Vector2(0, -length)];
+  // rounded apex
+  prof.push(new Vector2(radius * 0.55, -length + 0.15));
+  prof.push(new Vector2(radius * 0.8, -length + 0.6));
+  let y = -length + 1.0;
+  let crest = false;
+  while (y < top - 0.9) {
+    const taper = Math.min(1, 0.82 + 0.18 * ((y + length) / Math.max(1, length * 0.4)));
+    prof.push(new Vector2(radius * (crest ? 1 : 0.8) * taper, y));
+    crest = !crest;
+    y += pitch / 2;
+  }
+  // smooth collar + platform
+  prof.push(new Vector2(radius * 0.98, top - 0.6));
+  prof.push(new Vector2(radius * 1.02, top));
+  // abutment going up into the crown
+  prof.push(new Vector2(radius * 0.7, top + 0.1));
+  prof.push(new Vector2(radius * 0.62, 2.2));
+  prof.push(new Vector2(0, 2.4));
+  const lathe = new LatheGeometry(prof, 28);
+  lathe.deleteAttribute('uv');
+  lathe.deleteAttribute('normal');
+  const g = mergeVertices(lathe, 1e-4);
+  lathe.dispose();
+  g.computeVertexNormals();
+  fillColor(g, 1, 1, 1);
+  return g;
+}
+
+/** One mesh, two material groups (part A -> material 0, part B -> material 1). */
+function mergeTwo(a: BufferGeometry, b: BufferGeometry): BufferGeometry {
+  const m = mergeGeometries([a, b], true);
+  a.dispose();
+  b.dispose();
+  if (!m) throw new Error('mergeGeometries failed');
+  return m;
+}
+
 // ---------------------------------------------------------------- assembly
 
 function boneMaterial(): MeshPhysicalMaterial {
@@ -512,32 +609,97 @@ function toothMaterial(): MeshPhysicalMaterial {
   });
 }
 
-export function buildSyntheticJaw(): SyntheticJaw {
-  const group = new Group();
-  group.name = 'synthetic-demo-jaw';
-  const meshes = new Map<string, Mesh>();
+/** Titanium implant fixture. `keepColor`: anatomySync must not paint it with the tooth colour. */
+function implantMetalMaterial(): MeshPhysicalMaterial {
+  const m = new MeshPhysicalMaterial({
+    color: '#a7afb6',
+    vertexColors: true,
+    roughness: 0.28,
+    metalness: 1,
+  });
+  m.name = 'implant-titanium';
+  m.userData.keepColor = true;
+  m.userData.prosthetic = 'implant';
+  return m;
+}
 
-  const add = (id: string, geo: BufferGeometry, mat: MeshPhysicalMaterial, matrix?: Matrix4) => {
+/** Ceramic / metal-ceramic prosthetic crown: more opaque and glossy than enamel. */
+function prostheticCrownMaterial(onImplant: boolean): MeshPhysicalMaterial {
+  const m = new MeshPhysicalMaterial({
+    color: onImplant ? '#eef0ee' : '#f6eedd',
+    vertexColors: true,
+    roughness: 0.14,
+    metalness: onImplant ? 0 : 0.08,
+    clearcoat: 1,
+    clearcoatRoughness: 0.08,
+  });
+  m.name = onImplant ? 'implant-crown-ceramic' : 'crown-metal-ceramic';
+  m.userData.keepColor = true;
+  m.userData.prosthetic = 'crown';
+  return m;
+}
+
+/**
+ * Builds the procedural jaw.
+ * - No params: the synthetic demonstration anatomy (all 32 teeth, population average).
+ * - With params: a PERSONALISED PARAMETRIC estimate (from a 2D X-ray annotation):
+ *   arch form, bone height and per-tooth status / root length / tilt.
+ *   Not a measured reconstruction.
+ * Every tooth is ONE mesh registered as `tooth-<fdi>`; implant and crown teeth are
+ * one mesh with two material groups, so picking / highlight / opacity work unchanged.
+ */
+export function buildSyntheticJaw(params?: JawEstimateParams): SyntheticJaw {
+  const group = new Group();
+  group.name = params ? 'xray-estimated-jaw' : 'synthetic-demo-jaw';
+  const meshes = new Map<string, Mesh>();
+  const as: ArchScale = params ? { x: params.archWidth || 1, z: params.archDepth || 1 } : UNIT;
+  const boneK = params?.boneHeight || 1;
+
+  const add = (id: string, geo: BufferGeometry, mat: Material | Material[], matrix?: Matrix4) => {
     const mesh = new Mesh(geo, mat);
     mesh.name = id;
     mesh.userData.anatomyId = id;
     mesh.userData.meshReference = id;
-    mesh.userData.synthetic = true;
+    mesh.userData.synthetic = !params;
+    mesh.userData.generated = true;
+    if (params) mesh.userData.estimated = true;
     if (matrix) mesh.applyMatrix4(matrix);
     group.add(mesh);
     meshes.set(id, mesh);
   };
 
-  add('upper-jaw', upperJawGeometry(), boneMaterial());
-  add('lower-jaw', lowerJawGeometry(), boneMaterial());
+  const upperBone = upperJawGeometry(as);
+  const lowerBone = lowerJawGeometry(as);
+  scaleBoneHeight(upperBone, true, boneK);
+  scaleBoneHeight(lowerBone, false, boneK);
+  add('upper-jaw', upperBone, boneMaterial());
+  add('lower-jaw', lowerBone, boneMaterial());
 
   for (const [fdis, upper] of [
     [FDI_UPPER, true],
     [FDI_LOWER, false],
   ] as const) {
-    for (const t of placeArch([...fdis], upper)) {
-      const geo = toothGeometry(toothKind(t.fdi), t.dims, !upper && toothKind(t.fdi) === 'molar');
-      add(toothId(t.fdi), geo, toothMaterial(), toothMatrix(t, upper));
+    // place all 16 positions so a missing tooth leaves a gap instead of shifting neighbours
+    for (const t of placeArch([...fdis], upper, as)) {
+      const est: ToothEstimate | undefined = params?.teeth[t.fdi];
+      const status = est?.status ?? 'present';
+      if (status === 'missing') continue;
+      const kind = toothKind(t.fdi);
+      const lowerMolar = !upper && kind === 'molar';
+      const rootScale = Math.min(1.6, Math.max(0.4, est?.rootScale ?? 1));
+      const dims: ToothDims = { ...t.dims, root: t.dims.root * rootScale };
+      const matrix = toothMatrix(t, upper, est?.tiltDeg ?? 0);
+      const id = toothId(t.fdi);
+      if (status === 'implant') {
+        const fixtureLen = Math.min(14, Math.max(7, dims.root * 0.8));
+        const geo = mergeTwo(implantFixtureGeometry(dims, fixtureLen), prostheticCrownGeometry(kind, t.dims, lowerMolar));
+        add(id, geo, [implantMetalMaterial(), prostheticCrownMaterial(true)], matrix);
+      } else if (status === 'crown') {
+        const geo = mergeTwo(toothGeometry(kind, dims, lowerMolar), prostheticCrownGeometry(kind, t.dims, lowerMolar));
+        add(id, geo, [toothMaterial(), prostheticCrownMaterial(false)], matrix);
+      } else {
+        add(id, toothGeometry(kind, dims, lowerMolar), toothMaterial(), matrix);
+      }
     }
   }
 
@@ -561,7 +723,8 @@ export function buildSyntheticJaw(): SyntheticJaw {
     dispose: () => {
       for (const m of meshes.values()) {
         m.geometry.dispose();
-        (m.material as MeshPhysicalMaterial).dispose();
+        const mats = Array.isArray(m.material) ? m.material : [m.material];
+        mats.forEach((x) => x.dispose());
       }
       meshes.clear();
       group.clear();

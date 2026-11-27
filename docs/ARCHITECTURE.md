@@ -1,4 +1,4 @@
-# Architecture (v0.1)
+# Architecture (v0.2)
 
 JawView v0.1 is a single-page React application. There is no backend: every computation runs
 in the user's browser.
@@ -150,3 +150,51 @@ key parity across en/ru/kg.
 - `tests/unit/` — Vitest: store logic, i18n parity, loaders/providers (owned by feature authors).
 - `tests/e2e/main.spec.ts` — Playwright against the dev server on port 5180; reads store state
   through `window.__jawview` (dev builds only).
+
+## X-ray → estimated 3D module (v0.2)
+
+```
+src/
+  types/xray.ts                 ToothEstimate, JawEstimateParams, PanoramicCalibration,
+                                XrayImageMeta, XrayEstimationProvider
+  data/defaultEstimate.ts       population template (all multipliers = 1)
+  engines/xray/
+    calibration.ts              image-space guide lines ↔ tooth positions
+    syntheticPanoramic.ts       our generated sample panoramic (labelled synthetic)
+    ManualEstimationProvider.ts returns the template; the doctor annotates
+    NeuralOnnxProvider.ts       onnxruntime-web detector (lazy); reads models/xray/manifest.json
+    neural/                     runtime loading, pre/post-processing
+  services/xraySession.ts       decoded image + meta, memory only (like sceneRegistry)
+  features/xray-to-3d/          load step, image view with guide lines, annotate panel, editor store
+  pages/XrayPage                /xray route composition
+public/models/xray/manifest.json  model contract; status "not-trained", no weights shipped
+research/xray2d3d/              Python: detector training, DRR synthesis, stage-3 regression, ONNX export
+```
+
+### Data flow
+
+```
+File / "use sample"
+   │  decode in browser (createImageBitmap)
+   ▼
+xraySession  (memory only — never localStorage, never uploaded)
+   │
+   ▼
+calibration (guide lines)  +  annotation (per FDI tooth: status, rootScale, tiltDeg; arch sliders)
+   │            ▲
+   │            └── XrayEstimationProvider.estimate()  manual → template
+   │                                                    neural → suggestions, origin:'model'
+   ▼
+JawEstimateParams  (relative multipliers of a template — not measurements)
+   │
+   ▼
+caseStore.loadEstimatedCase(params, meta)  /  caseStore.updateEstimate(params)
+   │  currentCase.sourceType = 'xray-estimate'; missing teeth have no object
+   ▼
+engines/geometry/syntheticJaw.ts  parametric geometry  →  sceneRegistry  →  JawScene
+   (workspace, chart and Patient Mode work unchanged; estimate label always shown)
+```
+
+Rules: `xraySession` is released on Clear session; neural inference runs only in the browser;
+a missing or `not-trained` manifest makes `availability()` return a reason and the UI shows
+"Neural model: not installed".

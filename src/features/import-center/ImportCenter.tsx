@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, CheckCircle2, FileBox, Loader2, ShieldCheck, Upload, X } from 'lucide-react';
+import { AlertCircle, ArrowRight, CheckCircle2, FileBox, ImageIcon, Loader2, ShieldCheck, Upload, X } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { isXrayImageFile, XrayFileError, xraySession } from '@/services/xraySession';
 import {
   MAX_MODEL_BYTES,
   ModelLoadError,
@@ -34,6 +36,22 @@ export function ImportCenter() {
   const inputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const busy = status === 'validating' || status === 'loading';
+  const navigate = useNavigate();
+  const imageFile = files.find((f) => isXrayImageFile(f)) ?? null;
+  const [xrayError, setXrayError] = useState<string | null>(null);
+
+  /** 2D image: not a 3D model, but it can seed an ESTIMATED 3D on the X-ray page. */
+  const buildFromXray = async () => {
+    if (!imageFile) return;
+    setXrayError(null);
+    try {
+      await xraySession.set(imageFile);
+      setOpen(false);
+      navigate('/xray');
+    } catch (e) {
+      setXrayError(e instanceof XrayFileError ? e.code : 'decode-failed');
+    }
+  };
 
   const reset = () => {
     setFiles([]);
@@ -278,6 +296,30 @@ export function ImportCenter() {
           </section>
 
           <p className="text-[11px] text-fg-3">{t('import.warning')}</p>
+
+          {imageFile && (
+            <div className="rounded-sm border border-accent/40 bg-accent/5 px-3 py-2.5" data-testid="import-xray-box">
+              <p className="flex items-start gap-1.5 text-[12px] text-fg-2">
+                <ImageIcon size={13} className="mt-px shrink-0 text-fg-3" />
+                {t('import.xray.notModel')}
+              </p>
+              <button
+                type="button"
+                data-testid="import-build-xray"
+                onClick={() => void buildFromXray()}
+                className="mt-2 flex h-8 items-center gap-1.5 rounded-sm bg-accent px-3 text-[12px] font-medium text-bg hover:opacity-90"
+              >
+                {t('import.xray.action')}
+                <ArrowRight size={12} />
+              </button>
+              <p className="mt-1.5 text-[11px] leading-snug text-warn">{t('import.xray.hint')}</p>
+              {xrayError && (
+                <p role="alert" className="mt-1.5 text-[11px] text-error">
+                  {t(`xray.errors.${xrayError}`, { size: 30 })}
+                </p>
+              )}
+            </div>
+          )}
 
           {error && (
             <p role="alert" data-testid="import-error" className="flex items-start gap-1.5 rounded-sm border border-error/40 bg-error/10 px-2 py-1.5 text-[12px] text-error">

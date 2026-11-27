@@ -54,12 +54,22 @@ export function TopBar() {
         {currentCase && (
           <span
             data-testid="case-badge"
+            data-source={currentCase.sourceType}
             className={`shrink-0 rounded-sm border px-1.5 py-px text-[10.5px] tracking-wide uppercase ${
               isDemo ? 'border-line text-fg-3' : 'border-warn/40 text-warn'
             }`}
           >
-            {isDemo ? t('workspace.badge.demo') : t('workspace.badge.local')}
+            {currentCase.sourceType === 'xray-estimate'
+              ? t('workspace.badge.xray')
+              : isDemo
+                ? t('workspace.badge.demo')
+                : t('workspace.badge.local')}
           </span>
+        )}
+        {currentCase?.sourceType === 'xray-estimate' && (
+          <Link to="/xray" data-testid="edit-estimate" className="shrink-0 text-[12px] whitespace-nowrap text-accent hover:underline">
+            {t('workspace.xray.edit')}
+          </Link>
         )}
       </div>
 

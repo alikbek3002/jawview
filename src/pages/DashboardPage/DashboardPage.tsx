@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Box, FolderOpen, Upload, ArrowRight } from 'lucide-react';
+import { Box, FolderOpen, Upload, ArrowRight, ScanLine } from 'lucide-react';
 import { AppPage } from '@/components/navigation/AppHeader';
 import { DEMO_CASES } from '@/data/demoCases';
 import { detectBrowser, detectWebGL } from './systemChecks';
@@ -10,6 +10,7 @@ const ACTIONS = [
   { to: '/workspace', key: 'openWorkspace', icon: Box, testId: 'dashboard-open-workspace' },
   { to: '/workspace?import=1', key: 'import', icon: Upload, testId: 'dashboard-import' },
   { to: '/workspace?case=JV-DEMO-001', key: 'demo', icon: FolderOpen, testId: 'dashboard-demo' },
+  { to: '/xray', key: 'xray', icon: ScanLine, testId: 'dashboard-xray' },
 ] as const;
 
 export default function DashboardPage() {
@@ -21,7 +22,9 @@ export default function DashboardPage() {
     { key: 'webgl', value: webgl ? t('pages.dashboard.status.available', { v: webgl }) : t('pages.dashboard.status.unavailable'), tone: webgl ? 'ok' : 'warn' },
     { key: 'browser', value: browser, tone: 'muted' },
     { key: 'local', value: t('pages.dashboard.status.on'), tone: 'ok' },
-    { key: 'dicom', value: t('pages.dashboard.status.planned', { v: 'v0.3' }), tone: 'muted' },
+    { key: 'dicom', value: t('pages.dashboard.status.planned', { v: 'v0.5' }), tone: 'muted' },
+    { key: 'xray', value: t('pages.dashboard.status.manual'), tone: 'ok' },
+    { key: 'neural', value: t('pages.dashboard.status.notInstalled'), tone: 'muted' },
     { key: 'ai', value: t('pages.dashboard.status.demoOnly'), tone: 'muted' },
     { key: 'version', value: t('common.version'), tone: 'muted' },
   ];
@@ -31,7 +34,7 @@ export default function DashboardPage() {
       <h1 className="text-[22px] font-semibold tracking-tight text-fg">{t('pages.dashboard.title')}</h1>
       <p className="mt-1 text-fg-2">{t('pages.dashboard.subtitle')}</p>
 
-      <div className="mt-6 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-3">
+      <div className="mt-6 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
         {ACTIONS.map(({ to, key, icon: Icon, testId }) => (
           <Link key={key} to={to} data-testid={testId} className="group flex items-start gap-3 bg-bg-2 p-4 transition-colors hover:bg-panel">
             <Icon size={18} className="mt-0.5 text-accent" aria-hidden />

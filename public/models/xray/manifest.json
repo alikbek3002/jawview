@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "task": "panoramic-tooth-detection",
+  "model": "teeth-detector.onnx",
+  "status": "not-trained",
+  "input": {
+    "name": "input",
+    "size": 640,
+    "mean": [0, 0, 0],
+    "std": [1, 1, 1],
+    "crop": "calibration",
+    "cropMargin": 0.08,
+    "padValue": 0
+  },
+  "output": { "boxes": "boxes", "scores": "scores", "labels": "labels", "boxFormat": "xyxy-normalised" },
+  "labels": {
+    "encoding": "fdi_index*num_statuses+status_index",
+    "fdi": [11, 12, 13, 14, 15, 16, 17, 18, 21, 22, 23, 24, 25, 26, 27, 28, 31, 32, 33, 34, 35, 36, 37, 38, 41, 42, 43, 44, 45, 46, 47, 48],
+    "statuses": ["present", "missing", "implant", "crown"],
+    "detectsAbsence": false
+  },
+  "thresholds": { "score": 0.5, "iou": 0.5 },
+  "trainedOn": null,
+  "license": null,
+  "metrics": null,
+  "note": "No model is shipped. Place a trained model exported by research/xray2d3d/export_onnx.py here (it rewrites this manifest with status \"trained\"). Weights are distributed separately after licence review."
+}
