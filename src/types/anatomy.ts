@@ -1,3 +1,5 @@
+import type { JawEstimateParams, XrayImageMeta } from './xray';
+
 /**
  * Core domain types for JawView v0.1.
  * Shared contract between stores, 3D engine, UI and future engines.
@@ -11,7 +13,7 @@ export type AnatomyObjectType =
   | 'mesh'; // generic mesh from an imported file (no clinical meaning)
 
 /** Where the object came from. Never claim 'ai-segmentation' until a real model ran. */
-export type AnatomySource = 'synthetic-demo' | 'imported-file';
+export type AnatomySource = 'synthetic-demo' | 'imported-file' | 'xray-estimate';
 
 export type Arch = 'upper' | 'lower';
 
@@ -35,7 +37,7 @@ export interface AnatomyObject {
   isSynthetic: boolean;
 }
 
-export type CaseSourceType = 'synthetic-demo' | 'imported-3d-model';
+export type CaseSourceType = 'synthetic-demo' | 'imported-3d-model' | 'xray-estimate';
 export type ProcessingStatus = 'idle' | 'loading' | 'ready' | 'error';
 
 export interface CaseNote {
@@ -56,6 +58,10 @@ export interface JawCase {
   notes: CaseNote[];
   processingStatus: ProcessingStatus;
   isDemo: boolean;
+  /** Only for sourceType 'xray-estimate': parameters the 3D jaw is generated from */
+  estimate?: JawEstimateParams;
+  /** Only for 'xray-estimate': metadata of the local X-ray (pixels are never stored here) */
+  xray?: XrayImageMeta;
 }
 
 export type ViewerTool = 'select' | 'rotate' | 'pan' | 'zoom';

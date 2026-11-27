@@ -9,6 +9,7 @@ const WorkspacePage = lazy(() => import('@/pages/WorkspacePage/WorkspacePage'));
 const CasesPage = lazy(() => import('@/pages/CasesPage/CasesPage'));
 const PatientPage = lazy(() => import('@/pages/PatientPage/PatientPage'));
 const SettingsPage = lazy(() => import('@/pages/SettingsPage/SettingsPage'));
+const XrayPage = lazy(() => import('@/pages/XrayPage/XrayPage'));
 
 export default function App() {
   const loadDemoCase = useCaseStore((s) => s.loadDemoCase);
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="/cases" element={<CasesPage />} />
           <Route path="/patient" element={<PatientPage />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/xray" element={<XrayPage />} />
           <Route path="*" element={<LandingPage />} />
         </Routes>
       </Suspense>

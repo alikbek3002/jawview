@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { AnatomyObject, CaseNote, JawCase } from '@/types/anatomy';
 import { buildDemoAnatomy } from '@/data/demoAnatomy';
+import type { JawEstimateParams, XrayImageMeta } from '@/types/xray';
 import { DEMO_CASES, DEFAULT_CASE_ID } from '@/data/demoCases';
 import { sceneRegistry } from '@/services/sceneRegistry';
 import { useViewerStore } from '@/stores/viewerStore';
@@ -24,6 +25,10 @@ interface CaseState {
   /** Called by Import Center after a model was parsed into the scene registry */
   loadImportedCase: (fileName: string, objects: AnatomyObject[]) => void;
   clearSession: () => void;
+  /** Open an estimated 3D model built from a 2D X-ray (parametric, not measured). */
+  loadEstimatedCase: (params: JawEstimateParams, xray: XrayImageMeta) => void;
+  /** Update estimate params of the current 'xray-estimate' case (3D rebuilds). Keeps visibility/selection where possible. */
+  updateEstimate: (params: JawEstimateParams) => void;
 
   select: (id: string | null) => void;
   hover: (id: string | null) => void;
@@ -88,6 +93,13 @@ export function isEffectivelyVisible(objs: AnatomyObject[], id: string): boolean
   return true;
 }
 
+/** Anatomy objects for an estimated case: missing teeth have no object (chart shows them inactive). */
+export function buildEstimatedAnatomy(params: JawEstimateParams): AnatomyObject[] {
+  return buildDemoAnatomy()
+    .filter((o) => o.fdiNumber === undefined || params.teeth[o.fdiNumber]?.status !== 'missing')
+    .map((o) => ({ ...o, source: 'xray-estimate' as const, isSynthetic: false }));
+}
+
 function makeDemoCase(caseId: string): JawCase {
   const def = DEMO_CASES.find((d) => d.id === caseId) ?? DEMO_CASES[0];
   const objs = buildDemoAnatomy().map((o) => (def.hidden.includes(o.id) ? { ...o, visibility: false } : o));
@@ -142,6 +154,46 @@ export const useCaseStore = create<CaseState>((set, get) => ({
     });
     useViewerStore.getState().requestCameraPreset('iso');
   },
+
+  loadEstimatedCase: (params, xray) => {
+    const prev = get().currentCase;
+    if (prev && prev.sourceType === 'imported-3d-model') sceneRegistry.disposeImported();
+    set({
+      currentCase: {
+        id: `XR-${uid().toUpperCase()}`,
+        title: xray.fileName,
+        titleIsKey: false,
+        sourceType: 'xray-estimate',
+        createdAt: nowIso(),
+        anatomyObjects: buildEstimatedAnatomy(params),
+        notes: [],
+        processingStatus: 'ready',
+        isDemo: false,
+        estimate: params,
+        xray,
+      },
+      selectedObjectId: null,
+      hoveredObjectId: null,
+      isolatedObjectId: null,
+    });
+    useViewerStore.getState().requestCameraPreset('front');
+  },
+
+  updateEstimate: (params) =>
+    set((s) => {
+      const c = s.currentCase;
+      if (!c || c.sourceType !== 'xray-estimate') return s;
+      const prevById = new Map(c.anatomyObjects.map((o) => [o.id, o]));
+      const objs = buildEstimatedAnatomy(params).map((o) => {
+        const p = prevById.get(o.id);
+        return p ? { ...o, visibility: p.visibility, opacity: p.opacity, color: p.color } : o;
+      });
+      const ids = new Set(objs.map((o) => o.id));
+      return {
+        currentCase: { ...c, estimate: params, anatomyObjects: objs },
+        selectedObjectId: s.selectedObjectId && ids.has(s.selectedObjectId) ? s.selectedObjectId : null,
+      };
+    }),
 
   clearSession: () => {
     sceneRegistry.disposeImported();
