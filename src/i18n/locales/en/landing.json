@@ -18,12 +18,12 @@
   },
   "xray": {
     "title": "From an ordinary X-ray to 3D",
-    "lead": "CBCT is costly and not every clinic has a scanner. A panoramic X-ray is taken almost everywhere. JawView turns a 2D panoramic into an estimated, personalised 3D jaw — in the browser, with nothing uploaded.",
+    "lead": "CBCT is costly and not every clinic has a scanner. A panoramic X-ray is taken almost everywhere. JawView turns a 2D panoramic into an estimated, personalised 3D jaw — locally on this device, with nothing sent to a server.",
     "badge": "v0.2 · manual annotation",
     "steps": {
       "load": {
         "title": "Open a panoramic X-ray",
-        "desc": "From this device, or use our synthetic sample. The image is kept in browser memory only."
+        "desc": "From this device, or use our synthetic sample. The image is kept only in memory of the current session."
       },
       "calibrate": {
         "title": "Set the guide lines",
@@ -58,12 +58,12 @@
       "c": "Millimetre accuracy"
     },
     "limit": "Estimated 3D from a 2D X-ray — not a measured reconstruction. For surgery and implant planning CBCT remains necessary.",
-    "next": "Next research step: a neural detector running in the browser (ONNX, offline) pre-fills the annotation and the doctor reviews it. No trained model is shipped yet.",
+    "next": "Next research step: a neural detector running locally on this device (ONNX, offline) pre-fills the annotation and the doctor reviews it. No trained model is shipped yet.",
     "cta": "Try with a sample X-ray"
   },
   "how": {
     "title": "How it works",
-    "lead": "Three steps, all inside the browser. Nothing is installed and nothing is sent to a server.",
+    "lead": "Three steps, all locally on this device. Nothing is sent to a server, and the data lives only until the app or tab is closed.",
     "steps": {
       "import": {
         "title": "Import a local 3D model",
@@ -135,7 +135,7 @@
     "items": {
       "local": {
         "title": "Local processing",
-        "desc": "Models are parsed and rendered in your browser."
+        "desc": "Models are parsed and rendered locally on this device."
       },
       "uploads": {
         "title": "No uploads",
@@ -180,7 +180,7 @@
   },
   "tech": {
     "title": "Research and technology",
-    "lead": "An open, browser-only stack. Each next step is gated by validation, not by a release date.",
+    "lead": "An open stack that runs locally on this device. Each next step is gated by validation, not by a release date.",
     "stackTitle": "Stack",
     "planned": "Planned",
     "stack": {
@@ -224,7 +224,7 @@
       "v03": {
         "v": "v0.3",
         "title": "Neural tooth detection",
-        "desc": "Detection model trained and validated, runs in the browser."
+        "desc": "Detection model trained and validated, runs locally on this device."
       },
       "v04": {
         "v": "v0.4",

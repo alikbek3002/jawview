@@ -84,15 +84,40 @@ npm run dev            # http://localhost:5173
 | `npm run preview` | serve the production build |
 | `npm test` | unit tests (Vitest) |
 | `npm run test:e2e` | end-to-end tests (Playwright; run `npx playwright install chromium` once) |
+| `npm run desktop:dev` | desktop app (Electron) on top of the Vite dev server, hot reload |
+| `npm run desktop` | build and run the desktop app locally |
+| `npm run dist:win` | Windows installer + portable exe into `release/` |
+
+## Desktop app (Windows)
+
+JawView ships as a regular Windows program built from the same code as the web version
+(Electron 45, `electron/`). `npm run dist:win` produces:
+
+- `release/JawView-Setup-<version>.exe` — installer (choose folder, desktop + Start menu shortcuts);
+- `release/JawView-<version>-portable.exe` — runs without installation (e.g. from a USB stick).
+
+How it differs from the browser version:
+
+- starts on the Dashboard; the presentation page moved to `/about`;
+- the UI is served from inside the app over the `app://jawview/` protocol, not from a website;
+- **no network at all**: every http(s)/ws request from the window is cancelled in the main
+  process, plus a strict CSP — X-rays and models never leave the computer;
+- camera, microphone, location and other permissions are denied; DevTools only in `desktop:dev`;
+- cross-origin isolation is on, so the neural model (ONNX) can use several CPU threads;
+- window size/position is remembered in `%APPDATA%/JawView/window-state.json` (nothing else is stored).
+
+Installers are ~110–125 MB and are not committed (`release/` is git-ignored); hand them out
+separately. They are not code-signed yet, so Windows SmartScreen shows "unknown publisher" —
+click "More info → Run anyway". A code-signing certificate is needed before giving it to clinics.
 
 ## Routes
 
-`/` landing · `/dashboard` · `/xray` (X-ray → estimated 3D) · `/workspace` · `/cases` ·
+`/` landing (desktop: redirects to `/dashboard`) · `/about` landing · `/dashboard` · `/xray` (X-ray → estimated 3D) · `/workspace` · `/cases` ·
 `/patient` · `/settings`
 
 ## Privacy
 
-All processing happens locally in the browser. No uploads, no analytics, no cloud storage,
+All processing happens locally (in the browser or in the desktop app, which additionally blocks all network access). No uploads, no analytics, no cloud storage,
 no registration, no third-party AI APIs. Only UI preferences (language) are stored in
 localStorage. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#privacy-boundaries).
 

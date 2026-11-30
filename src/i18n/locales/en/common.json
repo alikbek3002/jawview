@@ -15,6 +15,6 @@
   "comingSoon": "Coming soon",
   "notImplemented": "Not available in v0.1",
   "nav": { "home": "Home", "dashboard": "Dashboard", "workspace": "Workspace", "cases": "Cases", "patient": "Patient Mode", "settings": "Settings" },
-  "webglMissing": "WebGL is not available in this browser. 3D view cannot be shown.",
+  "webglMissing": "3D view unavailable: this device or graphics driver does not support WebGL.",
   "loading": "Loading…"
 }

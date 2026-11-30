@@ -32,7 +32,7 @@
       "2": "Mark each tooth: present, missing, implant or crown. Adjust roots and arch shape.",
       "3": "See the estimated 3D update live, then open it in the workspace."
     },
-    "privacy": "The image stays in this browser tab's memory. It is never uploaded or saved, and is gone after a reload."
+    "privacy": "The image is kept only in memory of the current session. It is never sent to a server or saved, and is gone once the app or tab is closed or reloaded."
   },
   "errors": {
     "too-large": "The image is too large (limit {{size}} MB).",

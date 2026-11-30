@@ -33,3 +33,6 @@ public/models/private/
 public/models/xray/*.onnx
 research/xray2d3d/runs/
 research/xray2d3d/data/
+
+# десктоп-сборки (установщик ~100 МБ) — не в git, раздаются отдельно
+release/

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { isDesktop } from '@/services/desktop';
 import { useCaseStore } from '@/stores/caseStore';
 import { PageLoader } from '@/components/layout/PageLoader';
 
@@ -22,14 +23,16 @@ export default function App() {
     <BrowserRouter>
       <Suspense fallback={<PageLoader />}>
         <Routes>
-          <Route path="/" element={<LandingPage />} />
+          {/* В десктоп-приложении стартовый экран — панель; презентационная страница доступна как /about */}
+          <Route path="/" element={isDesktop ? <Navigate to="/dashboard" replace /> : <LandingPage />} />
+          <Route path="/about" element={<LandingPage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/workspace" element={<WorkspacePage />} />
           <Route path="/cases" element={<CasesPage />} />
           <Route path="/patient" element={<PatientPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/xray" element={<XrayPage />} />
-          <Route path="*" element={<LandingPage />} />
+          <Route path="*" element={isDesktop ? <Navigate to="/dashboard" replace /> : <LandingPage />} />
         </Routes>
       </Suspense>
     </BrowserRouter>

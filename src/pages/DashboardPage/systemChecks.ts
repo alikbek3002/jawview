@@ -1,4 +1,5 @@
 /** Real, local environment checks for the System Status panel. */
+import { desktop } from '@/services/desktop';
 
 /** Returns 'WebGL 2' / 'WebGL 1' or null if no context could be created. */
 export function detectWebGL(): string | null {
@@ -21,6 +22,7 @@ export function detectWebGL(): string | null {
 }
 
 export function detectBrowser(): string {
+  if (desktop) return `JawView Desktop · Electron ${desktop.versions.electron.split('.')[0]}`;
   const ua = navigator.userAgent;
   const m =
     ua.match(/(Edg)\/(\d+)/) ??

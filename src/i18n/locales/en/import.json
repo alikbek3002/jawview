@@ -1,6 +1,6 @@
 {
   "title": "Import Center",
-  "subtitle": "Open a 3D model from this device. Files are parsed in your browser and never uploaded.",
+  "subtitle": "Open a 3D model from this device. Files are parsed locally on this device and nothing is sent to a server.",
   "drop": "Drop files here",
   "or": "or",
   "browse": "Browse files",
