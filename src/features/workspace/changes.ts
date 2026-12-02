@@ -1,4 +1,6 @@
+import { useMemo } from 'react';
 import type { JawEstimateParams, ToothStatus } from '@/types/xray';
+import { useUiStore } from '@/stores/uiStore';
 import { useCaseStore } from '@/stores/caseStore';
 import { useViewerStore } from '@/stores/viewerStore';
 
@@ -45,4 +47,22 @@ export function showChange(c: EstimateChange) {
   if (jaw && !jaw.visibility) cs.setVisibility(jawId, true);
   cs.select(exists ? id : null);
   useViewerStore.getState().requestFocus(changeTarget(c));
+}
+
+/** Changes of the current estimate (empty for other cases). */
+export function useEstimateChanges(): EstimateChange[] {
+  const estimate = useCaseStore((s) => (s.currentCase?.sourceType === 'xray-estimate' ? s.currentCase.estimate : undefined));
+  return useMemo(() => estimateChanges(estimate), [estimate]);
+}
+
+/** Step through the changes (wraps around); the first call starts at the first change. */
+export function stepChange(delta: number) {
+  const c = useCaseStore.getState().currentCase;
+  const list = estimateChanges(c?.sourceType === 'xray-estimate' ? c.estimate : undefined);
+  if (!list.length) return;
+  const ui = useUiStore.getState();
+  const vs = useViewerStore.getState();
+  const next = vs.highlightChanges ? (ui.changeIndex + delta + list.length) % list.length : 0;
+  ui.setChangeIndex(next);
+  showChange(list[next]);
 }

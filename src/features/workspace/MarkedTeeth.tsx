@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useUiStore } from '@/stores/uiStore';
 import { STATUS_SWATCH } from '@/features/xray-to-3d/StatusLegend';
-import { showChange, type EstimateChange } from './changes';
-import { useEstimateChanges } from './Viewport';
+import { showChange, useEstimateChanges, type EstimateChange } from './changes';
 
 const GROUPS: EstimateChange['status'][] = ['implant', 'crown', 'missing'];
 

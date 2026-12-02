@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useViewerStore } from '@/stores/viewerStore';
@@ -10,7 +10,7 @@ import { XrayEstimateInfo } from '@/features/xray-to-3d/XrayEstimateInfo';
 import { XrayImageView } from '@/features/xray-to-3d/XrayImageView';
 import { XrayBlendView } from '@/features/xray-to-3d/XrayBlendView';
 import { StatusLegend } from '@/features/xray-to-3d/StatusLegend';
-import { estimateChanges, showChange } from './changes';
+import { stepChange, useEstimateChanges } from './changes';
 
 const JawScene = lazy(() => import('@/features/viewer3d/JawScene'));
 
@@ -30,23 +30,6 @@ function useLayouts(): { id: WorkspaceLayout; key: string }[] {
         { id: '3d-focus', key: '3d-focus' },
         { id: 'split', key: 'split' },
       ];
-}
-
-export function useEstimateChanges() {
-  const estimate = useCaseStore((s) => (s.currentCase?.sourceType === 'xray-estimate' ? s.currentCase.estimate : undefined));
-  return useMemo(() => estimateChanges(estimate), [estimate]);
-}
-
-/** Step through the changes (wraps around). */
-export function stepChange(delta: number) {
-  const c = useCaseStore.getState().currentCase;
-  const list = estimateChanges(c?.sourceType === 'xray-estimate' ? c.estimate : undefined);
-  if (!list.length) return;
-  const ui = useUiStore.getState();
-  const vs = useViewerStore.getState();
-  const next = vs.highlightChanges ? (ui.changeIndex + delta + list.length) % list.length : 0;
-  ui.setChangeIndex(next);
-  showChange(list[next]);
 }
 
 /** View bar over the model: what to show and from where — in words, not icons. */

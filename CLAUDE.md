@@ -68,13 +68,23 @@ Layers are separated; a lower layer never imports a higher one.
   (SwiftShader) it stopped producing frames once uncovered. Unmount the scene instead.
 - The "Estimated 3D" chip is drawn by `JawScene` itself for every `xray-estimate` view; it has
   no off switch on purpose.
-- Workspace chrome: top bar = case · "Show the patient" · Export · "…" (import, demo cases, CT
-  demo, side panel, settings, clear session) · language. The CT segmentation demo is research and
+- Workspace chrome: top bar = case (renamable for an estimate) · "Edit the annotation" · "Show the
+  patient" · Export · "More" (import, demo cases, side panel, grid, CT demo, settings, clear
+  session). Under it a view bar in words: what to show · Front / Side / Top / Reset · Roots ·
+  Changes from the X-ray · Present. No icon-only toolbar. The CT segmentation demo is research and
   is not a sidebar tab.
+- **Look (redesign week 2):** one graphite palette, one accent (calm blue), three data colours
+  for tooth statuses — all in `src/styles/tokens.css`. Controls use the shared classes in
+  `src/index.css` (`btn`, `btn-primary`, `btn-ghost`, `btn-sm/lg`, `btn-toggle`, `seg`, `field`,
+  `label`, `card`). No gradients, glows, `backdrop-blur`, pill chips, UPPERCASE labels, mono
+  type for UI, or text under 12 px. Honesty labels are calm neutral plaques, not amber banners.
 
 ## i18n
 
-EN (primary), RU, KG. **Every UI string goes through i18next.** Each feature owns one
+EN (primary), RU, KG. The language follows the system (Electron passes the OS language via
+preload; the browser uses `navigator.languages`): ru → RU, ky → KG, else EN. It is changed only
+in Settings (remembered in localStorage) — no language switch in headers. **Every UI string goes
+through i18next.** Each feature owns one
 namespace file per language: `src/i18n/locales/{en,ru,kg}/<feature>.json`; the file name is
 the top-level key (`t('workspace.topbar.import')`). Add a key to all three files at once —
 `tests/unit/i18n.test.ts` fails otherwise. Uncertain Kyrgyz medical terms go into
@@ -130,4 +140,4 @@ README · [XRAY_TO_3D](docs/XRAY_TO_3D.md) · [PRODUCT_VISION](docs/PRODUCT_VISI
 [AI_INTEGRATION](docs/AI_INTEGRATION.md) · [ASSET_LICENSES](docs/ASSET_LICENSES.md) ·
 [RESEARCH_PLAN](docs/RESEARCH_PLAN.md) · [PERFORMANCE](docs/PERFORMANCE.md) ·
 [DEMO_SCRIPT](docs/DEMO_SCRIPT.md) · [KG_TERMS_REVIEW](docs/KG_TERMS_REVIEW.md) ·
-[redesign](docs/redesign/README.md) ([week 1](docs/redesign/week1.md))
+[redesign](docs/redesign/README.md) ([week 1](docs/redesign/week1.md), [week 2](docs/redesign/week2.md))

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useViewerStore } from '@/stores/viewerStore';
 import { useUiStore } from '@/stores/uiStore';
-import { stepChange } from './Viewport';
+import { stepChange } from './changes';
 
 function isTyping(el: EventTarget | null): boolean {
   if (!(el instanceof HTMLElement)) return false;
