@@ -69,9 +69,24 @@ test('synthetic sample → annotate → estimated case → workspace', async ({ 
   expect(s?.sourceType).toBe('xray-estimate');
   expect(s?.ids).not.toContain('tooth-47');
 
+  // changes from the X-ray: highlighted and shown one by one (implant first)
+  await page.getByTestId('tool-changes').click();
+  await expect(page.getByTestId('changes-bar')).toBeVisible();
+  await expect(page.getByTestId('changes-current')).toContainText('46');
+  await page.getByTestId('changes-next').click();
+  await expect(page.getByTestId('changes-current')).toContainText('47');
+  // the sidebar groups the marked teeth by status
+  await expect(page.getByTestId('marked-implant')).toContainText('46');
+  // the estimate can be renamed (in memory)
+  await page.getByTestId('case-rename').click();
+  await page.getByTestId('case-title-input').fill('Patient A · OPG');
+  await page.getByTestId('case-title-input').press('Enter');
+  await expect(page.getByTestId('case-title')).toHaveText('Patient A · OPG');
+
   // the estimate is listed in Cases while the tab lives
   await page.getByRole('link', { name: 'Cases' }).first().click();
   await expect(page.getByTestId('case-row-estimate')).toBeVisible();
+  await expect(page.getByTestId('case-row-estimate')).toContainText('Patient A · OPG');
 });
 
 test('patient mode shows the "estimated 3D" label and the story for an estimate', async ({ page }) => {

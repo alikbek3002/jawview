@@ -1,9 +1,8 @@
 import { lazy, Suspense, useMemo, useState, useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ChevronDown, ChevronUp, Hand, RotateCcw, TriangleAlert, ZoomIn, NotebookPen } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ChevronUp, Info } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
-import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { Disclaimer } from '@/components/ui/Disclaimer';
 import { useCaseStore } from '@/stores/caseStore';
 import { useViewerStore } from '@/stores/viewerStore';
@@ -89,9 +88,7 @@ export function PatientMode() {
       data-testid={testId}
       aria-pressed={view === v}
       onClick={() => setArch(v)}
-      className={`flex-1 rounded-md px-2 py-2 text-[13.5px] font-medium transition-colors sm:flex-none sm:px-3 ${
-        view === v ? 'bg-accent/15 text-accent' : 'text-fg-2 hover:bg-panel-hover hover:text-fg'
-      }`}
+      className="h-9! flex-1 px-4! text-[14px]! sm:flex-none"
     >
       {t(`patient.view.${v}`)}
     </button>
@@ -99,18 +96,13 @@ export function PatientMode() {
 
   return (
     <div className="relative flex h-dvh flex-col overflow-hidden bg-bg" data-testid="patient-mode">
-      <header className="relative z-20 flex h-12 shrink-0 items-center gap-3 border-b border-line bg-bg/85 px-3 backdrop-blur">
-        <Logo compact />
-        <span className="text-[13px] font-medium text-fg">{t('patient.title')}</span>
+      <header className="relative z-20 flex h-12 shrink-0 items-center gap-3 border-b border-line bg-panel px-3">
+        <Logo compact to="/dashboard" />
+        <span className="text-[14px] font-semibold text-fg">{t('patient.title')}</span>
         <div className="flex-1" />
-        <LanguageSwitcher />
-        <Link
-          to="/workspace"
-          data-testid="patient-back"
-          className="flex items-center gap-1 rounded-md px-2 py-1.5 text-[12.5px] text-fg-2 hover:text-fg"
-        >
-          <ArrowLeft size={14} aria-hidden />
-          <span className="hidden sm:inline">{t('patient.back')}</span>
+        <Link to="/workspace" data-testid="patient-back" className="btn btn-ghost" aria-label={t('patient.back')}>
+          <ArrowLeft size={15} aria-hidden />
+          <span className="max-sm:hidden">{t('patient.back')}</span>
         </Link>
       </header>
 
@@ -122,9 +114,9 @@ export function PatientMode() {
             <div className="absolute inset-0 z-[5] flex items-center justify-center bg-bg-2 p-3 pt-12 sm:pl-[420px]" data-testid="patient-snapshot">
               <p
                 data-testid="estimated-label"
-                className="pointer-events-none absolute inset-x-2 top-2.5 z-10 mx-auto flex w-fit max-w-[calc(100%-1rem)] items-center gap-1.5 rounded-full border border-warn/50 bg-bg/80 px-3 py-1 text-center text-[12px] leading-tight font-medium text-warn"
+                className="pointer-events-none absolute inset-x-2 top-3 z-10 mx-auto flex w-fit max-w-[calc(100%-1rem)] items-center gap-2 rounded-md border border-line-strong bg-panel px-3 py-1.5 text-center text-[12.5px] leading-tight text-fg"
               >
-                <TriangleAlert size={12} className="shrink-0" aria-hidden />
+                <Info size={14} className="shrink-0 text-fg-3" aria-hidden />
                 {t('viewer.estimatedLabel')}
               </p>
               <img src={entry.url} alt={t('xray.image.alt')} className="max-h-full max-w-full rounded-md border border-line object-contain" />
@@ -136,41 +128,40 @@ export function PatientMode() {
           )}
 
           {isSynthetic && (
-            <p className="pointer-events-none absolute top-2 left-3 z-10 text-[11px] text-fg-3">{t('common.syntheticLabel')}</p>
+            <p className="pointer-events-none absolute top-3 right-3 z-10 text-[12px] text-fg-3 max-sm:left-3">{t('common.syntheticLabel')}</p>
           )}
 
           {!story && (
             <section
               aria-live="polite"
               data-testid="patient-info"
-              className="absolute inset-x-2 bottom-2 z-10 rounded-lg border border-line bg-bg-2/92 backdrop-blur sm:inset-x-auto sm:top-8 sm:bottom-auto sm:left-4 sm:w-[340px]"
+              className="absolute inset-x-2 bottom-2 z-10 rounded-lg border border-line bg-panel shadow-md sm:inset-x-auto sm:top-4 sm:bottom-auto sm:left-4 sm:w-[360px]"
             >
               <button
                 type="button"
                 onClick={() => setInfoOpen((v) => !v)}
                 aria-expanded={infoOpen}
-                className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left"
+                className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left"
               >
                 <span className="min-w-0">
-                  <span className="block text-[11px] tracking-wide text-fg-3 uppercase">{t('patient.selected')}</span>
-                  <span className="block truncate text-[15px] font-semibold text-fg" data-testid="patient-selected-name">
+                  <span className="block text-[12px] text-fg-3">{t('patient.selected')}</span>
+                  <span className="block truncate text-[17px] font-semibold text-fg" data-testid="patient-selected-name">
                     {label(selected)}
                   </span>
                 </span>
                 {infoOpen ? <ChevronDown size={16} className="text-fg-2" /> : <ChevronUp size={16} className="text-fg-2" />}
               </button>
               {infoOpen && (
-                <div className="border-t border-line px-3.5 py-2.5">
-                  <p className="text-[13.5px] leading-relaxed text-fg-2">{t(explainKey(selected))}</p>
-                  <p className="mt-2 text-[11.5px] text-fg-3">{t('patient.educational')}</p>
+                <div className="border-t border-line px-4 py-3">
+                  <p className="text-[15px] leading-relaxed text-fg-2">{t(explainKey(selected))}</p>
+                  <p className="mt-2 text-[12px] text-fg-3">{t('patient.educational')}</p>
                   <button
                     type="button"
                     onClick={() => setNotesOpen((v) => !v)}
                     aria-expanded={notesOpen}
                     data-testid="patient-notes-toggle"
-                    className="mt-3 flex items-center gap-1.5 text-[12.5px] text-fg-2 hover:text-fg"
+                    className="btn btn-ghost btn-sm mt-2 -ml-2.5"
                   >
-                    <NotebookPen size={13} aria-hidden />
                     {t('patient.notes.title')}
                     {notesOpen ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
                   </button>
@@ -187,9 +178,7 @@ export function PatientMode() {
                         </ul>
                       ) : (
                         <>
-                          <span className="mb-1 inline-block rounded-sm border border-warn/40 px-1.5 text-[10px] tracking-wide text-warn uppercase">
-                            {t('patient.notes.sampleLabel')}
-                          </span>
+                          <span className="mb-1 block text-[12px] text-fg-3">{t('patient.notes.sampleLabel')}</span>
                           <p>{t('patient.notes.sample')}</p>
                         </>
                       )}
@@ -212,10 +201,10 @@ export function PatientMode() {
         )}
       </div>
 
-      <footer className="relative z-20 shrink-0 border-t border-line bg-bg-2 px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+      <footer className="relative z-20 shrink-0 border-t border-line bg-panel px-3 pt-2.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
         {freeScene && (
           <div className="mx-auto flex max-w-3xl flex-col gap-2 sm:flex-row sm:items-center">
-            <div className="flex gap-1 rounded-lg border border-line p-1">
+            <div className="seg flex" role="group" aria-label={t('patient.view.label')}>
               {viewBtn('upper', 'patient-show-upper')}
               {viewBtn('lower', 'patient-show-lower')}
               {viewBtn('all', 'patient-show-all')}
@@ -225,25 +214,17 @@ export function PatientMode() {
                 type="button"
                 data-testid="patient-reset"
                 onClick={() => requestCameraPreset('reset')}
-                className="flex items-center gap-1.5 rounded-md border border-line px-3 py-2 text-[13px] text-fg hover:bg-panel-hover"
+                className="btn"
               >
-                <RotateCcw size={14} aria-hidden />
                 {t('patient.reset')}
               </button>
-              <span className="flex min-w-0 flex-1 items-center gap-3 text-[12px] text-fg-3 sm:flex-none">
-                <span className="flex items-center gap-1">
-                  <Hand size={13} aria-hidden />
-                  {t(coarse ? 'patient.hint.rotateTouch' : 'patient.hint.rotate')}
-                </span>
-                <span className="flex items-center gap-1">
-                  <ZoomIn size={13} aria-hidden />
-                  {t(coarse ? 'patient.hint.zoomTouch' : 'patient.hint.zoom')}
-                </span>
+              <span className="min-w-0 flex-1 text-[13px] text-fg-3 sm:flex-none">
+                {t(coarse ? 'patient.hint.rotateTouch' : 'patient.hint.rotate')} · {t(coarse ? 'patient.hint.zoomTouch' : 'patient.hint.zoom')}
               </span>
             </div>
           </div>
         )}
-        <Disclaimer className={`mx-auto max-w-3xl justify-center text-center ${freeScene ? 'mt-1.5' : ''}`} />
+        <Disclaimer className={`mx-auto max-w-3xl text-center ${freeScene ? 'mt-2' : ''}`} />
       </footer>
     </div>
   );

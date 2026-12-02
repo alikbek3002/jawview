@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BrainCircuit, Loader2, Undo2, Wand2 } from 'lucide-react';
-import type { ToothStatus } from '@/types/xray';
+import { Loader2, Undo2 } from 'lucide-react';
 import { ESTIMATE_LIMITS } from '@/data/defaultEstimate';
 import { statusCounts } from '@/engines/xray/calibration';
 import { NeuralOnnxProvider } from '@/engines/xray/NeuralOnnxProvider';
@@ -29,46 +28,38 @@ export function BrushBar({ isSynthetic }: { isSynthetic: boolean }) {
   const counts = statusCounts(params);
   const marked = counts.missing + counts.implant + counts.crown;
 
-  const tone: Record<ToothStatus, string> = {
-    present: 'border-fg-3 bg-fg/10',
-    missing: 'border-error bg-error/15',
-    implant: 'border-accent-2 bg-accent-2/15',
-    crown: 'border-warn bg-warn/15',
-  };
-
   return (
-    <div className="flex shrink-0 flex-col gap-1.5 border-t border-line bg-panel px-3 py-2" data-testid="xray-brush-bar">
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="mr-1 text-[12px] text-fg-3">{t('xray.annotate.brushLabel')}</span>
-        {BRUSHES.map((b, i) => (
-          <button
-            key={b}
-            type="button"
-            data-testid={`xray-status-${b}`}
-            aria-pressed={brush === b}
-            aria-keyshortcuts={String(i + 1)}
-            onClick={() => setBrush(b)}
-            className={`flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-[13px] transition-colors ${
-              brush === b ? `${tone[b]} text-fg` : 'border-line text-fg-2 hover:bg-panel-hover hover:text-fg'
-            }`}
-          >
-            <kbd className="rounded-[3px] border border-line bg-bg px-1 font-mono text-[10px] text-fg-3">{i + 1}</kbd>
-            <span className={`h-2.5 w-2.5 rounded-[2px] ${STATUS_DOT[b]}`} aria-hidden />
-            {t(`xray.status.${b}`)}
-            {b !== 'present' && <span className="font-mono text-[11px] text-fg-3 tabular-nums">{counts[b]}</span>}
-          </button>
-        ))}
-        <div className="ml-auto flex items-center gap-1.5">
+    <div className="flex shrink-0 flex-col gap-2 border-t border-line bg-panel px-3 py-2.5" data-testid="xray-brush-bar">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-[13px] text-fg-2">{t('xray.annotate.brushLabel')}</span>
+        <div className="seg" role="group" aria-label={t('xray.annotate.brushLabel')}>
+          {BRUSHES.map((b, i) => (
+            <button
+              key={b}
+              type="button"
+              data-testid={`xray-status-${b}`}
+              aria-pressed={brush === b}
+              aria-keyshortcuts={String(i + 1)}
+              title={`${t(`xray.status.${b}`)} (${i + 1})`}
+              onClick={() => setBrush(b)}
+              className="flex items-center gap-1.5"
+            >
+              <span className={`h-2.5 w-2.5 rounded-[2px] ${STATUS_DOT[b]}`} aria-hidden />
+              {t(`xray.status.${b}`)}
+              {b !== 'present' && counts[b] > 0 && <span className="text-fg-3 tabular-nums">{counts[b]}</span>}
+            </button>
+          ))}
+        </div>
+        <div className="ml-auto flex items-center gap-2">
           {isSynthetic && (
             <button
               type="button"
               data-testid="xray-fill-sample"
               onClick={() => applyStatuses(sampleEstimate())}
               title={t('xray.annotate.sampleHint')}
-              className="flex h-8 items-center gap-1.5 rounded-md border border-line px-2.5 text-[12.5px] text-fg-2 hover:bg-panel-hover hover:text-fg"
+              className="btn btn-sm"
             >
-              <Wand2 size={13} />
-              <span className="hidden xl:inline">{t('xray.annotate.fillSample')}</span>
+              {t('xray.annotate.fillSample')}
             </button>
           )}
           <button
@@ -77,17 +68,16 @@ export function BrushBar({ isSynthetic }: { isSynthetic: boolean }) {
             disabled={!canUndo}
             onClick={undo}
             aria-keyshortcuts="Control+Z"
-            className="flex h-8 items-center gap-1.5 rounded-md border border-line px-2.5 text-[12.5px] text-fg-2 hover:bg-panel-hover hover:text-fg disabled:opacity-40"
+            title="Ctrl+Z"
+            className="btn btn-sm"
           >
-            <Undo2 size={13} />
+            <Undo2 size={14} />
             {t('xray.annotate.undo')}
-            <kbd className="rounded-[3px] border border-line bg-bg px-1 font-mono text-[10px] text-fg-3">Ctrl Z</kbd>
           </button>
         </div>
       </div>
       <p className="text-[12px] text-fg-3" data-testid="xray-annotate-summary">
-        {t('xray.annotate.summary', { marked, rest: counts.present })} · {t('xray.annotate.howto')}
-        {isSynthetic && <span className="text-fg-2"> · {t('xray.annotate.sampleHint')}</span>}
+        {t('xray.annotate.summary', { marked, rest: counts.present })} {t('xray.annotate.howto')}
       </p>
     </div>
   );
@@ -133,12 +123,12 @@ export function ChangeToast() {
     <div
       role="status"
       data-testid="xray-change-toast"
-      className="pointer-events-none absolute bottom-3 left-3 z-10 rounded-md border border-l-2 border-line border-l-accent bg-bg/90 px-3 py-2 shadow-lg backdrop-blur"
+      className="pointer-events-none absolute top-3 left-3 z-10 rounded-lg border border-line-strong bg-panel px-3 py-2 shadow-md"
     >
-      <p className="text-[13px] font-semibold text-fg">
+      <p className="text-[14px] font-semibold text-fg">
         {shown.fdi} → {t(`xray.status.${shown.status}`).toLowerCase()}
       </p>
-      <p className="text-[12px] text-fg-2">{t('xray.toast.body')}</p>
+      <p className="text-[12px] text-fg-3">{t('xray.toast.body')}</p>
     </div>
   );
 }
@@ -153,7 +143,7 @@ export function ToothEditor() {
 
   if (!tooth || selected === null)
     return (
-      <p className="text-[12px] leading-snug text-fg-3" data-testid="xray-no-tooth">
+      <p className="rounded-md border border-dashed border-line-strong px-3 py-2.5 text-[13px] leading-snug text-fg-3" data-testid="xray-no-tooth">
         {t('xray.annotate.noToothHint')}
       </p>
     );
@@ -161,21 +151,11 @@ export function ToothEditor() {
   return (
     <div data-testid="xray-tooth-editor" className="flex flex-col gap-1.5">
       <div className="flex items-center gap-2">
-        <h3 className="text-[13px] font-semibold text-fg">{t('xray.annotate.toothTitle', { fdi: selected })}</h3>
-        <span className={`text-[11px] ${tooth.origin === 'model' ? 'text-accent-2' : 'text-fg-3'}`}>
-          {t(`xray.origin.${tooth.origin}`)}
-        </span>
-        <div className="ml-auto grid grid-cols-4 gap-1">
+        <h3 className="text-[15px] font-semibold text-fg">{t('xray.annotate.toothTitle', { fdi: selected })}</h3>
+        <span className="text-[12px] text-fg-3">{t(`xray.origin.${tooth.origin}`)}</span>
+        <div className="seg ml-auto" role="group" aria-label={t('xray.annotate.brush')}>
           {BRUSHES.map((s) => (
-            <button
-              key={s}
-              type="button"
-              aria-pressed={tooth.status === s}
-              onClick={() => setToothStatus(tooth.fdi, s)}
-              className={`h-6 truncate rounded-sm border px-1.5 text-[11.5px] ${
-                tooth.status === s ? 'border-accent bg-accent/10 text-fg' : 'border-line text-fg-3 hover:text-fg'
-              }`}
-            >
+            <button key={s} type="button" aria-pressed={tooth.status === s} onClick={() => setToothStatus(tooth.fdi, s)}>
               {t(`xray.status.${s}`)}
             </button>
           ))}
@@ -223,7 +203,7 @@ export function ArchControls() {
   const modelCount = Object.values(params.teeth).filter((x) => x.origin === 'model').length;
   return (
     <div data-testid="xray-arch-controls">
-      <h3 className="mb-0.5 text-[10.5px] font-semibold tracking-wider text-fg-3 uppercase">{t('xray.params.title')}</h3>
+      <h3 className="label mb-1">{t('xray.params.title')}</h3>
       <div className="grid grid-cols-3 gap-4">
         {(Object.keys(ARCH_WORDS) as GlobalParam[]).map((k) => (
           <WordSlider
@@ -242,7 +222,7 @@ export function ArchControls() {
           />
         ))}
       </div>
-      {modelCount > 0 && <p className="mt-1 text-[11px] text-accent-2">{t('xray.origin.modelCount', { n: modelCount })}</p>}
+      {modelCount > 0 && <p className="mt-1 text-[12px] text-accent">{t('xray.origin.modelCount', { n: modelCount })}</p>}
     </div>
   );
 }
@@ -310,9 +290,9 @@ export function NeuralChip() {
           data-testid="xray-neural-detect"
           disabled={running}
           onClick={() => void run()}
-          className="flex h-7 items-center gap-1.5 rounded-full border border-accent-2/50 px-2.5 text-[12px] text-fg hover:bg-panel-hover"
+          className="btn btn-sm"
         >
-          {running ? <Loader2 size={12} className="animate-spin" /> : <BrainCircuit size={12} />}
+          {running && <Loader2 size={14} className="animate-spin" />}
           {t('xray.neural.detect')}
         </button>
       ) : (
@@ -321,24 +301,21 @@ export function NeuralChip() {
           data-testid="xray-neural-chip"
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
-          className="flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-line px-2.5 text-[12px] whitespace-nowrap text-fg-2 hover:bg-panel-hover hover:text-fg"
+          className="btn btn-ghost btn-sm shrink-0 px-2"
         >
-          <BrainCircuit size={12} />
           {t('xray.neural.chip')}
         </button>
       )}
-      <span className="hidden truncate text-[11.5px] text-fg-3 2xl:inline">{t('xray.neural.yours')}</span>
-      {result && (
-        <span className={`text-[11px] ${result === 'ok' ? 'text-accent-2' : 'text-warn'}`}>{t(`xray.neural.result.${result}`)}</span>
-      )}
+      {result && <span className={`text-[12px] ${result === 'ok' ? 'text-fg-2' : 'text-warn'}`}>{t(`xray.neural.result.${result}`)}</span>}
       {open && unavailable && (
         <div
           role="dialog"
           data-testid="xray-neural-reason"
-          className="absolute bottom-full left-0 z-30 mb-2 w-[320px] rounded-md border border-line bg-panel p-3 text-[12px] leading-snug text-fg-2 shadow-xl"
+          className="absolute bottom-full left-0 z-30 mb-2 w-[320px] rounded-lg border border-line-strong bg-panel p-3 text-[13px] leading-snug text-fg-2 shadow-lg"
         >
-          <p className="font-medium text-fg">{t('xray.neural.title')}</p>
+          <p className="font-semibold text-fg">{t('xray.neural.title')}</p>
           <p className="mt-1">{t(unavailable, { defaultValue: t('xray.neural.fallbackUnavailable') })}</p>
+          <p className="mt-1">{t('xray.neural.yours')}</p>
           <p className="mt-1 text-fg-3">{t('xray.neural.note')}</p>
         </div>
       )}

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, FlaskConical, Loader2, ShieldCheck, Upload } from 'lucide-react';
+import { AlertCircle, Loader2, Upload } from 'lucide-react';
 import { MAX_XRAY_BYTES, XrayFileError, xraySession, type XrayFileErrorCode } from '@/services/xraySession';
 import { generateSyntheticPanoramic, SAMPLE_CALIBRATION } from '@/engines/xray/syntheticPanoramic';
 import { useXrayEditor } from './xrayEditorStore';
@@ -50,12 +50,12 @@ export function LoadStep() {
   };
 
   return (
-    <div className="jv-scroll flex h-full items-start justify-center overflow-y-auto px-4 py-8">
-      <div className="w-full max-w-[720px]">
-        <h1 className="text-[18px] font-semibold text-fg">{t('xray.load.title')}</h1>
-        <p className="mt-1 text-[13px] leading-relaxed text-fg-2">{t('xray.load.lead')}</p>
+    <div className="jv-scroll flex h-full items-start justify-center overflow-y-auto px-6 py-12">
+      <div className="w-full max-w-[760px]">
+        <h1 className="text-[22px] font-semibold text-fg">{t('xray.load.title')}</h1>
+        <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-fg-2">{t('xray.load.lead')}</p>
 
-        <div className="mt-4 grid gap-3 md:grid-cols-[1fr_220px]">
+        <div className="mt-6 grid gap-4 md:grid-cols-[1fr_240px]">
           <div
             onDragOver={(e) => {
               e.preventDefault();
@@ -68,19 +68,14 @@ export function LoadStep() {
               void load(e.dataTransfer.files);
             }}
             data-testid="xray-dropzone"
-            className={`flex flex-col items-center gap-2 rounded-md border border-dashed px-4 py-8 text-center ${
-              dragging ? 'border-accent bg-accent/5' : 'border-line bg-panel'
+            className={`flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-6 py-10 text-center transition-colors ${
+              dragging ? 'border-accent bg-accent-strong/10' : 'border-line-strong bg-panel'
             }`}
           >
-            {busy ? <Loader2 size={18} className="animate-spin text-accent" /> : <Upload size={18} className="text-fg-3" />}
-            <p className="text-[13px] text-fg">{t('xray.load.drop')}</p>
-            <p className="text-[11px] text-fg-3">{t('xray.load.formats', { size: MAX_MB })}</p>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => inputRef.current?.click()}
-              className="mt-1 h-8 rounded-sm bg-accent px-4 text-[12px] font-medium text-bg hover:opacity-90 disabled:opacity-40"
-            >
+            {busy ? <Loader2 size={20} className="animate-spin text-fg-3" /> : <Upload size={20} className="text-fg-3" aria-hidden />}
+            <p className="mt-1 text-[15px] text-fg">{t('xray.load.drop')}</p>
+            <p className="text-[13px] text-fg-3">{t('xray.load.formats', { size: MAX_MB })}</p>
+            <button type="button" disabled={busy} onClick={() => inputRef.current?.click()} className="btn btn-primary btn-lg mt-3">
               {t('xray.load.browse')}
             </button>
             <input
@@ -96,40 +91,32 @@ export function LoadStep() {
               }}
             />
           </div>
-          <div className="flex flex-col gap-2 rounded-md border border-line bg-panel p-3">
-            <FlaskConical size={16} className="text-fg-3" />
-            <p className="text-[12px] leading-snug text-fg-2">{t('xray.load.sampleText')}</p>
-            <button
-              type="button"
-              data-testid="xray-use-sample"
-              disabled={busy}
-              onClick={() => void sample()}
-              className="mt-auto h-8 rounded-sm border border-line px-3 text-[12px] text-fg hover:bg-panel-hover disabled:opacity-40"
-            >
+          <div className="card flex flex-col gap-3 p-4">
+            <p className="text-[14px] font-medium text-fg">{t('xray.load.sampleTitle')}</p>
+            <p className="text-[13px] leading-relaxed text-fg-2">{t('xray.load.sampleText')}</p>
+            <button type="button" data-testid="xray-use-sample" disabled={busy} onClick={() => void sample()} className="btn mt-auto w-full">
               {t('xray.load.sample')}
             </button>
           </div>
         </div>
 
         {error && (
-          <p role="alert" data-testid="xray-error" className="mt-3 flex items-start gap-1.5 rounded-sm border border-error/40 bg-error/10 px-2 py-1.5 text-[12px] text-error">
-            <AlertCircle size={13} className="mt-px shrink-0" />
+          <p role="alert" data-testid="xray-error" className="mt-4 flex items-start gap-2 rounded-md border border-error/50 px-3 py-2 text-[13px] text-error">
+            <AlertCircle size={15} className="mt-px shrink-0" />
             {t(`xray.errors.${error}`, { size: MAX_MB })}
           </p>
         )}
 
-        <ol className="mt-5 grid gap-2 text-[12px] text-fg-2 md:grid-cols-3">
+        <h2 className="mt-10 text-[16px] font-semibold text-fg">{t('xray.load.howTitle')}</h2>
+        <ol className="mt-3 grid gap-4 md:grid-cols-3">
           {(['1', '2', '3'] as const).map((k) => (
-            <li key={k} className="rounded-sm border border-line px-3 py-2">
-              <span className="mr-1.5 font-mono text-fg-3">{k}</span>
-              {t(`xray.load.how.${k}`)}
+            <li key={k} className="flex gap-3 text-[13px] leading-relaxed text-fg-2">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-line-strong text-[12px] font-semibold text-fg">{k}</span>
+              <span>{t(`xray.load.how.${k}`)}</span>
             </li>
           ))}
         </ol>
-        <p className="mt-4 flex items-start gap-1.5 text-[11px] leading-snug text-fg-3">
-          <ShieldCheck size={13} className="mt-px shrink-0 text-accent" />
-          {t('xray.load.privacy')}
-        </p>
+        <p className="mt-8 text-[13px] leading-relaxed text-fg-3">{t('xray.load.privacy')}</p>
       </div>
     </div>
   );

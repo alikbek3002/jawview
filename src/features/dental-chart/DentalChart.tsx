@@ -71,7 +71,7 @@ export function DentalChart() {
   };
 
   const arch = (label: string, list: number[]) => (
-    <div className="grid grid-cols-[34px_1fr] items-center gap-1.5">
+    <div className="grid grid-cols-[30px_1fr] items-center gap-1">
       <span className="text-[12px] text-fg-3">{label}</span>
       <div className="grid grid-cols-[repeat(8,minmax(0,1fr))_5px_repeat(8,minmax(0,1fr))] gap-[2px]">
         {list.slice(0, 8).map(cell)}
@@ -96,8 +96,8 @@ export function DentalChart() {
         {arch(t('workspace.chart.upper'), FDI_UPPER)}
         {arch(t('workspace.chart.lower'), FDI_LOWER)}
       </div>
-      {isXray && <StatusLegend className="mt-3 pl-10" />}
-      <p className="mt-2 pl-10 text-[12px] text-fg-3" data-testid="chart-note">
+      {isXray && <StatusLegend className="mt-3 pl-[34px]" />}
+      <p className="mt-2 pl-[34px] text-[12px] text-fg-3" data-testid="chart-note">
         {isXray ? t('workspace.chart.noteXray') : t('workspace.chart.note')}
       </p>
     </section>

@@ -13,7 +13,8 @@
     "discard": "Discard image",
     "back": "Back",
     "toAnnotate": "Next: teeth",
-    "toResult": "Next: done"
+    "toResult": "Next: result",
+    "exit": "Exit"
   },
   "image": {
     "alt": "Panoramic X-ray",
@@ -26,14 +27,16 @@
     "drop": "Drop a panoramic X-ray here",
     "formats": "PNG, JPG or WebP · up to {{size}} MB",
     "browse": "Choose image",
-    "sampleText": "No image at hand? Use a generated sample radiograph with two missing teeth, an implant and a crown.",
-    "sample": "Use synthetic sample",
+    "sampleText": "Open the synthetic sample: two teeth missing, an implant and a crown.",
+    "sample": "Open the sample",
     "how": {
       "1": "Align the guides with the arch ends, the occlusal plane and the root apices.",
       "2": "Mark each tooth: present, missing, implant or crown. Adjust roots and arch shape.",
       "3": "See the estimated 3D update live, then open it in the workspace."
     },
-    "privacy": "The image is kept only in memory of the current session. It is never sent to a server or saved, and is gone once the app or tab is closed or reloaded."
+    "privacy": "The image is kept only in memory of the current session. It is never sent to a server or saved, and is gone once the app or tab is closed or reloaded.",
+    "sampleTitle": "No X-ray at hand?",
+    "howTitle": "How it works"
   },
   "errors": {
     "too-large": "The image is too large (limit {{size}} MB).",
@@ -72,10 +75,10 @@
     "noTooth": "Tooth",
     "noToothHint": "Click a tooth on the X-ray or in 3D — its status, root length and tilt appear here.",
     "toothAria": "Tooth {{fdi}}: {{status}}",
-    "brushLabel": "Brush",
+    "brushLabel": "Mark as:",
     "undo": "Undo",
-    "summary": "Marked: {{marked}} · the other {{rest}} are \"present\" as in the template",
-    "howto": "a click applies the brush, a second click restores \"present\"",
+    "summary": "Teeth marked: {{marked}}; the other {{rest}} are as in the template.",
+    "howto": "A click applies the mark, a second click returns “present”. Keys 1–4, undo Ctrl+Z.",
     "fillSample": "As on the sample",
     "sampleHint": "On the sample: 47 and 25 missing, implant 46, crown 16"
   },
@@ -121,8 +124,8 @@
     "openWorkspace": "Open in Workspace",
     "patient": "Show the patient",
     "tabs": {
-      "fold": "X-ray → arch",
-      "blend": "X-ray ↔ 3D"
+      "fold": "X-ray on the arch",
+      "blend": "X-ray over 3D"
     },
     "tabHint": {
       "fold": "Click a tooth on the X-ray or on the arch",
@@ -137,8 +140,6 @@
     "build": "Build estimated 3D",
     "desktop": "Use a desktop or tablet to calibrate and annotate your own X-ray."
   },
-  "privacyChip": "Image in memory only",
-  "done": "Done → to the workspace",
   "footerPrivacy": "The image never leaves this computer and is gone when the tab closes",
   "toast": {
     "body": "3D updated · camera turned to the tooth"
@@ -173,7 +174,8 @@
     "upper": "Upper arch",
     "howTitle": "How to read this",
     "how": "A panoramic is the dental arch unrolled into a strip. We fold it back: each column of the image is one tooth on the template arch.",
-    "template": "The arch is a template fitted to your annotation, not a measurement."
+    "template": "The arch is a template fitted to your annotation, not a measurement.",
+    "archLabel": "Which arch"
   },
   "blend": {
     "image": "X-ray",

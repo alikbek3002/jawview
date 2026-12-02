@@ -1,21 +1,10 @@
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  GitFork,
-  Layers2,
-  Loader2,
-  MonitorSmartphone,
-  RotateCcw,
-  ShieldCheck,
-  X,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Loader2 } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
-import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { Disclaimer } from '@/components/ui/Disclaimer';
-import { DEFAULT_CALIBRATION, statusCounts, TOOTH_STATUSES } from '@/engines/xray/calibration';
+import { DEFAULT_CALIBRATION, statusCounts } from '@/engines/xray/calibration';
 import { SAMPLE_CALIBRATION, sampleEstimate } from '@/engines/xray/syntheticPanoramic';
 import { xraySession } from '@/services/xraySession';
 import { useCaseStore } from '@/stores/caseStore';
@@ -23,6 +12,7 @@ import { useViewerStore } from '@/stores/viewerStore';
 import { useGo } from '@/app/useGo';
 import { useXrayEditor, XRAY_STEPS, type XrayStep } from '@/features/xray-to-3d/xrayEditorStore';
 import { XrayImageView, STATUS_DOT } from '@/features/xray-to-3d/XrayImageView';
+import { StatusLegend } from '@/features/xray-to-3d/StatusLegend';
 import {
   ArchControls,
   BrushBar,
@@ -115,35 +105,37 @@ function useSelectionBridge(active: boolean) {
   }, [active]);
 }
 
-const STEP_ICON: Record<XrayStep, string> = { load: '1', calibrate: '2', annotate: '3', result: '4' };
-
+/** Four numbered steps; done ones show a check, the current one is filled. */
 function Stepper({ step, hasImage, go }: { step: XrayStep; hasImage: boolean; go: (s: XrayStep) => void }) {
   const { t } = useTranslation();
   const cur = XRAY_STEPS.indexOf(step);
   return (
-    <ol className="flex items-center gap-0.5" aria-label={t('xray.steps.label')}>
+    <ol className="flex items-center gap-1" aria-label={t('xray.steps.label')}>
       {XRAY_STEPS.map((s, i) => {
         const done = i < cur;
         const active = s === step;
         return (
           <li key={s} className="flex items-center">
-            {i > 0 && <span className={`mx-1 h-px w-5 ${done || active ? 'bg-accent/50' : 'bg-line'}`} aria-hidden />}
+            {i > 0 && <span className={`mx-1.5 h-px w-6 ${done || active ? 'bg-fg-3' : 'bg-line-strong'}`} aria-hidden />}
             <button
               type="button"
               data-testid={`xray-step-${s}`}
               aria-current={active ? 'step' : undefined}
               disabled={s !== 'load' && !hasImage}
               onClick={() => go(s)}
-              className={`flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[13px] whitespace-nowrap disabled:opacity-35 ${
-                active ? 'bg-accent/15 text-fg' : done ? 'text-accent hover:bg-panel-hover' : 'text-fg-2 hover:bg-panel-hover hover:text-fg'
+              className={`flex h-8 items-center gap-2 rounded-md px-2 text-[13px] whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-40 ${
+                active ? 'font-medium text-fg' : done ? 'text-fg-2 hover:text-fg' : 'text-fg-3 hover:text-fg-2'
               }`}
             >
-              {done ? (
-                <Check size={13} />
-              ) : (
-                <span className={`font-mono text-[11px] ${active ? 'text-accent' : 'text-fg-3'}`}>{STEP_ICON[s]}</span>
-              )}
-              <span className="hidden md:inline">{t(`xray.steps.${s}`)}</span>
+              <span
+                className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-semibold ${
+                  active ? 'bg-accent-strong text-white' : done ? 'border border-fg-3 text-fg-2' : 'border border-line-strong text-fg-3'
+                }`}
+                aria-hidden
+              >
+                {done ? <Check size={12} strokeWidth={3} /> : i + 1}
+              </span>
+              <span className="max-md:sr-only">{t(`xray.steps.${s}`)}</span>
             </button>
           </li>
         );
@@ -152,24 +144,7 @@ function Stepper({ step, hasImage, go }: { step: XrayStep; hasImage: boolean; go
   );
 }
 
-function Legend() {
-  const { t } = useTranslation();
-  return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-fg-3">
-      {TOOTH_STATUSES.map((s) => (
-        <span key={s} className="flex items-center gap-1">
-          <span className={`h-2.5 w-2.5 rounded-[2px] ${STATUS_DOT[s]}`} />
-          {t(`xray.status.${s}`)}
-        </span>
-      ))}
-    </div>
-  );
-}
-
-const btnGhost =
-  'flex h-9 items-center gap-1.5 rounded-md border border-line px-3 text-[13px] text-fg-2 hover:bg-panel-hover hover:text-fg';
-const btnPrimary =
-  'flex h-9 items-center gap-1.5 rounded-md bg-accent px-3.5 text-[13px] font-medium text-bg hover:opacity-90 disabled:opacity-60';
+const btnPrimary = 'btn btn-primary';
 
 function ScenePreview({ children }: { children?: React.ReactNode }) {
   return (
@@ -201,23 +176,21 @@ function PhoneFlow() {
     }
   };
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-4" data-testid="xray-phone">
-      <h1 className="text-[16px] font-semibold text-fg">{t('xray.load.title')}</h1>
-      <p className="text-[13px] leading-relaxed text-fg-2">{t('xray.phone.body')}</p>
-      {entry && <img src={entry.url} alt={t('xray.image.alt')} className="w-full rounded-sm border border-line" />}
+    <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-5" data-testid="xray-phone">
+      <h1 className="text-[20px] leading-tight font-semibold text-fg">{t('xray.load.title')}</h1>
+      <p className="text-[15px] leading-relaxed text-fg-2">{t('xray.phone.body')}</p>
+      {entry && <img src={entry.url} alt={t('xray.image.alt')} className="w-full rounded-md border border-line" />}
       {ready ? (
         <div className="h-[360px] shrink-0 overflow-hidden rounded-md border border-line">
           <ScenePreview />
         </div>
       ) : (
-        <button type="button" data-testid="xray-use-sample" disabled={busy} onClick={() => void run()} className={`${btnPrimary} h-11 justify-center`}>
+        <button type="button" data-testid="xray-use-sample" disabled={busy} onClick={() => void run()} className="btn btn-primary btn-lg w-full">
+          {busy && <Loader2 size={15} className="animate-spin" />}
           {entry ? t('xray.phone.build') : t('xray.load.sample')}
         </button>
       )}
-      <p className="flex items-start gap-1.5 text-[12px] text-fg-3">
-        <MonitorSmartphone size={14} className="mt-px shrink-0" />
-        {t('xray.phone.desktop')}
-      </p>
+      <p className="text-[13px] text-fg-3">{t('xray.phone.desktop')}</p>
       <Disclaimer className="mt-auto" />
     </div>
   );
@@ -230,14 +203,14 @@ function MarkSummary() {
   const groups = (['missing', 'implant', 'crown'] as const)
     .map((st) => ({ st, fdis: Object.values(params.teeth).filter((x) => x.status === st).map((x) => x.fdi) }))
     .filter((g) => g.fdis.length);
-  if (!groups.length) return <p className="text-[12.5px] text-fg-3">{t('xray.result.none')}</p>;
+  if (!groups.length) return <p className="text-[13px] text-fg-3">{t('xray.result.none')}</p>;
   return (
-    <ul className="flex flex-col gap-1.5" data-testid="xray-mark-summary">
+    <ul className="flex flex-col divide-y divide-line border-y border-line" data-testid="xray-mark-summary">
       {groups.map((g) => (
-        <li key={g.st} className="flex items-center gap-2 text-[13px]">
+        <li key={g.st} className="flex items-center gap-2 py-2 text-[14px]">
           <span className={`h-2.5 w-2.5 shrink-0 rounded-[2px] ${STATUS_DOT[g.st]}`} />
           <span className="text-fg-2">{t(`xray.status.${g.st}`)}</span>
-          <span className="ml-auto font-mono text-fg tabular-nums">{g.fdis.join(' · ')}</span>
+          <span className="ml-auto font-medium text-fg tabular-nums">{g.fdis.join(', ')}</span>
         </li>
       ))}
     </ul>
@@ -286,43 +259,30 @@ export default function XrayPage() {
 
   const counts = statusCounts(params);
 
+  // one way forward per screen: the "Done" button lives on the last step only (no duplicate in the header)
   const header = (
-    <header className="flex h-12 shrink-0 items-center gap-3 border-b border-line bg-panel px-3">
-      <Logo to="/dashboard" />
-      <span className="h-5 w-px bg-line" aria-hidden />
-      <span className="text-[14px] font-semibold whitespace-nowrap text-fg">{t('xray.title')}</span>
-      {!phone && (
-        <div className="mx-auto">
-          <Stepper step={step} hasImage={!!entry} go={go} />
-        </div>
-      )}
-      <div className={`flex items-center gap-2 ${phone ? 'ml-auto' : ''}`}>
+    <header className="grid h-12 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3 border-b border-line bg-panel px-3 max-sm:flex">
+      <div className="flex min-w-0 items-center gap-3">
+        <Logo to="/dashboard" compact />
+        <span className="truncate text-[14px] font-semibold text-fg">{t('xray.title')}</span>
+      </div>
+      {!phone ? <Stepper step={step} hasImage={!!entry} go={go} /> : <span />}
+      <div className="flex items-center justify-end gap-2">
         {!phone && (
-          <span
-            className="hidden items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-[12px] text-fg-2 xl:flex"
-            title={t('xray.load.privacy')}
-          >
-            <ShieldCheck size={13} className="text-accent" />
-            {t('xray.privacyChip')}
-          </span>
+          <Link to="/dashboard" className="btn btn-ghost btn-sm">
+            {t('xray.nav.exit')}
+          </Link>
         )}
-        {!phone && entry && (step === 'annotate' || step === 'result') && (
-          <button type="button" data-testid="xray-done" onClick={() => finish('/workspace')} className={btnPrimary} disabled={!!pending}>
-            {pending === '/workspace' ? <Loader2 size={14} className="animate-spin" /> : null}
-            {t('xray.done')}
-          </button>
-        )}
-        <LanguageSwitcher />
       </div>
     </header>
   );
 
   const footer = (
-    <footer className="flex h-7 shrink-0 items-center gap-3 border-t border-line bg-panel px-3 text-[11.5px] text-fg-3">
+    <footer className="flex h-7 shrink-0 items-center gap-4 border-t border-line bg-panel px-3 text-[12px] text-fg-3">
       <span data-testid="xray-disclaimer" className="min-w-0 truncate">
         <Disclaimer />
       </span>
-      <span className="ml-auto hidden whitespace-nowrap md:inline">{t('xray.footerPrivacy')}</span>
+      <span className="ml-auto whitespace-nowrap max-md:hidden">{t('xray.footerPrivacy')}</span>
     </footer>
   );
 
@@ -341,19 +301,14 @@ export default function XrayPage() {
   const meta = entry?.meta;
 
   const imageInfo = (
-    <div className="flex h-9 shrink-0 items-center gap-2 border-b border-line px-3 text-[12px]">
-      <span className="truncate text-fg-2" title={meta?.fileName}>
+    <div className="flex h-10 shrink-0 items-center gap-3 border-b border-line px-3 text-[13px]">
+      <span className="truncate font-medium text-fg" title={meta?.fileName}>
         {meta?.isSynthetic ? t('xray.image.sampleTitle') : meta?.fileName}
       </span>
-      <span className="font-mono text-[11px] text-fg-3 tabular-nums">
-        {meta?.width}×{meta?.height}
+      <span className="text-[12px] text-fg-3 tabular-nums max-lg:hidden">
+        {meta?.width} × {meta?.height}
       </span>
-      {meta?.isSynthetic && (
-        <span className="rounded-sm border border-warn/40 px-1.5 py-px text-[10.5px] tracking-wide text-warn uppercase">
-          {t('xray.image.synthetic')}
-        </span>
-      )}
-      <div className="ml-auto">{step !== 'calibrate' && <Legend />}</div>
+      {step !== 'calibrate' && <StatusLegend className="ml-auto max-lg:hidden" />}
     </div>
   );
 
@@ -379,20 +334,18 @@ export default function XrayPage() {
             <button
               type="button"
               onClick={() => setCalib(meta?.isSynthetic ? SAMPLE_CALIBRATION : DEFAULT_CALIBRATION)}
-              className={`${btnGhost} mt-3`}
+              className="btn btn-sm mt-4"
             >
-              <RotateCcw size={13} />
               {t('xray.calibrate.reset')}
             </button>
           </div>
           <div className="flex shrink-0 items-center gap-2 border-t border-line px-4 py-3">
-            <button type="button" onClick={discard} className={btnGhost}>
-              <X size={13} />
+            <button type="button" onClick={discard} className="btn btn-ghost">
               {t('xray.nav.discard')}
             </button>
             <button type="button" data-testid="xray-next" onClick={() => go('annotate')} className={`${btnPrimary} ml-auto`}>
               {t('xray.nav.toAnnotate')}
-              <ArrowRight size={13} />
+              <ArrowRight size={14} />
             </button>
           </div>
         </aside>
@@ -421,11 +374,11 @@ export default function XrayPage() {
             <ToothEditor />
             <div className="h-px bg-line" />
             <ArchControls />
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 border-t border-line pt-3">
               <NeuralChip />
-              <button type="button" data-testid="xray-next" onClick={() => go('result')} className={`${btnGhost} ml-auto shrink-0`}>
+              <button type="button" data-testid="xray-next" onClick={() => go('result')} className={`${btnPrimary} ml-auto shrink-0`}>
                 {t('xray.nav.toResult')}
-                <ArrowRight size={13} />
+                <ArrowRight size={14} />
               </button>
             </div>
           </div>
@@ -436,32 +389,16 @@ export default function XrayPage() {
     body = (
       <div className="flex min-h-0 flex-1">
         <main className="flex min-h-0 min-w-0 flex-1 flex-col bg-bg">
-          <div className="flex h-10 shrink-0 items-center gap-2 border-b border-line px-3">
-            <div role="tablist" className="flex overflow-hidden rounded-md border border-line text-[12.5px]">
-              <button
-                type="button"
-                role="tab"
-                data-testid="xray-result-fold"
-                aria-selected={resultView === 'fold'}
-                onClick={() => setResultView('fold')}
-                className={`flex h-7 items-center gap-1.5 px-3 ${resultView === 'fold' ? 'bg-accent/15 text-accent' : 'text-fg-2 hover:text-fg'}`}
-              >
-                <GitFork size={13} />
+          <div className="flex h-11 shrink-0 items-center gap-3 border-b border-line px-3">
+            <div role="tablist" className="seg">
+              <button type="button" role="tab" data-testid="xray-result-fold" aria-selected={resultView === 'fold'} onClick={() => setResultView('fold')}>
                 {t('xray.result.tabs.fold')}
               </button>
-              <button
-                type="button"
-                role="tab"
-                data-testid="xray-result-blend"
-                aria-selected={resultView === 'blend'}
-                onClick={() => setResultView('blend')}
-                className={`flex h-7 items-center gap-1.5 border-l border-line px-3 ${resultView === 'blend' ? 'bg-accent/15 text-accent' : 'text-fg-2 hover:text-fg'}`}
-              >
-                <Layers2 size={13} />
+              <button type="button" role="tab" data-testid="xray-result-blend" aria-selected={resultView === 'blend'} onClick={() => setResultView('blend')}>
                 {t('xray.result.tabs.blend')}
               </button>
             </div>
-            <span className="ml-auto text-[12px] text-fg-3">{t(`xray.result.tabHint.${resultView}`)}</span>
+            <span className="ml-auto text-[13px] text-fg-3 max-lg:hidden">{t(`xray.result.tabHint.${resultView}`)}</span>
           </div>
           <div className="relative min-h-0 flex-1">
             {resultView === 'fold' ? (
@@ -474,8 +411,8 @@ export default function XrayPage() {
         <aside className="flex w-[340px] shrink-0 flex-col border-l border-line bg-panel" data-testid="xray-side-panel">
           <div className="jv-scroll flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4">
             <div>
-              <h2 className="text-[17px] font-semibold text-fg">{t('xray.result.title')}</h2>
-              <p className="mt-1.5 text-[12.5px] leading-relaxed text-fg-2">{t('xray.result.body')}</p>
+              <h2 className="text-[18px] font-semibold text-fg">{t('xray.result.title')}</h2>
+              <p className="mt-1.5 text-[13px] leading-relaxed text-fg-2">{t('xray.result.body')}</p>
             </div>
             {/* one 3D canvas at a time: in "X-ray ↔ 3D" the model is in the main view */}
             {resultView === 'fold' && (
@@ -484,9 +421,9 @@ export default function XrayPage() {
               </div>
             )}
             <section>
-              <h3 className="mb-2 text-[10.5px] font-semibold tracking-wider text-fg-3 uppercase">{t('xray.result.marked')}</h3>
+              <h3 className="label mb-2">{t('xray.result.marked')}</h3>
               <MarkSummary />
-              <p className="mt-2 text-[11.5px] text-fg-3">{t('xray.result.rest', { n: counts.present })}</p>
+              <p className="mt-2 text-[12px] text-fg-3">{t('xray.result.rest', { n: counts.present })}</p>
             </section>
           </div>
           <div className="flex shrink-0 flex-col gap-2 border-t border-line px-4 py-3">
@@ -495,24 +432,24 @@ export default function XrayPage() {
               data-testid="xray-open-workspace"
               onClick={() => finish('/workspace')}
               disabled={!!pending}
-              className={`${btnPrimary} justify-center`}
+              className="btn btn-primary btn-lg w-full"
             >
-              {pending === '/workspace' && <Loader2 size={14} className="animate-spin" />}
+              {pending === '/workspace' && <Loader2 size={15} className="animate-spin" />}
               {t('xray.result.openWorkspace')}
             </button>
             <div className="flex gap-2">
-              <button type="button" onClick={() => go('annotate')} className={`${btnGhost} shrink-0 justify-center`} title={t('xray.nav.back')}>
-                <ArrowLeft size={13} />
-                <span className="sr-only">{t('xray.nav.back')}</span>
+              <button type="button" onClick={() => go('annotate')} className="btn shrink-0">
+                <ArrowLeft size={14} />
+                {t('xray.nav.back')}
               </button>
               <button
                 type="button"
                 data-testid="xray-patient-view"
                 onClick={() => finish('/patient')}
                 disabled={!!pending}
-                className={`${btnGhost} flex-1 justify-center`}
+                className="btn flex-1"
               >
-                {pending === '/patient' ? <Loader2 size={13} className="animate-spin" /> : <MonitorSmartphone size={13} />}
+                {pending === '/patient' && <Loader2 size={14} className="animate-spin" />}
                 {t('xray.result.patient')}
               </button>
             </div>

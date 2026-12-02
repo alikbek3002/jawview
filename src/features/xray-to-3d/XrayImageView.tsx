@@ -13,18 +13,13 @@ const V_GUIDES: Guide[] = ['left', 'right'];
 const H_GUIDES: Guide[] = ['upperApexY', 'occlusalY', 'lowerApexY'];
 
 export const STATUS_CELL: Record<ToothStatus, string> = {
-  present: 'border-fg/35 bg-transparent hover:bg-fg/10',
-  missing: 'border-error/80 bg-error/30 hover:bg-error/40',
-  implant: 'border-accent-2 bg-accent-2/30 hover:bg-accent-2/40',
-  crown: 'border-warn bg-warn/25 hover:bg-warn/35',
+  present: 'border-white/25 bg-transparent hover:bg-white/10',
+  missing: 'border-missing border-dashed bg-missing/30 hover:bg-missing/40',
+  implant: 'border-implant bg-implant/30 hover:bg-implant/40',
+  crown: 'border-crown bg-crown/25 hover:bg-crown/35',
 };
 
-export const STATUS_DOT: Record<ToothStatus, string> = {
-  present: 'border border-fg/50 bg-transparent',
-  missing: 'bg-error',
-  implant: 'bg-accent-2',
-  crown: 'bg-warn',
-};
+export { STATUS_SWATCH as STATUS_DOT } from './StatusLegend';
 
 /** Fits an image of aspect `ratio` inside the parent (object-fit: contain). */
 function useContainSize(ratio: number) {
@@ -124,12 +119,12 @@ export function XrayImageView({
                 }}
                 className={`absolute flex border p-0 transition-colors ${STATUS_CELL[tooth.status]} ${
                   upper ? 'items-start' : 'items-end'
-                } justify-center ${isSel ? 'z-10 outline-2 outline-accent' : ''}`}
+                } justify-center ${isSel ? 'z-10 outline-2 outline-offset-1 outline-accent' : ''}`}
                 style={{ left: pct(c.x), top: pct(c.y), width: pct(c.w), height: pct(c.h) }}
               >
-                <span className="m-0.5 rounded-[2px] bg-bg/75 px-0.5 font-mono text-[10px] leading-tight text-fg tabular-nums">
+                <span className="m-0.5 rounded-[2px] bg-black/70 px-0.5 text-[11px] leading-tight font-medium text-white tabular-nums">
                   {fdi}
-                  {tooth.origin === 'model' && <span className="ml-0.5 text-accent-2">•</span>}
+                  {tooth.origin === 'model' && <span className="ml-0.5 text-accent">•</span>}
                 </span>
               </button>
             );
@@ -146,7 +141,7 @@ export function XrayImageView({
           >
             <div className={`mx-auto h-full w-px ${guideActive ? 'bg-accent' : 'bg-accent/40'}`} />
             {guideActive && (
-              <span className="absolute top-1 left-2 rounded-sm bg-bg/85 px-1 text-[10.5px] whitespace-nowrap text-accent">
+              <span className="absolute top-1 left-2 rounded-sm bg-black/80 px-1.5 py-0.5 text-[12px] whitespace-nowrap text-white">
                 {t(`xray.calibrate.guides.${g}`)}
               </span>
             )}
@@ -162,13 +157,13 @@ export function XrayImageView({
           >
             <div
               className={`mt-[5px] h-px w-full ${
-                g === 'occlusalY' ? (guideActive ? 'bg-warn' : 'bg-warn/50') : guideActive ? 'bg-accent' : 'bg-accent/40'
+                g === 'occlusalY' ? (guideActive ? 'bg-white' : 'bg-white/40') : guideActive ? 'bg-accent' : 'bg-accent/40'
               }`}
             />
             {guideActive && (
               <span
-                className={`absolute -top-[18px] right-0 rounded-sm bg-bg/85 px-1 text-[10.5px] whitespace-nowrap ${
-                  g === 'occlusalY' ? 'text-warn' : 'text-accent'
+                className={`absolute -top-[22px] right-0 rounded-sm bg-black/80 px-1.5 py-0.5 text-[12px] whitespace-nowrap ${
+                  'text-white'
                 }`}
               >
                 {t(`xray.calibrate.guides.${g}`)}

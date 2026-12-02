@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import type { JawEstimateParams, ToothStatus } from '@/types/xray';
 import { useCaseStore } from '@/stores/caseStore';
 import { useViewerStore } from '@/stores/viewerStore';
@@ -41,6 +41,8 @@ export function useSceneCamera(scene: StoryScene | undefined) {
     const cs = useCaseStore.getState();
     const vs = useViewerStore.getState();
     cs.showAll();
+    // the marked teeth are tinted and gaps are marked, like "Changes from the X-ray" in the workspace
+    vs.setHighlightChanges(scene.kind === 'implant' || scene.kind === 'crown' || scene.kind === 'missing' || scene.kind === 'free');
     if (scene.teeth.length) {
       const first = scene.teeth[0];
       const id = `tooth-${first}`;
@@ -84,13 +86,13 @@ export function StoryPanel({
       aria-live="polite"
       data-testid="patient-story"
       data-scene={scene.key}
-      className="z-10 shrink-0 border-t border-line bg-bg-2 px-4 pt-3 pb-2 sm:absolute sm:top-6 sm:left-4 sm:w-[380px] sm:rounded-lg sm:border sm:bg-bg-2/94 sm:p-4 sm:backdrop-blur"
+      className="z-10 shrink-0 border-t border-line bg-panel px-4 pt-4 pb-3 sm:absolute sm:top-4 sm:left-4 sm:w-[400px] sm:rounded-lg sm:border sm:p-5 sm:shadow-md"
     >
-      <p className="text-[11.5px] tracking-wide text-fg-3 uppercase">{t('patient.story.counter', { n: index + 1, total: scenes.length })}</p>
-      <h2 className="mt-0.5 text-[19px] leading-tight font-semibold text-fg" data-testid="patient-story-title">
+      <p className="text-[13px] text-fg-3">{t('patient.story.counter', { n: index + 1, total: scenes.length })}</p>
+      <h2 className="mt-1 text-[22px] leading-tight font-semibold text-fg" data-testid="patient-story-title">
         {t(`patient.story.${scene.kind}.title`)}
       </h2>
-      <p className="mt-1.5 text-[14.5px] leading-relaxed text-fg-2">
+      <p className="mt-2 text-[16px] leading-relaxed text-fg-2">
         {scene.kind === 'free' && selectedLabel ? (
           <>
             <span className="font-medium text-fg">{selectedLabel}.</span> {selectedExplain}
@@ -99,22 +101,21 @@ export function StoryPanel({
           t(`patient.story.${scene.kind}.body`, { teeth, count: scene.teeth.length })
         )}
       </p>
-      <div className="mt-3 flex items-center gap-2">
-        <div className="flex gap-1" aria-hidden>
-          {scenes.map((s, i) => (
-            <span key={s.key} className={`h-1.5 rounded-full transition-all ${i === index ? 'w-5 bg-accent' : 'w-1.5 bg-line'}`} />
-          ))}
+      <div className="mt-4 flex items-center gap-2">
+        <div className="h-1 flex-1 overflow-hidden rounded-full bg-line" aria-hidden>
+          <div className="h-full rounded-full bg-fg-3 transition-all" style={{ width: `${((index + 1) / scenes.length) * 100}%` }} />
         </div>
-        <div className="ml-auto flex gap-2">
+        <div className="flex gap-2">
           {index > 0 && (
             <button
               type="button"
               data-testid="patient-prev"
               onClick={() => setIndex(index - 1)}
-              className="flex h-10 items-center gap-1.5 rounded-md border border-line px-3 text-[14px] text-fg hover:bg-panel-hover"
+              className="btn btn-lg"
+              aria-label={t('patient.story.prev')}
             >
-              <ArrowLeft size={15} />
-              <span className="sr-only sm:not-sr-only">{t('patient.story.prev')}</span>
+              <ArrowLeft size={16} />
+              <span className="max-sm:hidden">{t('patient.story.prev')}</span>
             </button>
           )}
           {last ? (
@@ -122,9 +123,8 @@ export function StoryPanel({
               type="button"
               data-testid="patient-restart"
               onClick={() => setIndex(0)}
-              className="flex h-10 items-center gap-1.5 rounded-md border border-line px-3 text-[14px] text-fg hover:bg-panel-hover"
+              className="btn btn-lg"
             >
-              <RotateCcw size={15} />
               {t('patient.story.restart')}
             </button>
           ) : (
@@ -132,10 +132,10 @@ export function StoryPanel({
               type="button"
               data-testid="patient-next"
               onClick={() => setIndex(index + 1)}
-              className="flex h-10 items-center gap-1.5 rounded-md bg-accent px-4 text-[14px] font-medium text-bg hover:opacity-90"
+              className="btn btn-primary btn-lg"
             >
               {t('patient.story.next')}
-              <ArrowRight size={15} />
+              <ArrowRight size={16} />
             </button>
           )}
         </div>

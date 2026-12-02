@@ -224,12 +224,12 @@ export function ImportCenter() {
               addFiles(e.dataTransfer.files);
             }}
             className={`flex flex-col items-center gap-2 rounded-md border border-dashed px-4 py-6 text-center transition-colors ${
-              dragging ? 'border-accent bg-accent/5' : 'border-line'
+              dragging ? 'border-accent bg-accent-strong/10' : 'border-line-strong'
             }`}
           >
             <Upload size={18} className="text-fg-3" />
             <p className="text-[13px] text-fg">{t('import.drop')}</p>
-            <p className="text-[11px] text-fg-3">{t('import.or')}</p>
+            <p className="text-[12px] text-fg-3">{t('import.or')}</p>
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
@@ -253,7 +253,7 @@ export function ImportCenter() {
           </div>
 
           <section>
-            <h3 className="mb-1 text-[10.5px] font-semibold tracking-wider text-fg-3 uppercase">{t('import.formats')}</h3>
+            <h3 className="mb-1 label">{t('import.formats')}</h3>
             <ul className="space-y-0.5 text-[12px] text-fg-2">
               <li>{t('import.formatGlb')}</li>
               <li>{t('import.formatGltf')}</li>
@@ -265,9 +265,9 @@ export function ImportCenter() {
 
           <section>
             <div className="mb-1 flex items-center">
-              <h3 className="text-[10.5px] font-semibold tracking-wider text-fg-3 uppercase">{t('import.files')}</h3>
+              <h3 className="label">{t('import.files')}</h3>
               {files.length > 0 && !busy && (
-                <button type="button" onClick={reset} className="ml-auto text-[11px] text-fg-3 hover:text-fg">
+                <button type="button" onClick={reset} className="ml-auto text-[12px] text-fg-3 hover:text-fg">
                   {t('import.clear')}
                 </button>
               )}
@@ -280,7 +280,7 @@ export function ImportCenter() {
                   <span className="min-w-0 flex-1 truncate text-fg" title={f.name}>
                     {f.name}
                   </span>
-                  <span className="font-mono text-[11px] text-fg-3 tabular-nums">{formatBytes(f.size)}</span>
+                  <span className="text-[12px] text-fg-3 tabular-nums">{formatBytes(f.size)}</span>
                   <button
                     type="button"
                     disabled={busy}
@@ -295,10 +295,10 @@ export function ImportCenter() {
             </ul>
           </section>
 
-          <p className="text-[11px] text-fg-3">{t('import.warning')}</p>
+          <p className="text-[12px] text-fg-3">{t('import.warning')}</p>
 
           {imageFile && (
-            <div className="rounded-sm border border-accent/40 bg-accent/5 px-3 py-2.5" data-testid="import-xray-box">
+            <div className="rounded-md border border-line-strong px-3 py-3" data-testid="import-xray-box">
               <p className="flex items-start gap-1.5 text-[12px] text-fg-2">
                 <ImageIcon size={13} className="mt-px shrink-0 text-fg-3" />
                 {t('import.xray.notModel')}
@@ -307,14 +307,14 @@ export function ImportCenter() {
                 type="button"
                 data-testid="import-build-xray"
                 onClick={() => void buildFromXray()}
-                className="mt-2 flex h-8 items-center gap-1.5 rounded-sm bg-accent px-3 text-[12px] font-medium text-bg hover:opacity-90"
+                className="btn btn-primary btn-sm mt-2"
               >
                 {t('import.xray.action')}
                 <ArrowRight size={12} />
               </button>
-              <p className="mt-1.5 text-[11px] leading-snug text-warn">{t('import.xray.hint')}</p>
+              <p className="mt-1.5 text-[12px] leading-snug text-fg-3">{t('import.xray.hint')}</p>
               {xrayError && (
-                <p role="alert" className="mt-1.5 text-[11px] text-error">
+                <p role="alert" className="mt-1.5 text-[12px] text-error">
                   {t(`xray.errors.${xrayError}`, { size: 30 })}
                 </p>
               )}
@@ -326,7 +326,7 @@ export function ImportCenter() {
               <AlertCircle size={13} className="mt-px shrink-0" />
               <span>
                 {t(`import.errors.${error.code}`, { size: MAX_MB })}
-                {error.detail && error.code !== 'cancelled' && <span className="block text-[11px] opacity-75">{error.detail}</span>}
+                {error.detail && error.code !== 'cancelled' && <span className="block text-[12px] opacity-75">{error.detail}</span>}
               </span>
             </p>
           )}
@@ -350,7 +350,7 @@ export function ImportCenter() {
             data-testid="import-open"
             onClick={() => void runImport()}
             disabled={!files.length || busy}
-            className="h-8 rounded-sm bg-accent px-4 text-[12px] font-medium text-bg hover:opacity-90 disabled:opacity-40"
+            className="btn btn-primary"
           >
             {t('common.open')}
           </button>

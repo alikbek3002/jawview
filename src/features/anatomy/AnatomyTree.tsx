@@ -139,8 +139,8 @@ export function AnatomyTree({ collapsedGroups = false }: { collapsedGroups?: boo
 
   return (
     <div className="flex min-h-0 flex-col">
-      <div className="flex items-center gap-2 px-3 pt-3 pb-2">
-        <h3 className="label flex-1">{t('workspace.tree.title')}</h3>
+      <h3 className="label px-3 pt-3">{t('workspace.tree.title')}</h3>
+      <div className="flex flex-wrap items-center gap-1 px-1.5 py-1.5">
         <button
           type="button"
           data-testid="isolate-btn"

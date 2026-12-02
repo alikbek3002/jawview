@@ -27,8 +27,8 @@ export function XrayBlendView({ initial = 0.5, testId = 'xray-blend-view' }: { i
           style={{ opacity: 1 - v }}
         />
       )}
-      <div className="absolute inset-x-0 bottom-3 z-10 mx-auto flex w-[min(420px,90%)] items-center gap-3 rounded-full border border-line bg-panel/92 px-4 py-2 backdrop-blur">
-        <span className="text-[12px] text-fg-2">{t('xray.blend.image')}</span>
+      <div className="absolute inset-x-0 bottom-14 z-10 mx-auto flex w-[min(420px,90%)] items-center gap-3 rounded-lg border border-line-strong bg-panel px-4 py-2 shadow-md">
+        <span className="text-[13px] text-fg-2">{t('xray.blend.image')}</span>
         <input
           type="range"
           min={0}
@@ -40,10 +40,10 @@ export function XrayBlendView({ initial = 0.5, testId = 'xray-blend-view' }: { i
           onChange={(e) => setV(Number(e.target.value))}
           className="min-w-0 flex-1 accent-[var(--jv-accent)]"
         />
-        <span className="text-[12px] text-fg-2">3D</span>
+        <span className="text-[13px] text-fg-2">3D</span>
       </div>
       {!entry && (
-        <p className="absolute top-12 left-1/2 z-10 -translate-x-1/2 rounded-md border border-line bg-panel/90 px-3 py-1.5 text-[12px] text-fg-3">
+        <p className="absolute top-12 left-1/2 z-10 -translate-x-1/2 rounded-md border border-line bg-panel px-3 py-1.5 text-[13px] text-fg-3">
           {t('workspace.xray.noImage')}
         </p>
       )}

@@ -92,6 +92,9 @@ test.describe('dashboard', () => {
 test.describe('workspace', () => {
   test('object tree selection shows in Properties', async ({ page }) => {
     await openWorkspace(page);
+    // tooth groups start folded: four lines, not thirty-six
+    await expect(page.getByTestId('tree-item-tooth-36')).toHaveCount(0);
+    await page.getByTestId('tree-expand-lower-teeth').click();
     await page.getByTestId('tree-item-tooth-36').click();
     await expect.poll(async () => (await caseState(page)).selectedObjectId).toBe('tooth-36');
     await page.getByTestId('tab-properties').click();
@@ -107,7 +110,7 @@ test.describe('workspace', () => {
 
   test('opacity slider changes the selected object opacity', async ({ page }) => {
     await openWorkspace(page);
-    await page.getByTestId('tree-item-tooth-36').click();
+    await page.getByTestId('chart-tooth-36').click();
     await page.getByTestId('tab-properties').click();
     const slider = page.getByTestId('opacity-slider');
     const min = Number((await slider.getAttribute('min')) ?? 0);
@@ -131,14 +134,42 @@ test.describe('workspace', () => {
     await expect.poll(() => viewerNonce(page)).toBeGreaterThan(n0);
   });
 
-  test('language switch changes visible text', async ({ page }) => {
+  test('Roots makes the bone see-through; Present hides the panels', async ({ page }) => {
     await openWorkspace(page);
+    await page.getByTestId('tool-roots').click();
+    await expect(page.getByTestId('tool-roots')).toHaveAttribute('aria-pressed', 'true');
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    expect(await page.evaluate(() => (window as any).__jawview.viewerStore.getState().showRoots)).toBe(true);
+    await page.getByTestId('tool-present').click();
+    await expect(page.getByTestId('topbar')).toHaveCount(0);
+    await expect(page.getByTestId('right-sidebar')).toHaveCount(0);
+    await page.getByTestId('present-exit').click();
+    await expect(page.getByTestId('topbar')).toBeVisible();
+  });
+
+  test('the language switch lives in Settings only and is remembered', async ({ page }) => {
+    await openWorkspace(page);
+    await expect(page.locator('[data-testid^="lang-"]')).toHaveCount(0);
+    await page.goto('/settings');
     const before = await page.locator('body').innerText();
-    // the language switcher can be rendered twice (desktop + compact); use the visible one
-    await page.locator('[data-testid="lang-ru"]:visible').first().click();
+    await page.getByTestId('lang-ru').click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
     await expect.poll(() => page.locator('body').innerText()).not.toBe(before);
     expect(await page.locator('body').innerText()).toMatch(/[а-яё]/i);
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+    // back to the system language (en-US in this browser)
+    await page.getByTestId('lang-system').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  });
+});
+
+test.describe('language from the system', () => {
+  test.use({ locale: 'ky-KG' });
+  test('a Kyrgyz system opens the app in Kyrgyz', async ({ page }) => {
+    await page.goto('/dashboard');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ky');
+    await expect(page.getByTestId('nav-dashboard')).toHaveText('Башкы бет');
   });
 });
 

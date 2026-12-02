@@ -13,16 +13,16 @@ import { useXrayEditor } from './xrayEditorStore';
  */
 
 const STROKE: Record<ToothStatus, string> = {
-  present: 'rgba(67,217,186,0.32)',
-  missing: 'var(--jv-error)',
-  implant: 'var(--jv-accent-2)',
-  crown: 'var(--jv-warn)',
+  present: 'rgba(233,234,236,0.16)',
+  missing: 'var(--jv-missing)',
+  implant: 'var(--jv-implant)',
+  crown: 'var(--jv-crown)',
 };
 const FILL: Record<ToothStatus, string> = {
   present: '#e9e3d8',
   missing: 'transparent',
-  implant: 'var(--jv-accent-2)',
-  crown: 'var(--jv-warn)',
+  implant: 'var(--jv-implant)',
+  crown: 'var(--jv-crown)',
 };
 
 function useSize() {
@@ -109,7 +109,7 @@ export function ArchFoldView({ url, width, height }: { url: string; width: numbe
             );
           })}
           {/* bone of the template arch */}
-          <path d={archPath} fill="none" stroke="#1d2a36" strokeWidth={13 * scale} strokeLinecap="round" strokeLinejoin="round" />
+          <path d={archPath} fill="none" stroke="#2a2c31" strokeWidth={13 * scale} strokeLinecap="round" strokeLinejoin="round" />
           {/* lines: image column → place on the arch */}
           {order.map((s) => {
             const c = toothCell(calib, s.fdi);
@@ -155,7 +155,7 @@ export function ArchFoldView({ url, width, height }: { url: string; width: numbe
                   rx={Math.min(w, d) * 0.38}
                   fill={FILL[st]}
                   fillOpacity={st === 'present' ? 0.9 : 0.85}
-                  stroke={isSel ? 'var(--jv-accent)' : st === 'missing' ? 'var(--jv-error)' : 'rgba(0,0,0,0.35)'}
+                  stroke={isSel ? 'var(--jv-accent)' : st === 'missing' ? 'var(--jv-missing)' : 'rgba(0,0,0,0.35)'}
                   strokeWidth={isSel ? 2.2 : 1}
                   strokeDasharray={st === 'missing' ? '3 2' : undefined}
                 />
@@ -165,33 +165,26 @@ export function ArchFoldView({ url, width, height }: { url: string; width: numbe
         </svg>
       )}
 
-      <div className="absolute top-[calc(48%+14px)] right-3 flex overflow-hidden rounded-md border border-line bg-panel/90 text-[12px]">
+      <div className="seg absolute top-[calc(48%+14px)] right-3" role="group" aria-label={t('xray.fold.archLabel')}>
         {(['lower', 'upper'] as const).map((a) => (
-          <button
-            key={a}
-            type="button"
-            data-testid={`xray-fold-${a}`}
-            aria-pressed={arch === a}
-            onClick={() => setArch(a)}
-            className={`h-7 px-2.5 ${arch === a ? 'bg-accent/15 text-accent' : 'text-fg-2 hover:text-fg'}`}
-          >
+          <button key={a} type="button" data-testid={`xray-fold-${a}`} aria-pressed={arch === a} onClick={() => setArch(a)}>
             {t(`xray.fold.${a}`)}
           </button>
         ))}
       </div>
 
-      <div className="absolute bottom-3 left-3 max-w-[300px] rounded-md border border-line bg-panel/92 p-3 backdrop-blur">
-        <p className="text-[10.5px] font-semibold tracking-wider text-fg-3 uppercase">{t('xray.fold.howTitle')}</p>
-        <p className="mt-1 text-[12.5px] leading-relaxed text-fg-2">{t('xray.fold.how')}</p>
-        <p className="mt-1.5 text-[11.5px] text-warn">{t('xray.fold.template')}</p>
+      <div className="absolute bottom-3 left-3 max-w-[300px] rounded-lg border border-line bg-panel p-3">
+        <p className="text-[13px] font-semibold text-fg">{t('xray.fold.howTitle')}</p>
+        <p className="mt-1 text-[13px] leading-relaxed text-fg-2">{t('xray.fold.how')}</p>
+        <p className="mt-1.5 text-[12px] text-fg-3">{t('xray.fold.template')}</p>
       </div>
 
       {sel && selected !== null && (
-        <div className="absolute right-3 bottom-3 w-[230px] rounded-md border border-line bg-panel/92 p-3 backdrop-blur" data-testid="xray-fold-tooth-card">
-          <p className="text-[10.5px] font-semibold tracking-wider text-fg-3 uppercase">{t('xray.annotate.toothTitle', { fdi: selected })}</p>
+        <div className="absolute right-3 bottom-3 w-[230px] rounded-lg border border-line bg-panel p-3" data-testid="xray-fold-tooth-card">
+          <p className="text-[12px] text-fg-3">{t('xray.annotate.toothTitle', { fdi: selected })}</p>
           <p className="mt-0.5 text-[15px] font-semibold text-fg">{t(`xray.status.${sel.status}`)}</p>
           {sel.status !== 'missing' && (
-            <dl className="mt-1.5 grid grid-cols-[1fr_auto] gap-y-1 text-[12px]">
+            <dl className="mt-1.5 grid grid-cols-[1fr_auto] gap-y-1 text-[13px]">
               <dt className="text-fg-3">{t('xray.params.rootScale')}</dt>
               <dd className="text-right text-fg">
                 {Math.abs(sel.rootScale - 1) < 0.005
@@ -201,7 +194,7 @@ export function ArchFoldView({ url, width, height }: { url: string; width: numbe
                     : t('xray.words.root.more')}
               </dd>
               <dt className="text-fg-3">{t('xray.params.tilt')}</dt>
-              <dd className="text-right font-mono text-fg tabular-nums">{`${sel.tiltDeg > 0 ? '+' : ''}${sel.tiltDeg}°`}</dd>
+              <dd className="text-right text-fg tabular-nums">{`${sel.tiltDeg > 0 ? '+' : ''}${sel.tiltDeg}°`}</dd>
             </dl>
           )}
         </div>

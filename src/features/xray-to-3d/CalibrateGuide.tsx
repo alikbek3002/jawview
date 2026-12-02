@@ -15,9 +15,9 @@ function GuideSketch({ g }: { g: Guide }) {
   const lo = 38;
   const teeth = Array.from({ length: 8 }, (_, i) => L + 3 + i * 8);
   const hl = 'var(--jv-accent)';
-  const warn = 'var(--jv-warn)';
+  const occl = '#ffffff';
   const active = (x: Guide) => x === g;
-  const stroke = (x: Guide) => (active(x) ? (x === 'occlusalY' ? warn : hl) : 'rgba(150,170,190,0.25)');
+  const stroke = (x: Guide) => (active(x) ? (x === 'occlusalY' ? occl : hl) : 'rgba(180,180,190,0.25)');
   return (
     <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="shrink-0 rounded-sm bg-[#05080c]" aria-hidden>
       <path d={`M4 8 Q48 -2 92 8 L92 40 Q48 50 4 40 Z`} fill="#1a2028" />
@@ -42,22 +42,22 @@ export function CalibrateGuide() {
   return (
     <div className="flex flex-col gap-3" data-testid="xray-calibrate-guide">
       <div>
-        <h2 className="text-[17px] font-semibold text-fg">{t('xray.calibrate.title')}</h2>
-        <p className="mt-1 text-[15px] font-medium text-accent">{t('xray.calibrate.roughly')}</p>
-        <p className="mt-1.5 text-[12.5px] leading-relaxed text-fg-2">{t('xray.calibrate.body')}</p>
+        <h2 className="text-[18px] font-semibold text-fg">{t('xray.calibrate.title')}</h2>
+        <p className="mt-1.5 text-[14px] font-medium text-fg">{t('xray.calibrate.roughly')}</p>
+        <p className="mt-1 text-[13px] leading-relaxed text-fg-2">{t('xray.calibrate.body')}</p>
       </div>
       <ul className="flex flex-col gap-2">
         {GUIDES.map((g) => (
-          <li key={g} className="flex items-center gap-3 rounded-md border border-line bg-bg-2/60 p-2">
+          <li key={g} className="flex items-center gap-3 rounded-md border border-line p-2">
             <GuideSketch g={g} />
-            <span className="min-w-0 text-[12.5px] leading-snug">
+            <span className="min-w-0 text-[13px] leading-snug">
               <span className="block text-fg">{t(`xray.calibrate.guides.${g}`)}</span>
               <span className="block text-fg-3">{t(`xray.calibrate.hints.${g}`)}</span>
             </span>
           </li>
         ))}
       </ul>
-      <p className="text-[12px] leading-snug text-fg-3">{t('xray.calibrate.why')}</p>
+      <p className="text-[12px] leading-relaxed text-fg-3">{t('xray.calibrate.why')}</p>
     </div>
   );
 }

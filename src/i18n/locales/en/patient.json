@@ -19,7 +19,8 @@
   "view": {
     "upper": "Upper jaw",
     "lower": "Lower jaw",
-    "all": "Show all"
+    "all": "Show all",
+    "label": "Which jaw to show"
   },
   "reset": "Reset view",
   "hint": {

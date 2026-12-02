@@ -105,7 +105,7 @@ export default function DashboardPage() {
 
       {/* other ways in */}
       <div className="mt-10 grid gap-10 md:grid-cols-2">
-        <section aria-labelledby="dash-other">
+        <section aria-labelledby="dash-other" className="min-w-0">
           <h2 id="dash-other" className="label mb-2">
             {t('pages.dashboard.other')}
           </h2>
@@ -131,7 +131,7 @@ export default function DashboardPage() {
           </ul>
         </section>
 
-        <section aria-labelledby="dash-demo">
+        <section aria-labelledby="dash-demo" className="min-w-0">
           <div className="mb-2 flex items-baseline justify-between">
             <h2 id="dash-demo" className="label">
               {t('pages.dashboard.recent')}
