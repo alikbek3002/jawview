@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { Lock } from 'lucide-react';
 import { Disclaimer } from '@/components/ui/Disclaimer';
 import { useViewerStore } from '@/stores/viewerStore';
 import { useCaseStore } from '@/stores/caseStore';
@@ -10,6 +11,8 @@ export function StatusBar() {
   const modelLoaded = useViewerStore((s) => s.modelLoaded);
   const fps = useViewerStore((s) => s.fps);
   const count = useCaseStore((s) => s.currentCase?.anatomyObjects.length ?? 0);
+  const isXray = useCaseStore((s) => s.currentCase?.sourceType === 'xray-estimate');
+  const layoutKey = isXray && layout === 'split' ? 'sideBySide' : layout;
 
   const sep = <span className="h-3 w-px bg-line" aria-hidden />;
 
@@ -22,7 +25,7 @@ export function StatusBar() {
       {sep}
       <span>
         {t('workspace.status.mode')}: <span className="text-fg-2">{t(`workspace.tools.toolNames.${tool}`)}</span> ·{' '}
-        <span className="text-fg-2">{t(`workspace.layout.${layout}`)}</span>
+        <span className="text-fg-2">{t(`workspace.layout.${layoutKey}`)}</span>
       </span>
       {sep}
       <span className="flex items-center gap-1.5" data-testid="status-model">
@@ -40,7 +43,10 @@ export function StatusBar() {
         </>
       )}
       {sep}
-      <span>{t('workspace.status.localSession')}</span>
+      <span className="flex items-center gap-1 text-accent" data-testid="local-indicator" title={t('common.localOnlyHint')}>
+        <Lock size={11} aria-hidden />
+        {t('workspace.status.localSession')}
+      </span>
       <span className="ml-auto min-w-0 overflow-hidden" title={t('common.disclaimer')}>
         <Disclaimer />
       </span>

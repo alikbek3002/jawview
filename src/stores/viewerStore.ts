@@ -10,7 +10,8 @@ import type { CameraPreset, ViewerTool, WorkspaceLayout } from '@/types/anatomy'
 interface ViewerStoreState {
   activeTool: ViewerTool;
   cameraPreset: CameraPreset;
-  cameraRequest: { preset: CameraPreset | 'reset'; nonce: number };
+  /** `focusId`: turn the camera towards this anatomy object (keeps the whole model in view). */
+  cameraRequest: { preset: CameraPreset | 'reset'; nonce: number; focusId?: string };
   layout: WorkspaceLayout;
   showGrid: boolean;
   showAxes: boolean;
@@ -22,6 +23,8 @@ interface ViewerStoreState {
 
   setTool: (t: ViewerTool) => void;
   requestCameraPreset: (p: CameraPreset | 'reset') => void;
+  /** Turn the camera to look at one object (a tooth) from outside the arch. */
+  requestFocus: (objectId: string) => void;
   setLayout: (l: WorkspaceLayout) => void;
   toggleGrid: () => void;
   toggleAxes: () => void;
@@ -50,6 +53,8 @@ export const useViewerStore = create<ViewerStoreState>((set) => ({
       cameraPreset: preset === 'reset' ? 'iso' : preset,
       cameraRequest: { preset, nonce: s.cameraRequest.nonce + 1 },
     })),
+  requestFocus: (focusId) =>
+    set((s) => ({ cameraRequest: { preset: s.cameraPreset, nonce: s.cameraRequest.nonce + 1, focusId } })),
   setLayout: (layout) => set({ layout }),
   toggleGrid: () => set((s) => ({ showGrid: !s.showGrid })),
   toggleAxes: () => set((s) => ({ showAxes: !s.showAxes })),

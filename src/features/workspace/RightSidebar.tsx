@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { X } from 'lucide-react';
 import { AnatomyTree } from '@/features/anatomy/AnatomyTree';
 import { PropertiesPanel } from '@/features/anatomy/PropertiesPanel';
 import { DentalChart } from '@/features/dental-chart/DentalChart';
@@ -6,7 +7,8 @@ import { NotesPanel } from '@/features/case-notes/NotesPanel';
 import { AiStudioPanel } from '@/features/ai-studio/AiStudioPanel';
 import { useUiStore, type SidebarTab } from '@/stores/uiStore';
 
-const TABS: SidebarTab[] = ['anatomy', 'properties', 'ai', 'notes'];
+/** The CT segmentation demo is research, not part of the X-ray → 3D flow: reachable from "…", not a tab. */
+const TABS: SidebarTab[] = ['anatomy', 'properties', 'notes'];
 
 export function RightSidebar() {
   const { t } = useTranslation();
@@ -16,31 +18,45 @@ export function RightSidebar() {
   return (
     <aside
       data-testid="right-sidebar"
-      className="flex w-[288px] shrink-0 flex-col border-l border-line bg-panel max-lg:absolute max-lg:inset-y-0 max-lg:right-0 max-lg:z-30 max-lg:shadow-2xl"
+      className="flex w-[300px] shrink-0 flex-col border-l border-line bg-panel max-lg:absolute max-lg:inset-y-0 max-lg:right-0 max-lg:z-30 max-lg:shadow-2xl"
     >
-      <div role="tablist" aria-label="Sidebar" className="flex h-9 shrink-0 border-b border-line">
-        {TABS.map((id) => (
+      {tab === 'ai' ? (
+        <div className="flex h-10 shrink-0 items-center gap-2 border-b border-line px-3">
+          <span className="text-[12.5px] font-medium text-fg">{t('workspace.tabs.ai')}</span>
+          <span className="rounded-sm border border-line px-1.5 text-[10px] tracking-wide text-fg-3 uppercase">{t('workspace.tabs.research')}</span>
           <button
-            key={id}
             type="button"
-            role="tab"
-            data-testid={`tab-${id}`}
-            aria-selected={tab === id}
-            onClick={() => setTab(id)}
-            className={`relative flex-1 truncate px-1 text-[12px] transition-colors ${
-              tab === id ? 'text-fg' : 'text-fg-3 hover:text-fg-2'
-            }`}
+            data-testid="ai-close"
+            aria-label={t('common.close')}
+            onClick={() => setTab('anatomy')}
+            className="ml-auto flex h-7 w-7 items-center justify-center rounded-sm text-fg-3 hover:bg-panel-hover hover:text-fg"
           >
-            {t(`workspace.tabs.${id}`)}
-            {tab === id && <span className="absolute inset-x-2 bottom-0 h-px bg-accent" aria-hidden />}
+            <X size={14} />
           </button>
-        ))}
-      </div>
+        </div>
+      ) : (
+        <div role="tablist" aria-label="Sidebar" className="flex h-10 shrink-0 border-b border-line">
+          {TABS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              data-testid={`tab-${id}`}
+              aria-selected={tab === id}
+              onClick={() => setTab(id)}
+              className={`relative flex-1 truncate px-1 text-[13px] transition-colors ${tab === id ? 'text-fg' : 'text-fg-3 hover:text-fg-2'}`}
+            >
+              {t(`workspace.tabs.${id}`)}
+              {tab === id && <span className="absolute inset-x-3 bottom-0 h-0.5 bg-accent" aria-hidden />}
+            </button>
+          ))}
+        </div>
+      )}
       <div role="tabpanel" className="jv-scroll min-h-0 flex-1 overflow-y-auto">
         {tab === 'anatomy' && (
           <>
-            <AnatomyTree />
             <DentalChart />
+            <AnatomyTree />
           </>
         )}
         {tab === 'properties' && <PropertiesPanel />}

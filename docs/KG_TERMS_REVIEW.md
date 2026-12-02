@@ -105,7 +105,25 @@ estimate label is the main honesty guarantee.
 | patient.explain.molar | Molars | Чоң азуулар | see above | | to review |
 | patient.notes.title | Doctor's notes (demo) | Дарыгердин эскертмелери (демо) | | | to review |
 | cases.teeth.title | Individual Teeth Exploration | Тиштерди өзүнчө изилдөө | | | to review |
-| pages.dashboard.status.xrayLabel | X-ray estimation | Рентген боюнча баалоо | consistent with estimate label? | | to review |
+| pages.dashboard.status.xrayLabel | X-ray → 3D | Рентген → 3D | (was "Рентген боюнча баалоо"; unified with the module name) | | to review |
+
+## Redesign, week 1 (December 2026) — new patient-facing and doctor wording
+
+One term for the estimate everywhere: EN "Estimated 3D", RU «Примерная 3D», KG «Болжолдуу 3D»
+(replaces «баалоо» / «болжолдонгон» on labels).
+
+| Key | EN | KG (current) | Reviewer question | Reviewed KG | Status |
+|---|---|---|---|---|---|
+| viewer.estimatedLabel | Estimated 3D from a 2D X-ray — not a measured reconstruction | 2D рентгенден болжолдуу 3D — өлчөнгөн реконструкция эмес | **Safety wording**, shown on every estimate view incl. Patient Mode | | to review |
+| patient.story.implant.body | an artificial root that holds a crown | коронканы кармаган жасалма тамыр | plain language for patients — natural? | | to review |
+| patient.story.crown.body | a strong cap that protects the tooth | тишти коргогон бекем калпак | "калпак" for crown cap — understandable? | | to review |
+| patient.story.missing.body | there is no tooth here | бул жерде тиш жок | | | to review |
+| patient.story.snapshot.body | as if the arch were unrolled into a strip | дога тилкеге жайылгандай | explains a panoramic X-ray to a patient | | to review |
+| xray.words.tilt.* | crown to the midline / upright / crown to the back | коронкасы ортого / түз / коронкасы артка | mesial/distal in plain words | | to review |
+| xray.words.depth.less | flatter (arch) | тайыз | "тайыз" = shallow; better word for a flatter arch? | | to review |
+| xray.annotate.brushLabel | Brush | Белги | "Белги" (mark) used instead of "щётка/кисть" — OK? | | to review |
+| xray.neural.chip | Auto-annotation — in research | Авто-белгилөө — изилдөөдө | | | to review |
+| xray.fold.how | A panoramic is the dental arch unrolled into a strip… | Панорама — тилкеге жайылган тиш догасы… | method explanation for the jury | | to review |
 
 ## Still to add
 

@@ -1,87 +1,107 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Columns2, Info, LayoutGrid, Square, TriangleAlert, Layers3 } from 'lucide-react';
+import { Columns2, Info, Layers2, Layers3, Square } from 'lucide-react';
 import { useViewerStore } from '@/stores/viewerStore';
 import { useCaseStore, isEffectivelyVisible } from '@/stores/caseStore';
 import type { WorkspaceLayout } from '@/types/anatomy';
+import { xraySession } from '@/services/xraySession';
 import { XrayEstimateInfo } from '@/features/xray-to-3d/XrayEstimateInfo';
+import { XrayImageView } from '@/features/xray-to-3d/XrayImageView';
+import { XrayBlendView } from '@/features/xray-to-3d/XrayBlendView';
 
 const JawScene = lazy(() => import('@/features/viewer3d/JawScene'));
 
-const LAYOUTS: { id: WorkspaceLayout; icon: React.ReactNode }[] = [
-  { id: '3d-focus', icon: <Square size={13} /> },
-  { id: 'quad', icon: <LayoutGrid size={13} /> },
-  { id: 'split', icon: <Columns2 size={13} /> },
-];
+/**
+ * Demo / imported case: "3D" and "3D + info".
+ * X-ray estimate: "X-ray | side by side | 3D" plus "X-ray ↔ 3D" (blend slider).
+ * The empty "four windows" view (no volume data) is gone: DICOM/MPR is future work.
+ */
+function useLayouts(): { id: WorkspaceLayout; icon: React.ReactNode; key: string }[] {
+  const isXray = useCaseStore((s) => s.currentCase?.sourceType === 'xray-estimate');
+  return isXray
+    ? [
+        { id: '3d-focus', icon: <Square size={13} />, key: '3d-focus' },
+        { id: 'split', icon: <Columns2 size={13} />, key: 'sideBySide' },
+        { id: 'blend', icon: <Layers2 size={13} />, key: 'blend' },
+      ]
+    : [
+        { id: '3d-focus', icon: <Square size={13} />, key: '3d-focus' },
+        { id: 'split', icon: <Info size={13} />, key: 'split' },
+      ];
+}
 
 function LayoutSwitcher() {
   const { t } = useTranslation();
   const layout = useViewerStore((s) => s.layout);
   const setLayout = useViewerStore((s) => s.setLayout);
+  const layouts = useLayouts();
   return (
-    <div role="group" aria-label={t('workspace.layout.label')} className="flex overflow-hidden rounded-sm border border-line bg-panel/90 backdrop-blur">
-      {LAYOUTS.map((l) => (
+    <div role="group" aria-label={t('workspace.layout.label')} className="flex overflow-hidden rounded-md border border-line bg-panel/90 backdrop-blur">
+      {layouts.map((l) => (
         <button
           key={l.id}
           type="button"
           data-testid={`layout-${l.id}`}
           aria-pressed={layout === l.id}
-          title={t(`workspace.layout.${l.id}`)}
-          aria-label={t(`workspace.layout.${l.id}`)}
+          title={t(`workspace.layout.${l.key}`)}
           onClick={() => setLayout(l.id)}
-          className={`flex h-7 w-8 items-center justify-center ${layout === l.id ? 'bg-accent/15 text-accent' : 'text-fg-2 hover:bg-panel-hover hover:text-fg'}`}
+          className={`flex h-8 items-center gap-1.5 px-2.5 text-[12.5px] ${
+            layout === l.id ? 'bg-accent/15 text-accent' : 'text-fg-2 hover:bg-panel-hover hover:text-fg'
+          }`}
         >
           {l.icon}
+          <span className="hidden xl:inline">{t(`workspace.layout.${l.key}`)}</span>
         </button>
       ))}
     </div>
   );
 }
 
-function PaneLabel({ children }: { children: React.ReactNode }) {
-  return <span className="pointer-events-none absolute top-2 left-2 z-10 text-[10.5px] font-semibold tracking-wider text-fg-3 uppercase">{children}</span>;
-}
-
-function ScenePane({ showChrome }: { showChrome: boolean }) {
+function ScenePane() {
   const { t } = useTranslation();
   const isDemo = useCaseStore((s) => s.currentCase?.isDemo ?? true);
-  const hasCase = useCaseStore((s) => s.currentCase !== null);
-  const isXray = useCaseStore((s) => s.currentCase?.sourceType === 'xray-estimate');
+  const sourceType = useCaseStore((s) => s.currentCase?.sourceType);
   return (
     <div className="relative min-h-0 min-w-0 flex-1 overflow-hidden bg-bg-2" data-testid="viewport-3d">
       <Suspense fallback={<div className="h-full w-full bg-bg-2" />}>
-        <JawScene variant="workspace" showSyntheticLabel={false} className="absolute inset-0 h-full w-full" />
+        <JawScene variant="workspace" showSyntheticLabel={false} estimateLabel="bottom" className="absolute inset-0 h-full w-full" />
       </Suspense>
-      {showChrome && (
-        <div className="absolute top-2 right-2 z-10">
-          <LayoutSwitcher />
-        </div>
-      )}
-      {hasCase && (
+      {/* one label on the model: synthetic demo / local file. The estimate chip is drawn by JawScene itself. */}
+      {sourceType && sourceType !== 'xray-estimate' && (
         <p
           data-testid="viewport-label"
-          className={`pointer-events-none absolute bottom-2 left-2 z-10 flex items-center gap-1.5 rounded-sm border bg-bg/70 px-2 py-1 text-[11px] backdrop-blur ${
+          className={`pointer-events-none absolute bottom-2 left-2 z-10 flex items-center gap-1.5 rounded-sm border bg-bg/70 px-2 py-1 text-[11.5px] backdrop-blur ${
             isDemo ? 'border-line text-fg-2' : 'border-warn/40 text-warn'
           }`}
         >
-          {isDemo ? <Layers3 size={11} /> : <TriangleAlert size={11} />}
-          {isDemo ? t('common.syntheticLabel') : isXray ? t('workspace.overlay.xray') : t('workspace.overlay.local')}
+          <Layers3 size={11} />
+          {isDemo ? t('common.syntheticLabel') : t('workspace.overlay.local')}
         </p>
       )}
     </div>
   );
 }
 
-function SlicePane({ plane }: { plane: 'axial' | 'coronal' | 'sagittal' }) {
+/** Source panoramic with the annotation grid (read-only), next to the model. */
+function XrayPane() {
   const { t } = useTranslation();
+  const entry = useSyncExternalStore(xraySession.subscribe, xraySession.get, xraySession.get);
   return (
-    <div className="relative flex min-h-0 min-w-0 flex-1 items-center justify-center bg-bg-2" data-testid={`slice-${plane}`}>
-      <PaneLabel>{t(`workspace.slices.${plane}`)}</PaneLabel>
-      <div className="max-w-[240px] px-4 text-center">
-        <p className="text-[12px] font-medium text-fg-2">{t('workspace.slices.emptyTitle')}</p>
-        <p className="mt-1 text-[11px] leading-snug text-fg-3">{t('workspace.slices.emptyBody')}</p>
-        <p className="mt-2 inline-block rounded-sm border border-line px-1.5 py-px text-[10.5px] text-fg-3">{t('workspace.slices.future')}</p>
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col border-r border-line bg-bg" data-testid="xray-pane">
+      <div className="flex h-9 shrink-0 items-center gap-2 border-b border-line px-3 text-[12px]">
+        <span className="text-fg-2">{t('workspace.xray.source')}</span>
+        {entry?.meta.isSynthetic && (
+          <span className="rounded-sm border border-warn/40 px-1.5 py-px text-[10.5px] tracking-wide text-warn uppercase">{t('xray.image.synthetic')}</span>
+        )}
       </div>
+      <div className="min-h-0 flex-1 p-3">
+        {entry ? (
+          <XrayImageView url={entry.url} width={entry.meta.width} height={entry.meta.height} mode="view" />
+        ) : (
+          <p className="text-[12px] text-fg-3">{t('workspace.xray.noImage')}</p>
+        )}
+      </div>
+      <p className="shrink-0 px-3 pb-2 text-[11.5px] text-fg-3">{t('workspace.xray.sideHint')}</p>
     </div>
   );
 }
@@ -133,28 +153,43 @@ function InfoPane() {
 
 export function Viewport() {
   const layout = useViewerStore((s) => s.layout);
+  const isXray = useCaseStore((s) => s.currentCase?.sourceType === 'xray-estimate');
 
-  if (layout === 'quad') {
-    return (
-      <div className="relative grid min-h-0 min-w-0 flex-1 grid-cols-2 grid-rows-2 gap-px bg-line" data-testid="layout-quad-view">
-        <ScenePane showChrome />
-        <SlicePane plane="axial" />
-        <SlicePane plane="coronal" />
-        <SlicePane plane="sagittal" />
+  let content: React.ReactNode;
+  if (layout === 'blend' && isXray) {
+    content = (
+      <div className="flex min-h-0 min-w-0 flex-1" data-testid="layout-blend-view">
+        <XrayBlendView testId="workspace-blend" />
       </div>
     );
-  }
-  if (layout === 'split') {
-    return (
+  } else if (layout === 'split' && isXray) {
+    content = (
       <div className="flex min-h-0 min-w-0 flex-1" data-testid="layout-split-view">
-        <ScenePane showChrome />
+        <XrayPane />
+        <ScenePane />
+      </div>
+    );
+  } else if (layout === 'split') {
+    content = (
+      <div className="flex min-h-0 min-w-0 flex-1" data-testid="layout-split-view">
+        <ScenePane />
         <InfoPane />
       </div>
     );
+  } else {
+    content = (
+      <div className="flex min-h-0 min-w-0 flex-1" data-testid="layout-3d-focus-view">
+        <ScenePane />
+      </div>
+    );
   }
+
   return (
-    <div className="flex min-h-0 min-w-0 flex-1" data-testid="layout-3d-focus-view">
-      <ScenePane showChrome />
+    <div className="relative flex min-h-0 min-w-0 flex-1">
+      {content}
+      <div className="absolute top-2 right-2 z-20">
+        <LayoutSwitcher />
+      </div>
     </div>
   );
 }

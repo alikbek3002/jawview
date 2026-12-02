@@ -12,17 +12,50 @@ describe('tooth status cycle', () => {
     expect(nextStatus('crown')).toBe('present');
   });
 
-  it('editor click cycles, brush paints and marks origin manual', () => {
+  it('default brush is "missing"; a second click restores "present"; origin is manual', () => {
     const ed = useXrayEditor.getState();
     ed.begin(1);
-    ed.clickTooth(36);
-    expect(useXrayEditor.getState().params.teeth[36]).toMatchObject({ status: 'missing', origin: 'manual' });
-    ed.setBrush('crown');
-    useXrayEditor.getState().clickTooth(11);
+    expect(useXrayEditor.getState().brush).toBe('missing');
+    ed.clickTooth(47);
+    expect(useXrayEditor.getState().params.teeth[47]).toMatchObject({ status: 'missing', origin: 'manual' });
+    expect(useXrayEditor.getState().lastChange).toMatchObject({ fdi: 47, status: 'missing' });
+    useXrayEditor.getState().clickTooth(47);
+    expect(useXrayEditor.getState().params.teeth[47].status).toBe('present');
+    useXrayEditor.getState().setBrush('crown');
     useXrayEditor.getState().clickTooth(11);
     expect(useXrayEditor.getState().params.teeth[11].status).toBe('crown');
     useXrayEditor.getState().setGlobal('archWidth', 5);
     expect(useXrayEditor.getState().params.archWidth).toBe(1.15);
+  });
+
+  it('undo steps back through clicks; slider drags coalesce into one step', () => {
+    const ed = useXrayEditor.getState();
+    ed.begin(2);
+    ed.clickTooth(25);
+    useXrayEditor.getState().setBrush('implant');
+    useXrayEditor.getState().clickTooth(46);
+    expect(useXrayEditor.getState().past).toHaveLength(2);
+    for (const v of [1.02, 1.05, 1.08]) useXrayEditor.getState().setGlobal('archWidth', v);
+    expect(useXrayEditor.getState().past).toHaveLength(3);
+    useXrayEditor.getState().undo();
+    expect(useXrayEditor.getState().params.archWidth).toBe(1);
+    useXrayEditor.getState().undo();
+    expect(useXrayEditor.getState().params.teeth[46].status).toBe('present');
+    useXrayEditor.getState().undo();
+    expect(useXrayEditor.getState().params.teeth[25].status).toBe('present');
+    useXrayEditor.getState().undo(); // empty stack: no-op
+    expect(useXrayEditor.getState().past).toHaveLength(0);
+  });
+
+  it('applyStatuses fills the sample annotation as one undo step', async () => {
+    const { sampleEstimate } = await import('@/engines/xray/syntheticPanoramic');
+    const ed = useXrayEditor.getState();
+    ed.begin(3);
+    ed.applyStatuses(sampleEstimate());
+    const t = useXrayEditor.getState().params.teeth;
+    expect([t[47].status, t[25].status, t[46].status, t[16].status]).toEqual(['missing', 'missing', 'implant', 'crown']);
+    useXrayEditor.getState().undo();
+    expect(useXrayEditor.getState().params.teeth[46].status).toBe('present');
   });
 });
 

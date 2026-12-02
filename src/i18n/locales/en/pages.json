@@ -4,7 +4,6 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "subtitle": "Start from a synthetic demo case or open a 3D model from this device.",
     "actions": {
       "openWorkspace": {
         "title": "Open Workspace",
@@ -38,15 +37,25 @@
       "on": "On",
       "planned": "Planned {{v}}",
       "demoOnly": "Demo provider only",
-      "xrayLabel": "X-ray estimation",
+      "xrayLabel": "X-ray → 3D",
       "manual": "Manual annotation",
       "neuralLabel": "Neural model",
-      "notInstalled": "Not installed"
+      "notInstalled": "Not installed",
+      "ok": "works",
+      "localShort": "all local",
+      "neuralShort": "neural model not installed"
+    },
+    "hero": {
+      "title": "An ordinary panoramic X-ray → an estimated 3D model to talk the patient through",
+      "body": "Mark which teeth are missing and where the implants and crowns are — the template jaw follows at once. The image stays on this computer.",
+      "start": "Start with an X-ray",
+      "sample": "Try the sample",
+      "continue": "Continue the estimate"
     }
   },
   "cases": {
     "title": "Cases",
-    "subtitle": "Synthetic demonstration cases. Each opens the same generated anatomy with a different view.",
+    "subtitle": "The estimate from your X-ray (while this tab is open) and synthetic demo cases.",
     "synthetic": "Synthetic",
     "cols": {
       "id": "ID",
@@ -54,7 +63,13 @@
       "source": "Source",
       "objects": "Objects"
     },
-    "notice": "Real studies are not stored. Files you import are kept only in memory of the current session and are released when you clear the session or close the app or tab."
+    "notice": "Real images and models are not stored. Everything you open lives only in the memory of this tab and is gone when you clear the session or close the app.",
+    "estimate": {
+      "id": "X-ray",
+      "desc": "Estimated 3D from the X-ray · teeth marked: {{n}} · this tab only",
+      "none": "No estimate from an X-ray yet.",
+      "start": "Open X-ray → 3D"
+    }
   },
   "settings": {
     "title": "Settings",

@@ -5,7 +5,11 @@ import { useCaseStore } from '@/stores/caseStore';
 
 /** Display name: translated for demo objects, raw for imported meshes. */
 export function objectName(o: AnatomyObject, t: TFunction): string {
-  return o.nameIsKey ? t(o.name) : o.name;
+  const n = o.nameIsKey ? t(o.name) : o.name;
+  // an implant is not a "molar" any more; a crowned tooth still is, with a crown
+  if (o.toothStatus === 'implant') return t('xray.status.implant');
+  if (o.toothStatus === 'crown') return `${n} · ${t('xray.status.crown').toLowerCase()}`;
+  return n;
 }
 
 /** Name with FDI prefix for teeth, e.g. "36 Molar". */

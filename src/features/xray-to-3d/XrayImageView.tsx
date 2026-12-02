@@ -3,6 +3,9 @@ import { useTranslation } from 'react-i18next';
 import type { PanoramicCalibration, ToothStatus } from '@/types/xray';
 import { FDI_LOWER, FDI_UPPER } from '@/data/demoAnatomy';
 import { toothCell } from '@/engines/xray/calibration';
+import { useCaseStore } from '@/stores/caseStore';
+import { useViewerStore } from '@/stores/viewerStore';
+import { focusTargetFor } from './estimateCase';
 import { useXrayEditor } from './xrayEditorStore';
 
 type Guide = keyof PanoramicCalibration;
@@ -105,13 +108,23 @@ export function XrayImageView({
                 data-testid={`xray-tooth-${fdi}`}
                 data-status={tooth.status}
                 data-origin={tooth.origin}
-                disabled={mode === 'view'}
+
                 aria-label={t('xray.annotate.toothAria', { fdi, status: t(`xray.status.${tooth.status}`) })}
                 title={`${fdi} · ${t(`xray.status.${tooth.status}`)}`}
-                onClick={() => clickTooth(fdi)}
+                onClick={() => {
+                  if (mode !== 'view') return clickTooth(fdi);
+                  // read-only view (workspace): a click only selects the tooth, in 3D as well
+                  useXrayEditor.getState().select(fdi);
+                  const id = `tooth-${fdi}`;
+                  const cs = useCaseStore.getState();
+                  const exists = cs.currentCase?.anatomyObjects.some((o) => o.id === id);
+                  cs.select(exists ? id : null);
+                  const target = focusTargetFor(fdi);
+                  if (target) useViewerStore.getState().requestFocus(target);
+                }}
                 className={`absolute flex border p-0 transition-colors ${STATUS_CELL[tooth.status]} ${
                   upper ? 'items-start' : 'items-end'
-                } justify-center ${isSel ? 'z-10 outline-2 outline-accent' : ''} disabled:cursor-default`}
+                } justify-center ${isSel ? 'z-10 outline-2 outline-accent' : ''}`}
                 style={{ left: pct(c.x), top: pct(c.y), width: pct(c.w), height: pct(c.h) }}
               >
                 <span className="m-0.5 rounded-[2px] bg-bg/75 px-0.5 font-mono text-[10px] leading-tight text-fg tabular-nums">

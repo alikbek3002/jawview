@@ -1,16 +1,19 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { isDesktop } from '@/services/desktop';
 import { useCaseStore } from '@/stores/caseStore';
 import { PageLoader } from '@/components/layout/PageLoader';
+import { LazyPages, prefetchRoutesWhenIdle } from './routes';
 
-const LandingPage = lazy(() => import('@/pages/LandingPage/LandingPage'));
-const DashboardPage = lazy(() => import('@/pages/DashboardPage/DashboardPage'));
-const WorkspacePage = lazy(() => import('@/pages/WorkspacePage/WorkspacePage'));
-const CasesPage = lazy(() => import('@/pages/CasesPage/CasesPage'));
-const PatientPage = lazy(() => import('@/pages/PatientPage/PatientPage'));
-const SettingsPage = lazy(() => import('@/pages/SettingsPage/SettingsPage'));
-const XrayPage = lazy(() => import('@/pages/XrayPage/XrayPage'));
+const {
+  Landing: LandingPage,
+  Dashboard: DashboardPage,
+  Workspace: WorkspacePage,
+  Cases: CasesPage,
+  Patient: PatientPage,
+  Settings: SettingsPage,
+  Xray: XrayPage,
+} = LazyPages;
 
 export default function App() {
   const loadDemoCase = useCaseStore((s) => s.loadDemoCase);
@@ -18,6 +21,7 @@ export default function App() {
   useEffect(() => {
     if (!hasCase) loadDemoCase();
   }, [hasCase, loadDemoCase]);
+  useEffect(() => prefetchRoutesWhenIdle(), []);
 
   return (
     <BrowserRouter>

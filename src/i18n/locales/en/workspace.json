@@ -3,19 +3,22 @@
   "badge": {
     "demo": "Synthetic demo",
     "local": "Local file",
-    "xray": "Estimated from X-ray"
+    "xray": "Estimated 3D"
   },
   "noCase": "No case loaded",
   "topbar": {
     "import": "Import",
     "demoCase": "Demo case",
     "export": "Export",
-    "patient": "Patient Mode",
+    "patient": "Show the patient",
     "settings": "Settings",
     "session": "Session",
     "clearSession": "Clear session",
     "clearSessionHint": "Unloads imported files and notes, reopens the demo",
-    "toggleSidebar": "Toggle side panel"
+    "toggleSidebar": "Side panel",
+    "more": "More",
+    "aiStudio": "Research: CT segmentation demo",
+    "aiStudioHint": "A demonstration without a neural network; not part of the X-ray → 3D flow"
   },
   "export": {
     "screenshot": "Screenshot (PNG)",
@@ -49,7 +52,9 @@
     "label": "Layout",
     "3d-focus": "3D Focus",
     "quad": "Quad View",
-    "split": "Split View"
+    "split": "3D + info",
+    "sideBySide": "X-ray + 3D",
+    "blend": "X-ray ↔ 3D"
   },
   "slices": {
     "axial": "Axial",
@@ -57,11 +62,11 @@
     "sagittal": "Sagittal",
     "emptyTitle": "No volumetric data",
     "emptyBody": "3D surface models do not contain slice images.",
-    "future": "DICOM viewer & MPR — v0.3"
+    "future": "DICOM viewer & MPR — v0.5"
   },
   "overlay": {
     "local": "Local file — not validated for clinical use",
-    "xray": "Estimated from a 2D X-ray — not a measured reconstruction"
+    "xray": "Estimated 3D from a 2D X-ray — not a measured reconstruction"
   },
   "info": {
     "title": "Case information",
@@ -76,13 +81,14 @@
     "sourceImported": "Imported 3D model (local file)",
     "syntheticNotice": "Synthetic demonstration anatomy — not patient data. No real patient information is used.",
     "importedNotice": "This file was parsed locally on this device. Mesh names come from the file; no anatomical labels are assigned automatically.",
-    "sourceXray": "Estimate from a 2D X-ray (parametric)"
+    "sourceXray": "Estimated 3D from a 2D X-ray (parametric)"
   },
   "tabs": {
     "anatomy": "Anatomy",
     "properties": "Properties",
     "ai": "AI Studio",
-    "notes": "Notes"
+    "notes": "Notes",
+    "research": "research"
   },
   "tree": {
     "search": "Filter objects",
@@ -129,8 +135,18 @@
     },
     "sources": {
       "synthetic-demo": "Synthetic demo",
-      "imported-file": "Imported file"
-    }
+      "imported-file": "Imported file",
+      "xray-estimate": "Estimated 3D from the X-ray"
+    },
+    "selected": "Selected",
+    "byXray": "From the X-ray",
+    "xrayReadOnly": "The X-ray is no longer in memory — values are read-only.",
+    "showOnXray": "Open in annotation",
+    "view": "View",
+    "showPatient": "Patient Mode",
+    "toothNote": "Note",
+    "toothNotePlaceholder": "Note on this object…",
+    "details": "More (type, source, colour)"
   },
   "notes": {
     "placeholder": "Add a note…",
@@ -147,7 +163,7 @@
     "modelLoading": "Model loading",
     "objects": "{{count}} objects",
     "fps": "{{fps}} FPS",
-    "localSession": "Local session"
+    "localSession": "Local · nothing is sent"
   },
   "mobile": {
     "title": "The workspace needs a larger screen",
@@ -160,6 +176,8 @@
     "noImage": "The X-ray image is no longer in memory (the session was reloaded).",
     "params": "Arch width ×{{w}} · depth ×{{d}} · bone ×{{b}}",
     "counts": "Present {{present}} · missing {{missing}} · implants {{implant}} · crowns {{crown}}",
-    "notice": "Template jaw personalised from a manual annotation of a 2D X-ray. Depth, bone thickness and canals are not recovered. Not for diagnosis, surgery or measurements."
+    "notice": "Template jaw personalised from a manual annotation of a 2D X-ray. Depth, bone thickness and canals are not recovered. Not for diagnosis, surgery or measurements.",
+    "source": "Source X-ray",
+    "sideHint": "Click a tooth on the X-ray to select it in 3D, and the other way round."
   }
 }

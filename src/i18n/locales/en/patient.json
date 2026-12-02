@@ -16,12 +16,55 @@
     "molar": "Molars are the large back teeth with wide chewing surfaces. They do most of the grinding when you chew.",
     "mesh": "This is a part of an imported 3D model. It has no anatomical label — your doctor can explain what it shows."
   },
-  "view": { "upper": "Upper jaw", "lower": "Lower jaw", "all": "Show all" },
+  "view": {
+    "upper": "Upper jaw",
+    "lower": "Lower jaw",
+    "all": "Show all"
+  },
   "reset": "Reset view",
-  "hint": { "rotate": "Drag to rotate", "zoom": "Pinch or scroll to zoom" },
+  "hint": {
+    "rotate": "Drag with the mouse to rotate",
+    "zoom": "Wheel to zoom",
+    "rotateTouch": "One finger to rotate",
+    "zoomTouch": "Two fingers to zoom"
+  },
   "notes": {
     "title": "Doctor's notes (demo)",
     "sampleLabel": "Demo sample",
     "sample": "Example note: here the doctor can leave a short explanation for the patient. This text is a placeholder, not a medical record."
+  },
+  "story": {
+    "counter": "Step {{n}} of {{total}}",
+    "next": "Next",
+    "prev": "Back",
+    "restart": "From the start",
+    "snapshot": {
+      "title": "Your X-ray",
+      "body": "This is a panoramic X-ray: all teeth at once, as if the arch were unrolled into a strip. On it the doctor marked which teeth are there."
+    },
+    "model": {
+      "title": "Estimated 3D from the X-ray",
+      "body": "The doctor fitted a template jaw to your X-ray. It is an estimated model for the conversation — not an exact copy and not a diagnosis."
+    },
+    "implant": {
+      "title": "Implant",
+      "body": "Tooth {{teeth}}: there is an implant — an artificial root that holds a crown. The model shows it as metal."
+    },
+    "crown": {
+      "title": "Crown",
+      "body": "Tooth {{teeth}} has a crown — a strong cap that protects the tooth. The tooth itself is still there underneath."
+    },
+    "missing": {
+      "title": "Where teeth are missing",
+      "body": "Tooth {{teeth}}: there is no tooth here, so the model is empty in this place. Your doctor will explain what can be done."
+    },
+    "present": {
+      "title": "Teeth",
+      "body": "The teeth are in place."
+    },
+    "free": {
+      "title": "Look for yourself",
+      "body": "Turn the model and tap any tooth to see what it is. Ask your doctor about treatment."
+    }
   }
 }

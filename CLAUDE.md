@@ -62,7 +62,15 @@ Layers are separated; a lower layer never imports a higher one.
   nonce, so pressing the same preset twice still animates.
 - No React state updates inside `useFrame`. FPS is shown only when actually measured.
 - Dispose geometry, materials, textures and Object URLs when a case is replaced.
-- Heavy routes/components are lazy-loaded.
+- Heavy routes/components are lazy-loaded (`src/app/routes.ts`); buttons into a heavy route use
+  `useGo()` (spinner until the chunk is loaded), chunks are prefetched when idle.
+- Do not keep a full-size WebGL canvas running under an opaque overlay: in headless Chromium
+  (SwiftShader) it stopped producing frames once uncovered. Unmount the scene instead.
+- The "Estimated 3D" chip is drawn by `JawScene` itself for every `xray-estimate` view; it has
+  no off switch on purpose.
+- Workspace chrome: top bar = case · "Show the patient" · Export · "…" (import, demo cases, CT
+  demo, side panel, settings, clear session) · language. The CT segmentation demo is research and
+  is not a sidebar tab.
 
 ## i18n
 
@@ -121,4 +129,5 @@ README · [XRAY_TO_3D](docs/XRAY_TO_3D.md) · [PRODUCT_VISION](docs/PRODUCT_VISI
 [ROADMAP](docs/ROADMAP.md) · [DICOM_INTEGRATION](docs/DICOM_INTEGRATION.md) ·
 [AI_INTEGRATION](docs/AI_INTEGRATION.md) · [ASSET_LICENSES](docs/ASSET_LICENSES.md) ·
 [RESEARCH_PLAN](docs/RESEARCH_PLAN.md) · [PERFORMANCE](docs/PERFORMANCE.md) ·
-[DEMO_SCRIPT](docs/DEMO_SCRIPT.md) · [KG_TERMS_REVIEW](docs/KG_TERMS_REVIEW.md)
+[DEMO_SCRIPT](docs/DEMO_SCRIPT.md) · [KG_TERMS_REVIEW](docs/KG_TERMS_REVIEW.md) ·
+[redesign](docs/redesign/README.md) ([week 1](docs/redesign/week1.md))

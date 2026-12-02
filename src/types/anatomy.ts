@@ -1,4 +1,4 @@
-import type { JawEstimateParams, XrayImageMeta } from './xray';
+import type { JawEstimateParams, ToothStatus, XrayImageMeta } from './xray';
 
 /**
  * Core domain types for JawView v0.1.
@@ -33,6 +33,8 @@ export interface AnatomyObject {
   /** FDI two-digit number. Only set for reliably mapped teeth (synthetic demo). */
   fdiNumber?: number;
   arch?: Arch;
+  /** Only for teeth of an 'xray-estimate' case: status from the doctor's annotation. */
+  toothStatus?: ToothStatus;
   source: AnatomySource;
   isSynthetic: boolean;
 }
@@ -66,7 +68,8 @@ export interface JawCase {
 
 export type ViewerTool = 'select' | 'rotate' | 'pan' | 'zoom';
 export type CameraPreset = 'iso' | 'front' | 'back' | 'left' | 'right' | 'top' | 'bottom';
-export type WorkspaceLayout = '3d-focus' | 'quad' | 'split';
+/** split: 3D + case info (demo) or X-ray side by side (estimate); blend: X-ray ↔ 3D slider (estimate only). */
+export type WorkspaceLayout = '3d-focus' | 'split' | 'blend';
 
 export interface ViewerState {
   activeTool: ViewerTool;

@@ -58,6 +58,14 @@ export default function WorkspacePage() {
     if (importParam === '1') useUiStore.getState().setImportOpen(true);
   }, [importParam]);
 
+  // An estimate opens "side by side" with its X-ray; other cases have no X-ray views
+  const sourceType = useCaseStore((s) => s.currentCase?.sourceType);
+  useEffect(() => {
+    const vs = useViewerStore.getState();
+    if (sourceType === 'xray-estimate') vs.setLayout('split');
+    else if (vs.layout === 'blend') vs.setLayout('3d-focus');
+  }, [sourceType]);
+
   // Collapse the sidebar by default on tablet widths
   useEffect(() => {
     if (window.matchMedia?.('(max-width: 1023px)').matches) useUiStore.getState().setSidebarOpen(false);

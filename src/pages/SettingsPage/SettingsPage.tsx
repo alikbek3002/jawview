@@ -6,7 +6,7 @@ import { useViewerStore } from '@/stores/viewerStore';
 import { useCaseStore } from '@/stores/caseStore';
 import type { WorkspaceLayout } from '@/types/anatomy';
 
-const LAYOUTS: WorkspaceLayout[] = ['3d-focus', 'quad', 'split'];
+const LAYOUTS: WorkspaceLayout[] = ['3d-focus', 'split'];
 const DOCS = ['README.md', 'docs/PRODUCT_VISION.md', 'docs/ARCHITECTURE.md', 'docs/ROADMAP.md', 'docs/AI_INTEGRATION.md', 'docs/DICOM_INTEGRATION.md', 'docs/ASSET_LICENSES.md'];
 
 function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {

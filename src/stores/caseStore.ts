@@ -97,7 +97,12 @@ export function isEffectivelyVisible(objs: AnatomyObject[], id: string): boolean
 export function buildEstimatedAnatomy(params: JawEstimateParams): AnatomyObject[] {
   return buildDemoAnatomy()
     .filter((o) => o.fdiNumber === undefined || params.teeth[o.fdiNumber]?.status !== 'missing')
-    .map((o) => ({ ...o, source: 'xray-estimate' as const, isSynthetic: false }));
+    .map((o) => ({
+      ...o,
+      source: 'xray-estimate' as const,
+      isSynthetic: false,
+      ...(o.fdiNumber !== undefined && { toothStatus: params.teeth[o.fdiNumber]?.status ?? 'present' }),
+    }));
 }
 
 function makeDemoCase(caseId: string): JawCase {
@@ -161,8 +166,9 @@ export const useCaseStore = create<CaseState>((set, get) => ({
     set({
       currentCase: {
         id: `XR-${uid().toUpperCase()}`,
-        title: xray.fileName,
-        titleIsKey: false,
+        // the synthetic sample gets a readable name instead of its file name
+        title: xray.isSynthetic ? 'cases.xraySample.title' : xray.fileName,
+        titleIsKey: xray.isSynthetic,
         sourceType: 'xray-estimate',
         createdAt: nowIso(),
         anatomyObjects: buildEstimatedAnatomy(params),

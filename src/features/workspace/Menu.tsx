@@ -7,12 +7,17 @@ export function Menu({
   icon,
   testId,
   align = 'left',
+  showLabel = false,
+  chevron = true,
   children,
 }: {
   label: ReactNode;
   icon?: ReactNode;
   testId?: string;
   align?: 'left' | 'right';
+  /** always show the text label (otherwise only on wide screens) */
+  showLabel?: boolean;
+  chevron?: boolean;
   children: (close: () => void) => ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -43,13 +48,13 @@ export function Menu({
         aria-label={typeof label === 'string' ? label : undefined}
         title={typeof label === 'string' ? label : undefined}
         onClick={() => setOpen((v) => !v)}
-        className={`flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm px-2 text-[13px] hover:bg-panel-hover hover:text-fg ${
+        className={`flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-line px-2.5 text-[13px] whitespace-nowrap hover:bg-panel-hover hover:text-fg ${
           open ? 'bg-panel-hover text-fg' : 'text-fg-2'
         }`}
       >
         {icon}
-        <span className="hidden min-[1400px]:inline">{label}</span>
-        <ChevronDown size={12} className="text-fg-3" />
+        {showLabel ? <span>{label}</span> : <span className="sr-only">{label}</span>}
+        {chevron && <ChevronDown size={12} className="text-fg-3" />}
       </button>
       {open && (
         <div
@@ -100,6 +105,15 @@ export function MenuItem({
         {hint && <span className="mt-0.5 block text-[11px] leading-snug text-fg-3">{hint}</span>}
       </span>
     </button>
+  );
+}
+
+export function MenuLabel({ children, icon }: { children: ReactNode; icon?: ReactNode }) {
+  return (
+    <p className="flex items-center gap-1.5 px-3 pt-1.5 pb-0.5 text-[10.5px] font-semibold tracking-wider text-fg-3 uppercase">
+      {icon}
+      {children}
+    </p>
   );
 }
 

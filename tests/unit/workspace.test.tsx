@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import '@/i18n';
 import { useCaseStore } from '@/stores/caseStore';
 import { DentalChart } from '@/features/dental-chart/DentalChart';
@@ -50,10 +51,30 @@ describe('workspace panels', () => {
 
   it('properties opacity slider updates the store', () => {
     useCaseStore.getState().select('tooth-21');
-    render(<PropertiesPanel />);
+    render(
+      <MemoryRouter>
+        <PropertiesPanel />
+      </MemoryRouter>,
+    );
     expect(screen.getByTestId('selected-name').textContent).toContain('21');
     fireEvent.change(screen.getByTestId('opacity-slider'), { target: { value: '0.4' } });
     expect(obj('tooth-21').opacity).toBeCloseTo(0.4);
+  });
+
+  it('estimate teeth carry their status: the chart colours it, the tree names an implant', async () => {
+    const { defaultEstimate } = await import('@/data/defaultEstimate');
+    const p = defaultEstimate();
+    p.teeth[46] = { ...p.teeth[46], status: 'implant', origin: 'manual' };
+    p.teeth[47] = { ...p.teeth[47], status: 'missing', origin: 'manual' };
+    useCaseStore.getState().loadEstimatedCase(p, { fileName: 'x.png', width: 10, height: 5, isSynthetic: true });
+    render(<DentalChart />);
+    expect(screen.getByTestId('chart-tooth-46').getAttribute('data-status')).toBe('implant');
+    expect(screen.getByTestId('chart-tooth-47').getAttribute('data-status')).toBe('missing');
+    cleanup();
+    render(<AnatomyTree />);
+    expect(screen.getByTestId('tree-item-tooth-46').textContent).toMatch(/Implant/);
+    expect(screen.getByTestId('tree-status-tooth-46')).toBeTruthy();
+    expect(useCaseStore.getState().currentCase!.titleIsKey).toBe(true);
   });
 
   it('notes can be added and removed', () => {

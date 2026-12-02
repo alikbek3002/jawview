@@ -8,13 +8,12 @@
     "patients": "For Patients"
   },
   "hero": {
-    "title1": "Advanced medical imaging.",
-    "title2": "Accessible to everyone.",
-    "sub": "Transform dental imaging into interactive 3D anatomy. Explore, visualize and understand medical data through an intuitive digital workspace.",
-    "launch": "Launch JawView",
-    "demo": "Explore Demo",
+    "title1": "An ordinary X-ray → a 3D model",
+    "title2": "to talk the patient through.",
+    "sub": "An ordinary panoramic X-ray becomes an estimated 3D jaw — easier for the dentist to explain and for the patient to understand. Everything runs on this computer; no image is uploaded.",
+    "launch": "Open the app",
     "dragHint": "Drag to rotate",
-    "xray": "3D from an X-ray"
+    "xray": "Try it on an X-ray"
   },
   "xray": {
     "title": "From an ordinary X-ray to 3D",
@@ -61,27 +60,6 @@
     "next": "Next research step: a neural detector running locally on this device (ONNX, offline) pre-fills the annotation and the doctor reviews it. No trained model is shipped yet.",
     "cta": "Try with a sample X-ray"
   },
-  "how": {
-    "title": "How it works",
-    "lead": "Three steps, all locally on this device. Nothing is sent to a server, and the data lives only until the app or tab is closed.",
-    "steps": {
-      "import": {
-        "title": "Import a local 3D model",
-        "desc": "Open a GLB, GLTF or STL file from your device, or start from the synthetic demo jaw.",
-        "meta": "GLB · GLTF · STL — DICOM planned"
-      },
-      "explore": {
-        "title": "Explore it in 3D",
-        "desc": "Rotate, zoom and pan. Select a jaw or a single tooth, hide what is in the way, adjust opacity.",
-        "meta": "Object tree · FDI chart · camera presets"
-      },
-      "explain": {
-        "title": "Explain it to the patient",
-        "desc": "Switch to Patient Mode: a simplified, touch-friendly view with plain-language descriptions.",
-        "meta": "Works on phones and tablets"
-      }
-    }
-  },
   "anatomy": {
     "title": "Interactive 3D anatomy",
     "lead": "The demo model is generated in code: separate upper and lower jaws and 32 individually selectable teeth. Every interaction in the workspace is real — no pre-rendered video.",
@@ -110,24 +88,7 @@
     "fdi": "FDI numbering used in the demo"
   },
   "ai": {
-    "title": "AI-assisted visualization",
-    "lead": "The goal is automatic separation of bone and teeth from CT/CBCT volumes. This is research for future versions — in v0.1 the AI Studio only demonstrates the workflow on pre-segmented synthetic anatomy.",
-    "badge": "Future · research",
-    "pipeline": {
-      "volume": "CT / CBCT volume",
-      "segment": "Segmentation",
-      "identify": "Tooth identification",
-      "surface": "3D surfaces",
-      "review": "Doctor review"
-    },
-    "status": {
-      "volume": "Planned v0.5",
-      "segment": "Research",
-      "identify": "Research",
-      "surface": "Research",
-      "review": "Always required"
-    },
-    "note": "No neural network runs in this version. We do not publish accuracy figures until a model has been validated on real, properly consented data."
+    "badge": "Future · research"
   },
   "privacy": {
     "title": "Privacy by design",
@@ -179,36 +140,8 @@
     }
   },
   "tech": {
-    "title": "Research and technology",
-    "lead": "An open stack that runs locally on this device. Each next step is gated by validation, not by a release date.",
-    "stackTitle": "Stack",
-    "planned": "Planned",
-    "stack": {
-      "react": {
-        "k": "Interface",
-        "v": "React · TypeScript · Vite"
-      },
-      "three": {
-        "k": "3D rendering",
-        "v": "Three.js · React Three Fiber"
-      },
-      "state": {
-        "k": "State",
-        "v": "Zustand"
-      },
-      "i18n": {
-        "k": "Languages",
-        "v": "English · Русский · Кыргызча"
-      },
-      "dicom": {
-        "k": "Medical imaging",
-        "v": "DICOM · Cornerstone3D"
-      },
-      "ai": {
-        "k": "Segmentation",
-        "v": "nnU-Net · ONNX Runtime Web"
-      }
-    },
+    "title": "What's next",
+    "lead": "Each next step comes after validation, not by a release date.",
     "roadmapTitle": "Roadmap",
     "roadmap": {
       "v01": {
@@ -241,7 +174,10 @@
         "title": "Controlled pilot",
         "desc": "Limited use with clinicians under an approved protocol."
       }
-    }
+    },
+    "nextTitle": "Automatic X-ray annotation",
+    "next": "Next is a neural network that suggests the annotation to the doctor: which teeth are there, where the implants and crowns are. The plumbing in the app is ready, the model is not trained yet — all annotation is manual for now. Then a comparison with CBCT in millimetres, and only after that any accuracy figures.",
+    "offline": "Everything runs in this app without a network: no image is uploaded, there is no analytics."
   },
   "footer": {
     "country": "Kyrgyzstan"

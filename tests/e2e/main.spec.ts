@@ -43,9 +43,9 @@ async function openWorkspace(page: Page) {
 async function importInput(page: Page) {
   const input = page.getByTestId('import-input');
   if ((await input.count()) === 0) {
-    const byId = page.getByTestId('topbar-import');
-    if ((await byId.count()) > 0) await byId.first().click();
-    else await page.getByRole('button', { name: /import/i }).first().click();
+    // Import lives in the workspace "…" menu
+    await page.getByTestId('more-menu').click();
+    await page.getByTestId('topbar-import').click();
   }
   await expect(input).toBeAttached();
   return input;
@@ -181,7 +181,10 @@ test.describe('import', () => {
 test.describe('AI Studio', () => {
   test('demo segmentation runs to completion', async ({ page }) => {
     await openWorkspace(page);
-    await page.getByTestId('tab-ai').click();
+    // research demo: reachable from the "…" menu, not a workspace tab
+    await expect(page.getByTestId('tab-ai')).toHaveCount(0);
+    await page.getByTestId('more-menu').click();
+    await page.getByTestId('menu-ai-studio').click();
     await page.getByTestId('ai-run').click();
     await expect(page.getByTestId('ai-status')).toContainText(/complet/i, { timeout: 15_000 });
   });

@@ -63,6 +63,13 @@ function Row({
       <span className={`min-w-0 flex-1 truncate ${dimmed ? 'opacity-45' : ''}`} title={label}>
         {o.fdiNumber !== undefined ? label.replace(`${o.fdiNumber} `, '') : label}
       </span>
+      {o.toothStatus && o.toothStatus !== 'present' && (
+        <span
+          data-testid={`tree-status-${o.id}`}
+          className={`h-2 w-2 shrink-0 rounded-full ${o.toothStatus === 'implant' ? 'bg-accent-2' : 'bg-warn'}`}
+          aria-hidden
+        />
+      )}
       <button
         type="button"
         data-testid={`visibility-${o.id}`}
