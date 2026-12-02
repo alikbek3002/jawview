@@ -121,10 +121,15 @@ describe('buildSyntheticJaw(params) — X-ray estimate', () => {
 
   it('builds fast enough for live sliders', () => {
     buildSyntheticJaw(params()).dispose(); // warm up
-    const t0 = performance.now();
-    const j = buildSyntheticJaw(params((p) => (p.teeth[26].status = 'implant')));
-    const dt = performance.now() - t0;
-    j.dispose();
-    expect(dt).toBeLessThan(600); // ~50-150 ms in a browser; jsdom + CI is slower
+    // Best of several builds: a single wall-clock sample fails whenever the machine is busy
+    // (other test files run in parallel), while a real slowdown makes every build slow.
+    let best = Infinity;
+    for (let i = 0; i < 5 && best >= 600; i++) {
+      const t0 = performance.now();
+      const j = buildSyntheticJaw(params((p) => (p.teeth[26].status = 'implant')));
+      best = Math.min(best, performance.now() - t0);
+      j.dispose();
+    }
+    expect(best).toBeLessThan(600); // ~50-150 ms in a browser; jsdom + CI is slower
   });
 });

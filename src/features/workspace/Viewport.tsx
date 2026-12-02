@@ -32,7 +32,7 @@ function useLayouts(): { id: WorkspaceLayout; key: string }[] {
       ];
 }
 
-/** View bar over the model: what to show and from where вЂ” in words, not icons. */
+/** View bar over the model: what to show and from where — in words, not icons. */
 function ViewToolbar() {
   const { t } = useTranslation();
   const layout = useViewerStore((s) => s.layout);
@@ -113,7 +113,7 @@ function ViewToolbar() {
   );
 }
 
-/** "Changes from the X-ray: 2 of 4 В· 46 вЂ” implant вЂ№ вЂє" over the model while the highlight is on. */
+/** "Changes from the X-ray: 2 of 4 · 46 — implant ‹ ›" over the model while the highlight is on. */
 function ChangesBar() {
   const { t } = useTranslation();
   const highlight = useViewerStore((s) => s.highlightChanges);
