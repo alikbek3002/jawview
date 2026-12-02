@@ -5,11 +5,11 @@ import { Logo } from '@/components/ui/Logo';
 import { Disclaimer } from '@/components/ui/Disclaimer';
 
 const NAV = [
-  { to: '/dashboard', key: 'dashboard' },
-  { to: '/xray', key: 'xray' },
-  { to: '/cases', key: 'cases' },
-  { to: '/workspace', key: 'workspace' },
-  { to: '/settings', key: 'settings' },
+  { to: '/dashboard', key: 'dashboard', desktopOnly: false },
+  { to: '/xray', key: 'xray', desktopOnly: false },
+  { to: '/cases', key: 'cases', desktopOnly: false },
+  { to: '/workspace', key: 'workspace', desktopOnly: true },
+  { to: '/settings', key: 'settings', desktopOnly: false },
 ] as const;
 
 /** Header for app pages (Home, Cases, Settings). The language lives in Settings, not here. */
@@ -18,15 +18,15 @@ export function AppHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-bg">
       <div className="mx-auto flex h-12 max-w-5xl items-center gap-6 px-6 max-sm:gap-3 max-sm:px-4">
-        <Logo to="/dashboard" />
-        <nav aria-label={t('pages.nav.label')} className="jv-scroll flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
+        <Logo to="/dashboard" wordmarkOnPhone={false} />
+        <nav aria-label={t('pages.nav.label')} className="jv-scroll flex min-w-0 flex-1 items-center gap-1 overflow-x-auto max-sm:gap-0">
           {NAV.map((n) => (
             <NavLink
               key={n.to}
               to={n.to}
               data-testid={`nav-${n.key}`}
               className={({ isActive }) =>
-                `relative flex h-12 items-center px-2 text-[13px] whitespace-nowrap transition-colors ${
+                `relative flex h-12 items-center px-2 text-[13px] max-sm:px-1.5 whitespace-nowrap transition-colors ${n.desktopOnly ? 'max-sm:hidden ' : ''}${
                   isActive ? 'text-fg after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:bg-accent' : 'text-fg-2 hover:text-fg'
                 }`
               }
@@ -57,8 +57,10 @@ export function AppPage({ title, lead, actions, children }: { title?: ReactNode;
         )}
         {children}
       </main>
-      <footer className="mx-auto w-full max-w-5xl border-t border-line px-6 py-4 max-sm:px-4">
-        <Disclaimer />
+      <footer className="mx-auto w-full max-w-5xl px-6 max-sm:px-4">
+        <div className="border-t border-line py-4">
+          <Disclaimer />
+        </div>
       </footer>
     </div>
   );

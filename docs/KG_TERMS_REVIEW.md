@@ -121,7 +121,13 @@ One term for the estimate everywhere: EN "Estimated 3D", RU «Примерная
 | patient.story.snapshot.body | as if the arch were unrolled into a strip | дога тилкеге жайылгандай | explains a panoramic X-ray to a patient | | to review |
 | xray.words.tilt.* | crown to the midline / upright / crown to the back | коронкасы ортого / түз / коронкасы артка | mesial/distal in plain words | | to review |
 | xray.words.depth.less | flatter (arch) | тайыз | "тайыз" = shallow; better word for a flatter arch? | | to review |
-| xray.annotate.brushLabel | Brush | Белги | "Белги" (mark) used instead of "щётка/кисть" — OK? | | to review |
+| xray.annotate.brushLabel | Mark as: | Белгилөө: | redesign week 2: "brush" dropped in all languages | | to review |
+| xray.status.missing | Missing | Тиш жок | was "Жок"; now the same words as the sidebar group | | to review |
+| workspace.view.roots | Roots (see-through bone) | Тамырлар | | | to review |
+| workspace.changes.title | Changes from the X-ray | Сүрөт боюнча өзгөрүүлөр | | | to review |
+| workspace.marked.title | Marked on the X-ray | Сүрөттө белгиленген | | | to review |
+| workspace.present.button | Present (presentation mode) | Көрсөтүү | could be confused with "show"; alternative "Презентация"? | | to review |
+| pages.settings.langSystem | System ({{name}}) | Системадагыдай ({{name}}) | | | to review |
 | xray.neural.chip | Auto-annotation — in research | Авто-белгилөө — изилдөөдө | | | to review |
 | xray.fold.how | A panoramic is the dental arch unrolled into a strip… | Панорама — тилкеге жайылган тиш догасы… | method explanation for the jury | | to review |
 

@@ -32,7 +32,7 @@ function useLayouts(): { id: WorkspaceLayout; key: string }[] {
       ];
 }
 
-/** View bar over the model: what to show and from where — in words, not icons. */
+/** View bar over the model: what to show and from where вЂ” in words, not icons. */
 function ViewToolbar() {
   const { t } = useTranslation();
   const layout = useViewerStore((s) => s.layout);
@@ -113,7 +113,7 @@ function ViewToolbar() {
   );
 }
 
-/** "Changes from the X-ray: 2 of 4 · 46 — implant ‹ ›" over the model while the highlight is on. */
+/** "Changes from the X-ray: 2 of 4 В· 46 вЂ” implant вЂ№ вЂє" over the model while the highlight is on. */
 function ChangesBar() {
   const { t } = useTranslation();
   const highlight = useViewerStore((s) => s.highlightChanges);
@@ -186,11 +186,11 @@ function XrayPane() {
   const { t } = useTranslation();
   const entry = useSyncExternalStore(xraySession.subscribe, xraySession.get, xraySession.get);
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col border-r border-line bg-bg" data-testid="xray-pane">
+    <div className="@container flex min-h-0 min-w-0 flex-1 flex-col border-r border-line bg-bg" data-testid="xray-pane">
       <div className="flex h-9 shrink-0 items-center gap-3 border-b border-line px-3 text-[12.5px]">
-        <span className="font-medium text-fg">{t('workspace.xray.source')}</span>
-        {entry?.meta.isSynthetic && <span className="text-fg-3">{t('xray.image.synthetic')}</span>}
-        <StatusLegend className="ml-auto max-xl:hidden" />
+        <span className="shrink-0 font-medium whitespace-nowrap text-fg">{t('workspace.xray.source')}</span>
+        {entry?.meta.isSynthetic && <span className="min-w-0 truncate text-fg-3">{t('xray.image.synthetic')}</span>}
+        <StatusLegend className="ml-auto shrink-0 @max-[34rem]:hidden" />
       </div>
       <div className="min-h-0 flex-1 p-3">
         {entry ? (
