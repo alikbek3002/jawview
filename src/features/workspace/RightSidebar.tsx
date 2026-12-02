@@ -6,36 +6,34 @@ import { DentalChart } from '@/features/dental-chart/DentalChart';
 import { NotesPanel } from '@/features/case-notes/NotesPanel';
 import { AiStudioPanel } from '@/features/ai-studio/AiStudioPanel';
 import { useUiStore, type SidebarTab } from '@/stores/uiStore';
+import { useCaseStore } from '@/stores/caseStore';
+import { MarkedTeeth } from './MarkedTeeth';
 
-/** The CT segmentation demo is research, not part of the X-ray → 3D flow: reachable from "…", not a tab. */
+/** The CT segmentation demo is research, not part of the X-ray → 3D flow: reachable from "More", not a tab. */
 const TABS: SidebarTab[] = ['anatomy', 'properties', 'notes'];
 
 export function RightSidebar() {
   const { t } = useTranslation();
   const tab = useUiStore((s) => s.sidebarTab);
   const setTab = useUiStore((s) => s.setSidebarTab);
+  const isXray = useCaseStore((s) => s.currentCase?.sourceType === 'xray-estimate');
+  const noteCount = useCaseStore((s) => s.currentCase?.notes.length ?? 0);
 
   return (
     <aside
       data-testid="right-sidebar"
-      className="flex w-[300px] shrink-0 flex-col border-l border-line bg-panel max-lg:absolute max-lg:inset-y-0 max-lg:right-0 max-lg:z-30 max-lg:shadow-2xl"
+      className="flex w-[340px] shrink-0 flex-col border-l border-line bg-panel max-lg:absolute max-lg:inset-y-0 max-lg:right-0 max-lg:z-30 max-lg:shadow-xl"
     >
       {tab === 'ai' ? (
         <div className="flex h-10 shrink-0 items-center gap-2 border-b border-line px-3">
-          <span className="text-[12.5px] font-medium text-fg">{t('workspace.tabs.ai')}</span>
-          <span className="rounded-sm border border-line px-1.5 text-[10px] tracking-wide text-fg-3 uppercase">{t('workspace.tabs.research')}</span>
-          <button
-            type="button"
-            data-testid="ai-close"
-            aria-label={t('common.close')}
-            onClick={() => setTab('anatomy')}
-            className="ml-auto flex h-7 w-7 items-center justify-center rounded-sm text-fg-3 hover:bg-panel-hover hover:text-fg"
-          >
+          <span className="text-[13px] font-medium text-fg">{t('workspace.tabs.ai')}</span>
+          <span className="text-[12px] text-fg-3">· {t('workspace.tabs.research')}</span>
+          <button type="button" data-testid="ai-close" aria-label={t('common.close')} onClick={() => setTab('anatomy')} className="btn btn-ghost btn-icon btn-sm ml-auto">
             <X size={14} />
           </button>
         </div>
       ) : (
-        <div role="tablist" aria-label="Sidebar" className="flex h-10 shrink-0 border-b border-line">
+        <div role="tablist" aria-label={t('workspace.tabs.label')} className="flex h-10 shrink-0 border-b border-line px-1">
           {TABS.map((id) => (
             <button
               key={id}
@@ -44,10 +42,11 @@ export function RightSidebar() {
               data-testid={`tab-${id}`}
               aria-selected={tab === id}
               onClick={() => setTab(id)}
-              className={`relative flex-1 truncate px-1 text-[13px] transition-colors ${tab === id ? 'text-fg' : 'text-fg-3 hover:text-fg-2'}`}
+              className={`relative flex-1 truncate px-2 text-[13px] transition-colors ${tab === id ? 'font-medium text-fg' : 'text-fg-3 hover:text-fg-2'}`}
             >
               {t(`workspace.tabs.${id}`)}
-              {tab === id && <span className="absolute inset-x-3 bottom-0 h-0.5 bg-accent" aria-hidden />}
+              {id === 'notes' && noteCount > 0 && <span className="ml-1 text-fg-3 tabular-nums">{noteCount}</span>}
+              {tab === id && <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-accent" aria-hidden />}
             </button>
           ))}
         </div>
@@ -56,7 +55,10 @@ export function RightSidebar() {
         {tab === 'anatomy' && (
           <>
             <DentalChart />
-            <AnatomyTree />
+            {isXray && <MarkedTeeth />}
+            <div className="border-t border-line">
+              <AnatomyTree collapsedGroups />
+            </div>
           </>
         )}
         {tab === 'properties' && <PropertiesPanel />}

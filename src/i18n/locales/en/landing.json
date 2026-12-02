@@ -2,23 +2,27 @@
   "nav": {
     "label": "Main",
     "menu": "Menu",
-    "product": "Product",
-    "technology": "Technology",
-    "doctors": "For Doctors",
-    "patients": "For Patients"
+    "how": "How it works",
+    "privacy": "Privacy",
+    "audience": "Doctors and patients",
+    "plan": "Plan"
   },
   "hero": {
-    "title1": "An ordinary X-ray → a 3D model",
-    "title2": "to talk the patient through.",
     "sub": "An ordinary panoramic X-ray becomes an estimated 3D jaw — easier for the dentist to explain and for the patient to understand. Everything runs on this computer; no image is uploaded.",
     "launch": "Open the app",
-    "dragHint": "Drag to rotate",
-    "xray": "Try it on an X-ray"
+    "xray": "Try it on an X-ray",
+    "title": "An ordinary X-ray → a 3D model to talk the patient through",
+    "morph": {
+      "xray": "X-ray",
+      "model": "Estimated 3D",
+      "label": "What to show",
+      "alt": "Synthetic sample of a panoramic X-ray",
+      "caption": "Synthetic sample and template model — not patient data."
+    }
   },
   "xray": {
     "title": "From an ordinary X-ray to 3D",
     "lead": "CBCT is costly and not every clinic has a scanner. A panoramic X-ray is taken almost everywhere. JawView turns a 2D panoramic into an estimated, personalised 3D jaw — locally on this device, with nothing sent to a server.",
-    "badge": "v0.2 · manual annotation",
     "steps": {
       "load": {
         "title": "Open a panoramic X-ray",
@@ -37,12 +41,6 @@
         "desc": "Arch width and depth, bone height and every tooth update the parametric model live."
       }
     },
-    "diagram": {
-      "label": "From a 2D panoramic through annotation to a parametric 3D jaw",
-      "pano": "2D panoramic",
-      "annot": "Annotation",
-      "model": "Parametric 3D"
-    },
     "canTitle": "What a 2D X-ray can give",
     "can": {
       "a": "Which teeth are present, by FDI number",
@@ -57,38 +55,7 @@
       "c": "Millimetre accuracy"
     },
     "limit": "Estimated 3D from a 2D X-ray — not a measured reconstruction. For surgery and implant planning CBCT remains necessary.",
-    "next": "Next research step: a neural detector running locally on this device (ONNX, offline) pre-fills the annotation and the doctor reviews it. No trained model is shipped yet.",
     "cta": "Try with a sample X-ray"
-  },
-  "anatomy": {
-    "title": "Interactive 3D anatomy",
-    "lead": "The demo model is generated in code: separate upper and lower jaws and 32 individually selectable teeth. Every interaction in the workspace is real — no pre-rendered video.",
-    "items": {
-      "rotate": {
-        "k": "Navigate",
-        "v": "360° rotation, zoom, pan, smooth camera presets"
-      },
-      "select": {
-        "k": "Select",
-        "v": "Click in 3D or in the object list — both stay in sync"
-      },
-      "isolate": {
-        "k": "Isolate",
-        "v": "Show one structure, hide or restore everything else"
-      },
-      "opacity": {
-        "k": "Opacity",
-        "v": "Look through the bone to see the teeth"
-      },
-      "chart": {
-        "k": "Dental chart",
-        "v": "FDI numbering for the synthetic demo teeth"
-      }
-    },
-    "fdi": "FDI numbering used in the demo"
-  },
-  "ai": {
-    "badge": "Future · research"
   },
   "privacy": {
     "title": "Privacy by design",
@@ -177,7 +144,8 @@
     },
     "nextTitle": "Automatic X-ray annotation",
     "next": "Next is a neural network that suggests the annotation to the doctor: which teeth are there, where the implants and crowns are. The plumbing in the app is ready, the model is not trained yet — all annotation is manual for now. Then a comparison with CBCT in millimetres, and only after that any accuracy figures.",
-    "offline": "Everything runs in this app without a network: no image is uploaded, there is no analytics."
+    "offline": "Everything runs in this app without a network: no image is uploaded, there is no analytics.",
+    "now": "now"
   },
   "footer": {
     "country": "Kyrgyzstan"

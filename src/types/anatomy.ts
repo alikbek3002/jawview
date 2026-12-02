@@ -54,6 +54,8 @@ export interface JawCase {
   /** i18n key for demo cases, raw file name for imported ones */
   title: string;
   titleIsKey: boolean;
+  /** interpolation values when `title` is an i18n key (e.g. the time an X-ray was opened) */
+  titleParams?: Record<string, string>;
   sourceType: CaseSourceType;
   createdAt: string;
   anatomyObjects: AnatomyObject[];

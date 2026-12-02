@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link2, Plus, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { useCaseStore } from '@/stores/caseStore';
 import { objectLabel } from '@/features/anatomy/objectLabel';
 
@@ -24,10 +24,11 @@ export function NotesPanel() {
     return o ? objectLabel(o, t) : null;
   };
   const fmt = new Intl.DateTimeFormat(i18n.language === 'kg' ? 'ky' : i18n.language, { hour: '2-digit', minute: '2-digit' });
+  const list = notes ?? [];
 
   return (
-    <div className="flex flex-col gap-3 px-3 py-3">
-      <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-4 px-3 py-3">
+      <div className="flex flex-col gap-2">
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -38,51 +39,46 @@ export function NotesPanel() {
           data-testid="note-input"
           placeholder={t('workspace.notes.placeholder')}
           aria-label={t('workspace.notes.placeholder')}
-          className="w-full resize-none rounded-sm border border-line bg-bg-2 px-2 py-1.5 text-[13px] text-fg placeholder:text-fg-3 focus:border-accent focus:outline-none"
+          className="field h-auto resize-none py-2 leading-relaxed"
         />
         <div className="flex items-center gap-2">
-          {selected && (
-            <span className="flex min-w-0 items-center gap-1 truncate text-[11px] text-fg-3">
-              <Link2 size={11} className="shrink-0" />
-              <span className="truncate">{t('workspace.notes.linkTo', { name: objectLabel(selected, t) })}</span>
-            </span>
-          )}
-          <button
-            type="button"
-            data-testid="note-add"
-            disabled={!text.trim()}
-            onClick={submit}
-            className="ml-auto flex h-7 shrink-0 items-center gap-1 rounded-sm border border-line px-2 text-[12px] text-fg-2 hover:bg-panel-hover hover:text-fg disabled:opacity-40"
-          >
-            <Plus size={12} />
+          <span className="min-w-0 flex-1 truncate text-[12px] text-fg-3">
+            {selected ? t('workspace.notes.linkTo', { name: objectLabel(selected, t) }) : t('workspace.notes.toCase')}
+          </span>
+          <button type="button" data-testid="note-add" disabled={!text.trim()} onClick={submit} className="btn btn-sm shrink-0">
             {t('workspace.notes.add')}
           </button>
         </div>
       </div>
-      <ul className="flex flex-col divide-y divide-line border-y border-line" data-testid="notes-list">
-        {(notes ?? []).length === 0 && <li className="py-3 text-[12px] text-fg-3">{t('workspace.notes.empty')}</li>}
-        {(notes ?? []).map((n) => (
-          <li key={n.id} className="group flex gap-2 py-2" data-testid="note-item">
-            <div className="min-w-0 flex-1">
-              <p className="text-[13px] break-words whitespace-pre-wrap text-fg">{n.text}</p>
-              <p className="mt-0.5 flex gap-2 text-[11px] text-fg-3">
-                <span className="tabular-nums">{fmt.format(new Date(n.createdAt))}</span>
-                {nameOf(n.objectId) && <span className="truncate">· {nameOf(n.objectId)}</span>}
-              </p>
-            </div>
-            <button
-              type="button"
-              aria-label={t('workspace.notes.delete')}
-              title={t('workspace.notes.delete')}
-              onClick={() => removeNote(n.id)}
-              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm text-fg-3 opacity-60 group-hover:opacity-100 hover:bg-panel-hover hover:text-error"
-            >
-              <Trash2 size={12} />
-            </button>
-          </li>
-        ))}
-      </ul>
-      <p className="text-[11px] text-fg-3">{t('workspace.notes.hint')}</p>
+      {list.length === 0 ? (
+        <div className="rounded-md border border-dashed border-line-strong px-3 py-4 text-[13px] text-fg-3" data-testid="notes-list">
+          {t('workspace.notes.empty')}
+        </div>
+      ) : (
+        <ul className="flex flex-col divide-y divide-line border-y border-line" data-testid="notes-list">
+          {list.map((n) => (
+            <li key={n.id} className="group flex gap-2 py-2.5" data-testid="note-item">
+              <div className="min-w-0 flex-1">
+                <p className="text-[13px] break-words whitespace-pre-wrap text-fg">{n.text}</p>
+                <p className="mt-0.5 flex gap-2 text-[12px] text-fg-3">
+                  <span className="tabular-nums">{fmt.format(new Date(n.createdAt))}</span>
+                  {nameOf(n.objectId) && <span className="truncate">· {nameOf(n.objectId)}</span>}
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label={t('workspace.notes.delete')}
+                title={t('workspace.notes.delete')}
+                onClick={() => removeNote(n.id)}
+                className="btn btn-ghost btn-icon btn-sm shrink-0 hover:text-error"
+              >
+                <Trash2 size={14} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="text-[12px] text-fg-3">{t('workspace.notes.hint')}</p>
     </div>
   );
 }

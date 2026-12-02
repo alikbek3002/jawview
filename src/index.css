@@ -7,13 +7,18 @@
   --color-panel: var(--jv-panel);
   --color-panel-hover: var(--jv-panel-hover);
   --color-line: var(--jv-line);
+  --color-line-strong: var(--jv-line-strong);
   --color-accent: var(--jv-accent);
-  --color-accent-2: var(--jv-accent-2);
+  --color-accent-strong: var(--jv-accent-strong);
   --color-fg: var(--jv-fg);
   --color-fg-2: var(--jv-fg-2);
   --color-fg-3: var(--jv-fg-3);
+  --color-missing: var(--jv-missing);
+  --color-implant: var(--jv-implant);
+  --color-crown: var(--jv-crown);
   --color-warn: var(--jv-warn);
   --color-error: var(--jv-error);
+  --color-ok: var(--jv-ok);
   --radius-sm: var(--jv-r-sm);
   --radius-md: var(--jv-r-md);
   --radius-lg: var(--jv-r-lg);
@@ -33,12 +38,14 @@ body {
   color: var(--jv-fg);
   font-family: var(--jv-font);
   font-size: 14px;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'tnum' 0;
 }
 
 *:focus-visible {
   outline: 2px solid var(--jv-accent);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 ::selection {
@@ -48,9 +55,188 @@ body {
 /* thin scrollbars for panels */
 .jv-scroll {
   scrollbar-width: thin;
-  scrollbar-color: var(--jv-line) transparent;
+  scrollbar-color: var(--jv-line-strong) transparent;
 }
 
 input[type='range'] {
-  accent-color: var(--jv-accent);
+  accent-color: var(--jv-accent-strong);
+}
+
+/*
+ * Controls. One set of buttons for the whole app, with every state spelled out:
+ * rest, hover, pressed (:active / aria-pressed), keyboard focus, disabled.
+ * Sizes: sm 28 px, md 32 px (default), lg 40 px.
+ */
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: var(--jv-r-md);
+    border: 1px solid var(--jv-line);
+    background: var(--jv-panel);
+    color: var(--jv-fg);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease,
+      color 120ms ease;
+    user-select: none;
+  }
+  .btn:hover {
+    background: var(--jv-panel-hover);
+    border-color: var(--jv-line-strong);
+  }
+  .btn:active {
+    background: var(--jv-line);
+  }
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: not-allowed;
+    background: var(--jv-panel);
+    border-color: var(--jv-line);
+  }
+  .btn-primary {
+    background: var(--jv-accent-strong);
+    border-color: var(--jv-accent-strong);
+    color: #fff;
+  }
+  .btn-primary:hover {
+    background: var(--jv-accent-strong-hover);
+    border-color: var(--jv-accent-strong-hover);
+  }
+  .btn-primary:active {
+    background: var(--jv-accent-strong);
+  }
+  .btn-primary:disabled {
+    background: var(--jv-accent-strong);
+    border-color: var(--jv-accent-strong);
+  }
+  .btn-ghost {
+    background: transparent;
+    border-color: transparent;
+    color: var(--jv-fg-2);
+  }
+  .btn-ghost:hover {
+    background: var(--jv-panel-hover);
+    border-color: transparent;
+    color: var(--jv-fg);
+  }
+  .btn-ghost:disabled {
+    background: transparent;
+    border-color: transparent;
+  }
+  .btn-sm {
+    height: 28px;
+    padding: 0 10px;
+    font-size: 12.5px;
+  }
+  .btn-lg {
+    height: 40px;
+    padding: 0 16px;
+    font-size: 14px;
+  }
+  .btn-icon {
+    width: 32px;
+    padding: 0;
+  }
+  .btn-sm.btn-icon {
+    width: 28px;
+  }
+  /* On/off button: pressed = accent outline + tinted fill, so the state reads without colour alone */
+  .btn-toggle[aria-pressed='true'] {
+    background: color-mix(in srgb, var(--jv-accent-strong) 22%, var(--jv-panel));
+    border-color: var(--jv-accent-strong);
+    color: var(--jv-fg);
+  }
+
+  /* Segmented control: a row of mutually exclusive options. */
+  .seg {
+    display: inline-flex;
+    padding: 2px;
+    gap: 2px;
+    border-radius: var(--jv-r-md);
+    background: var(--jv-bg-2);
+    border: 1px solid var(--jv-line);
+  }
+  .seg > button {
+    height: 26px;
+    padding: 0 10px;
+    border-radius: var(--jv-r-sm);
+    font-size: 12.5px;
+    color: var(--jv-fg-2);
+    white-space: nowrap;
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
+  }
+  .seg > button:hover {
+    color: var(--jv-fg);
+    background: var(--jv-panel-hover);
+  }
+  .seg > button[aria-pressed='true'],
+  .seg > button[aria-selected='true'] {
+    background: var(--jv-line-strong);
+    color: var(--jv-fg);
+  }
+  .seg > button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* Text input */
+  .field {
+    height: 32px;
+    width: 100%;
+    min-width: 0;
+    padding: 0 10px;
+    border-radius: var(--jv-r-md);
+    border: 1px solid var(--jv-line);
+    background: var(--jv-bg-2);
+    color: var(--jv-fg);
+    font-size: 13px;
+  }
+  .field::placeholder {
+    color: var(--jv-fg-3);
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--jv-accent);
+  }
+
+  /* Section heading inside panels: sentence case, no letter-spacing tricks. */
+  .label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--jv-fg-2);
+  }
+
+  /* Keyboard hint */
+  .kbd {
+    display: inline-flex;
+    align-items: center;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 3px;
+    border: 1px solid var(--jv-line-strong);
+    color: var(--jv-fg-3);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  /* Card: a flat bordered surface. */
+  .card {
+    border: 1px solid var(--jv-line);
+    border-radius: var(--jv-r-lg);
+    background: var(--jv-panel);
+  }
 }

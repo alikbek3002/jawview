@@ -1,7 +1,7 @@
 import { Component, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { useTranslation } from 'react-i18next';
-import { TriangleAlert } from 'lucide-react';
+import { Info } from 'lucide-react';
 import { useCaseStore } from '@/stores/caseStore';
 import { useViewerStore } from '@/stores/viewerStore';
 import { sceneRegistry } from '@/services/sceneRegistry';
@@ -44,6 +44,7 @@ export function JawScene({ variant = 'workspace', className = '', showSyntheticL
   const { t } = useTranslation();
   const [webgl] = useState(() => detectWebGL());
   const currentCase = useCaseStore((s) => s.currentCase);
+  const presenting = useViewerStore((s) => s.presenting) && variant === 'workspace';
   const down = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
@@ -90,7 +91,7 @@ export function JawScene({ variant = 'workspace', className = '', showSyntheticL
       )}
       {importedMissing && <Message k="viewer.importedMissing" />}
       {showSyntheticLabel && webgl && currentCase?.isDemo && (
-        <div className="pointer-events-none absolute bottom-2 left-3 select-none text-[11px] text-fg-2">
+        <div className="pointer-events-none absolute bottom-2 left-3 text-[12px] text-fg-3 select-none">
           {t('viewer.syntheticLabel')}
         </div>
       )}
@@ -98,11 +99,11 @@ export function JawScene({ variant = 'workspace', className = '', showSyntheticL
       {currentCase?.sourceType === 'xray-estimate' && (
         <div
           data-testid="estimated-label"
-          className={`pointer-events-none absolute inset-x-2 z-10 mx-auto flex w-fit max-w-[calc(100%-1rem)] items-center gap-1.5 rounded-full border border-warn/50 bg-bg/80 px-3 py-1 text-center text-[12px] leading-tight font-medium text-warn backdrop-blur select-none ${
-            estimateLabel === 'top' ? 'top-2.5' : 'bottom-2.5'
-          }`}
+          className={`pointer-events-none absolute inset-x-2 z-10 mx-auto flex w-fit max-w-[calc(100%-1rem)] items-center gap-2 rounded-md border border-line-strong bg-panel text-center leading-tight text-fg select-none ${
+            presenting ? 'px-4 py-2.5 text-[17px]' : 'px-3 py-1.5 text-[12.5px]'
+          } ${estimateLabel === 'top' ? 'top-3' : 'bottom-3'}`}
         >
-          <TriangleAlert size={12} className="shrink-0" aria-hidden />
+          <Info size={presenting ? 18 : 14} className="shrink-0 text-fg-3" aria-hidden />
           {t('viewer.estimatedLabel')}
         </div>
       )}

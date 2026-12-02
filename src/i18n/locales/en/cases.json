@@ -13,5 +13,8 @@
   },
   "xraySample": {
     "title": "Synthetic sample · OPG"
+  },
+  "xrayFile": {
+    "title": "X-ray estimate · {{time}}"
   }
 }

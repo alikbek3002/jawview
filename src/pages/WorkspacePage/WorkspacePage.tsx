@@ -1,16 +1,13 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { MonitorSmartphone } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
-import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { Disclaimer } from '@/components/ui/Disclaimer';
 import { DEMO_CASES } from '@/data/demoCases';
 import { useCaseStore } from '@/stores/caseStore';
 import { useViewerStore } from '@/stores/viewerStore';
 import { useUiStore } from '@/stores/uiStore';
 import { TopBar } from '@/features/workspace/TopBar';
-import { LeftToolbar } from '@/features/workspace/LeftToolbar';
 import { Viewport } from '@/features/workspace/Viewport';
 import { RightSidebar } from '@/features/workspace/RightSidebar';
 import { StatusBar } from '@/features/workspace/StatusBar';
@@ -22,15 +19,11 @@ function PhoneNotice() {
   const { t } = useTranslation();
   return (
     <div className="flex h-full flex-col bg-bg px-4 py-4 sm:hidden" data-testid="workspace-phone">
-      <div className="flex items-center justify-between">
-        <Logo />
-        <LanguageSwitcher />
-      </div>
+      <Logo to="/dashboard" />
       <div className="flex flex-1 flex-col justify-center gap-3">
-        <MonitorSmartphone size={22} className="text-fg-3" />
-        <h1 className="text-[16px] font-semibold text-fg">{t('workspace.mobile.title')}</h1>
-        <p className="text-[13px] leading-relaxed text-fg-2">{t('workspace.mobile.body')}</p>
-        <Link to="/patient" className="mt-2 inline-flex h-10 items-center justify-center rounded-md bg-accent px-4 text-[14px] font-medium text-bg">
+        <h1 className="text-[20px] font-semibold text-fg">{t('workspace.mobile.title')}</h1>
+        <p className="text-[15px] leading-relaxed text-fg-2">{t('workspace.mobile.body')}</p>
+        <Link to="/patient" className="btn btn-primary btn-lg mt-3">
           {t('workspace.mobile.cta')}
         </Link>
       </div>
@@ -39,10 +32,32 @@ function PhoneNotice() {
   );
 }
 
+/** Presentation mode: one line telling how to leave and how to step through the changes. */
+function PresentHint() {
+  const { t } = useTranslation();
+  const isXray = useCaseStore((s) => s.currentCase?.sourceType === 'xray-estimate');
+  return (
+    <div className="pointer-events-none absolute top-3 right-3 z-20 flex items-center gap-3">
+      <span className="rounded-md border border-line bg-panel px-3 py-1.5 text-[13px] text-fg-2">
+        {isXray ? t('workspace.present.keysXray') : t('workspace.present.keys')}
+      </span>
+      <button
+        type="button"
+        data-testid="present-exit"
+        onClick={() => useViewerStore.getState().setPresenting(false)}
+        className="btn pointer-events-auto"
+      >
+        {t('workspace.present.exit')}
+      </button>
+    </div>
+  );
+}
+
 export default function WorkspacePage() {
   const [params] = useSearchParams();
   const rootRef = useRef<HTMLDivElement>(null);
   const sidebarOpen = useUiStore((s) => s.sidebarOpen);
+  const presenting = useViewerStore((s) => s.presenting);
   useWorkspaceShortcuts();
 
   // ?case=JV-DEMO-00X, ?import=1
@@ -58,12 +73,15 @@ export default function WorkspacePage() {
     if (importParam === '1') useUiStore.getState().setImportOpen(true);
   }, [importParam]);
 
-  // An estimate opens "side by side" with its X-ray; other cases have no X-ray views
+  // An estimate opens "X-ray and 3D" with its image; other cases have no X-ray views
   const sourceType = useCaseStore((s) => s.currentCase?.sourceType);
   useEffect(() => {
     const vs = useViewerStore.getState();
     if (sourceType === 'xray-estimate') vs.setLayout('split');
-    else if (vs.layout === 'blend') vs.setLayout('3d-focus');
+    else {
+      if (vs.layout === 'blend') vs.setLayout('3d-focus');
+      if (vs.highlightChanges) vs.setHighlightChanges(false);
+    }
   }, [sourceType]);
 
   // Collapse the sidebar by default on tablet widths
@@ -71,32 +89,41 @@ export default function WorkspacePage() {
     if (window.matchMedia?.('(max-width: 1023px)').matches) useUiStore.getState().setSidebarOpen(false);
   }, []);
 
-  // Fullscreen API on the workspace root
+  // Presentation: fullscreen when the browser allows it; leaving fullscreen (Esc) leaves presentation
   useEffect(() => {
-    const onChange = () => useViewerStore.getState().setFullscreen(document.fullscreenElement === rootRef.current && !!rootRef.current);
+    const el = rootRef.current;
+    if (presenting) {
+      if (el && !document.fullscreenElement && el.requestFullscreen) void el.requestFullscreen().catch(() => undefined);
+      if (useCaseStore.getState().currentCase?.sourceType === 'xray-estimate' && !useViewerStore.getState().highlightChanges) {
+        useViewerStore.getState().setHighlightChanges(true);
+      }
+    } else if (document.fullscreenElement) void document.exitFullscreen?.().catch(() => undefined);
+  }, [presenting]);
+  useEffect(() => {
+    const onChange = () => {
+      const fs = document.fullscreenElement === rootRef.current && !!rootRef.current;
+      useViewerStore.getState().setFullscreen(fs);
+      if (!fs && useViewerStore.getState().presenting && !document.fullscreenElement) useViewerStore.getState().setPresenting(false);
+    };
     document.addEventListener('fullscreenchange', onChange);
     return () => document.removeEventListener('fullscreenchange', onChange);
   }, []);
-  const toggleFullscreen = useCallback(() => {
-    const el = rootRef.current;
-    if (!el) return;
-    if (document.fullscreenElement) void document.exitFullscreen?.();
-    else if (el.requestFullscreen) void el.requestFullscreen().catch(() => useViewerStore.getState().setFullscreen(false));
-  }, []);
+  // leaving the page ends the presentation
+  useEffect(() => () => useViewerStore.getState().setPresenting(false), []);
 
   return (
     <div className="fixed inset-0 overflow-hidden bg-bg text-[13px] text-fg">
       <PhoneNotice />
-      <div ref={rootRef} className="hidden h-full flex-col bg-bg sm:flex" data-testid="workspace">
-        <TopBar />
+      <div ref={rootRef} className="hidden h-full flex-col bg-bg sm:flex" data-testid="workspace" data-presenting={presenting || undefined}>
+        {!presenting && <TopBar />}
         <div className="relative flex min-h-0 flex-1">
-          <LeftToolbar onToggleFullscreen={toggleFullscreen} />
           <main className="flex min-h-0 min-w-0 flex-1">
             <Viewport />
           </main>
-          {sidebarOpen && <RightSidebar />}
+          {sidebarOpen && !presenting && <RightSidebar />}
+          {presenting && <PresentHint />}
         </div>
-        <StatusBar />
+        {!presenting && <StatusBar />}
         <ImportCenter />
       </div>
     </div>

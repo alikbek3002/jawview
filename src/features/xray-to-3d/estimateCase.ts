@@ -10,6 +10,18 @@ import { useXrayEditor } from './xrayEditorStore';
 
 /** xraySession version the current 3D case was created for */
 let caseForVersion = -1;
+/** name the doctor gave the estimate (in memory, per image) */
+let customTitle: { version: number; title: string } | null = null;
+
+/** Rename the estimated case; the name survives re-opening the estimate from Cases. */
+export function renameEstimate(title: string) {
+  const entry = xraySession.get();
+  const v = title.trim();
+  if (!entry || !v) return;
+  customTitle = { version: entry.version, title: v };
+  const cs = useCaseStore.getState();
+  if (cs.currentCase?.sourceType === 'xray-estimate') cs.renameCase(v);
+}
 
 /** Open (or refresh) the estimated case in the shared case store. Returns false without an image. */
 export function syncEstimateCase(): boolean {
@@ -19,7 +31,7 @@ export function syncEstimateCase(): boolean {
   const cs = useCaseStore.getState();
   if (cs.currentCase?.sourceType === 'xray-estimate' && caseForVersion === entry.version) cs.updateEstimate(ed.params);
   else {
-    cs.loadEstimatedCase(ed.params, entry.meta);
+    cs.loadEstimatedCase(ed.params, entry.meta, customTitle?.version === entry.version ? customTitle.title : null);
     caseForVersion = entry.version;
   }
   return true;

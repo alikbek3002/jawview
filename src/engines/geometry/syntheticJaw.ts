@@ -1,5 +1,6 @@
 import {
   BufferAttribute,
+  BoxGeometry,
   BufferGeometry,
   CatmullRomCurve3,
   DoubleSide,
@@ -9,8 +10,10 @@ import {
   LatheGeometry,
   Matrix4,
   Mesh,
+  MeshBasicMaterial,
   MeshPhysicalMaterial,
   Quaternion,
+  RingGeometry,
   Shape,
   Vector2,
   Vector3,
@@ -34,7 +37,34 @@ export interface SyntheticJaw {
   group: Group;
   /** meshReference (= anatomy id) -> mesh */
   meshes: Map<string, Mesh>;
+  /**
+   * `gap-<fdi>` -> marker where an annotated missing tooth would stand (estimate only).
+   * Hidden by default; shown by "Changes from the X-ray". Not anatomy: not selectable.
+   */
+  gaps: Map<string, Mesh>;
   dispose: () => void;
+}
+
+/** Colour of "missing" on the X-ray, the chart and these markers (--jv-missing). */
+const GAP_COLOR = '#e07a72';
+
+/** A ghost crown with a ring at the occlusal end: "a tooth was here". */
+function gapMarker(dims: ToothDims): Mesh {
+  const ghost = new BoxGeometry(dims.width * 0.78, dims.crown * 0.85, dims.depth * 0.78);
+  ghost.translate(0, dims.crown * 0.45, 0);
+  const ring = new RingGeometry(dims.width * 0.34, dims.width * 0.46, 32);
+  ring.rotateX(-Math.PI / 2);
+  ring.translate(0, dims.crown * 0.9, 0);
+  const geo = mergeGeometries([ghost.toNonIndexed(), ring.toNonIndexed()], true) ?? ghost;
+  const mats = [
+    new MeshBasicMaterial({ color: GAP_COLOR, transparent: true, opacity: 0.22, depthWrite: false }),
+    new MeshBasicMaterial({ color: GAP_COLOR, transparent: true, opacity: 0.95, side: DoubleSide, depthWrite: false }),
+  ];
+  const m = new Mesh(geo, mats);
+  m.raycast = () => undefined;
+  m.renderOrder = 2;
+  m.visible = false;
+  return m;
 }
 
 interface ToothDims {
@@ -715,6 +745,7 @@ export function buildSyntheticJaw(params?: JawEstimateParams): SyntheticJaw {
   const group = new Group();
   group.name = params ? 'xray-estimated-jaw' : 'synthetic-demo-jaw';
   const meshes = new Map<string, Mesh>();
+  const gaps = new Map<string, Mesh>();
   const as: ArchScale = params ? { x: params.archWidth || 1, z: params.archDepth || 1 } : UNIT;
   const boneK = params?.boneHeight || 1;
 
@@ -746,7 +777,15 @@ export function buildSyntheticJaw(params?: JawEstimateParams): SyntheticJaw {
     for (const t of placeArch([...fdis], upper, as)) {
       const est: ToothEstimate | undefined = params?.teeth[t.fdi];
       const status = est?.status ?? 'present';
-      if (status === 'missing') continue;
+      if (status === 'missing') {
+        const marker = gapMarker(t.dims);
+        marker.name = `gap-${t.fdi}`;
+        marker.userData.gapFdi = t.fdi;
+        marker.applyMatrix4(toothMatrix(t, upper, 0));
+        group.add(marker);
+        gaps.set(marker.name, marker);
+        continue;
+      }
       const kind = toothKind(t.fdi);
       const lowerMolar = !upper && kind === 'molar';
       const rootScale = Math.min(1.6, Math.max(0.4, est?.rootScale ?? 1));
@@ -779,17 +818,20 @@ export function buildSyntheticJaw(params?: JawEstimateParams): SyntheticJaw {
   }
   box.addVectors(min, max).multiplyScalar(0.5);
   for (const m of meshes.values()) m.position.sub(box);
+  for (const m of gaps.values()) m.position.sub(box);
 
   return {
     group,
     meshes,
+    gaps,
     dispose: () => {
-      for (const m of meshes.values()) {
+      for (const m of [...meshes.values(), ...gaps.values()]) {
         m.geometry.dispose();
         const mats = Array.isArray(m.material) ? m.material : [m.material];
         mats.forEach((x) => x.dispose());
       }
       meshes.clear();
+      gaps.clear();
       group.clear();
     },
   };

@@ -190,6 +190,16 @@ function buildMenu() {
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
 
+/** Язык системы для интерфейса: первый из предпочтительных языков ОС, иначе язык приложения. */
+function systemLocale() {
+  try {
+    const langs = typeof app.getPreferredSystemLanguages === 'function' ? app.getPreferredSystemLanguages() : [];
+    return (langs && langs[0]) || app.getLocale() || 'en';
+  } catch {
+    return 'en';
+  }
+}
+
 function createWindow() {
   const st = loadWindowState();
   const win = new BrowserWindow({
@@ -200,12 +210,14 @@ function createWindow() {
     minWidth: 1024,
     minHeight: 640,
     show: false,
-    backgroundColor: '#0B1118',
+    backgroundColor: '#151619',
     title: 'JawView',
     icon: path.join(__dirname, '..', 'build', 'icon.png'),
     autoHideMenuBar: true, // меню по Alt — интерфейс приложения свой
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
+      // язык ОС → preload → интерфейс (ru → русский, ky → кыргызский, иначе английский)
+      additionalArguments: [`--jawview-locale=${systemLocale()}`],
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,

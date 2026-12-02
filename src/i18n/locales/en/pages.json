@@ -3,15 +3,15 @@
     "label": "Application"
   },
   "dashboard": {
-    "title": "Dashboard",
+    "title": "Home",
     "actions": {
       "openWorkspace": {
-        "title": "Open Workspace",
-        "desc": "Continue with the current session"
+        "title": "Open the workspace",
+        "desc": "3D model, tooth chart and notes"
       },
       "import": {
-        "title": "Import 3D Model",
-        "desc": "GLB, GLTF or STL from this device"
+        "title": "Import a 3D model",
+        "desc": "GLB, GLTF or STL from this computer"
       },
       "demo": {
         "title": "Open Demo Case",
@@ -25,7 +25,7 @@
     "recent": "Demo cases",
     "allCases": "All cases",
     "status": {
-      "title": "System status",
+      "title": "System",
       "webglLabel": "WebGL",
       "browserLabel": "Environment",
       "localLabel": "Local processing",
@@ -46,16 +46,25 @@
       "neuralShort": "neural model not installed"
     },
     "hero": {
-      "title": "An ordinary panoramic X-ray → an estimated 3D model to talk the patient through",
-      "body": "Mark which teeth are missing and where the implants and crowns are — the template jaw follows at once. The image stays on this computer.",
-      "start": "Start with an X-ray",
+      "title": "Estimated 3D model from a panoramic X-ray",
+      "body": "A template jaw adapts to how you mark the X-ray. It is an estimate to explain things to the patient, not a measurement.",
+      "start": "Open an X-ray",
       "sample": "Try the sample",
-      "continue": "Continue the estimate"
-    }
+      "continue": "Continue the estimate",
+      "steps": {
+        "1": "Open a panoramic X-ray (OPG) or use the sample",
+        "2": "Mark missing teeth, implants and crowns",
+        "3": "Show the 3D model to the patient"
+      },
+      "edit": "Edit the annotation",
+      "note": "The image stays on this computer and is gone when the app closes."
+    },
+    "lead": "JawView runs on this computer: images and models are never sent anywhere.",
+    "other": "Other ways in"
   },
   "cases": {
     "title": "Cases",
-    "subtitle": "The estimate from your X-ray (while this tab is open) and synthetic demo cases.",
+    "subtitle": "Your X-ray estimate lives while the app is open. Demo cases are synthetic anatomy for getting to know the tools.",
     "synthetic": "Synthetic",
     "cols": {
       "id": "ID",
@@ -66,32 +75,33 @@
     "notice": "Real images and models are not stored. Everything you open lives only in the memory of this tab and is gone when you clear the session or close the app.",
     "estimate": {
       "id": "X-ray",
-      "desc": "Estimated 3D from the X-ray · teeth marked: {{n}} · this tab only",
-      "none": "No estimate from an X-ray yet.",
-      "start": "Open X-ray → 3D"
-    }
+      "desc": "Estimated 3D · teeth marked: {{n}}",
+      "none": "No X-ray estimate yet. Open a panoramic X-ray — marking it takes a couple of minutes.",
+      "start": "Open an X-ray",
+      "heading": "X-ray estimate",
+      "where": "In memory only — gone when the app closes",
+      "edit": "Edit the annotation"
+    },
+    "demoHeading": "Demo cases"
   },
   "settings": {
     "title": "Settings",
     "general": "General",
-    "layout": "Workspace layout",
-    "layoutHint": "Applies to the current session",
-    "layouts": {
-      "3d-focus": "3D Focus",
-      "quad": "Quad",
-      "split": "Split"
-    },
-    "grid": "Show grid",
-    "axes": "Show axes",
+    "grid": "Grid under the model",
+    "axes": "Axes in the corner",
     "session": "Session",
     "clear": "Clear session",
     "clearHint": "Releases imported models and notes, reopens the demo case",
     "cleared": "Session cleared",
     "privacy": "Privacy",
-    "privacyText": "JawView runs entirely locally on this device; nothing is sent to a server. The only value written to local storage is:",
-    "storedLang": "interface language",
+    "privacyText": "JawView runs entirely on this computer and sends nothing over the network. The only thing it remembers is the interface language you chose.",
     "privacyNot": "Medical files, models and notes are never written to storage and never sent anywhere.",
     "about": "About",
-    "docs": "Documentation in the repository:"
+    "langLabel": "Interface language",
+    "langHint": "Follows the system language until you choose one; the choice is remembered on this computer.",
+    "langSystem": "System ({{name}})",
+    "view": "3D view",
+    "gridHint": "Helps to see how the model is tilted",
+    "axesHint": "For engineers; doctors usually do not need them"
   }
 }

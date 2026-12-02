@@ -13,7 +13,7 @@ export function Tooltip({ label, side = 'right', children }: { label: string; si
       {children}
       <span
         role="tooltip"
-        className={`pointer-events-none absolute z-50 whitespace-nowrap rounded-md border border-line bg-bg-2 px-2 py-1 text-xs text-fg opacity-0 shadow-lg transition-opacity group-hover/tt:opacity-100 group-focus-within/tt:opacity-100 ${pos}`}
+        className={`pointer-events-none absolute z-50 rounded-md border border-line-strong bg-panel px-2 py-1 text-[12px] whitespace-nowrap text-fg opacity-0 shadow-md transition-opacity delay-300 group-hover/tt:opacity-100 group-focus-within/tt:opacity-100 ${pos}`}
       >
         {label}
       </span>

@@ -1,35 +1,81 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import {
-  Box,
-  Camera,
-  Download,
-  FileJson,
-  FileText,
-  FlaskConical,
-  FolderOpen,
-  Loader2,
-  MonitorSmartphone,
-  MoreHorizontal,
-  PanelRight,
-  Pencil,
-  Settings,
-  Trash2,
-  Upload,
-} from 'lucide-react';
+import { Check, ChevronDown, Loader2, MoreHorizontal, Pencil } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
-import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { DEMO_CASES } from '@/data/demoCases';
 import { useCaseStore } from '@/stores/caseStore';
+import { caseTitle } from '@/stores/caseTitle';
 import { useUiStore } from '@/stores/uiStore';
+import { useViewerStore } from '@/stores/viewerStore';
 import { useGo } from '@/app/useGo';
 import { exportDemoGlb, exportNotes, exportScreenshot } from '@/features/export';
+import { renameEstimate } from '@/features/xray-to-3d/estimateCase';
 import { Menu, MenuItem, MenuLabel, MenuSeparator } from './Menu';
 
+/** Case name; an X-ray estimate can be renamed in place (the name stays in memory only). */
+function CaseName() {
+  const { t } = useTranslation();
+  const currentCase = useCaseStore((s) => s.currentCase);
+  const [editing, setEditing] = useState<string | null>(null);
+  const title = currentCase ? caseTitle(currentCase, t) : t('workspace.noCase');
+  const isXray = currentCase?.sourceType === 'xray-estimate';
+
+  if (editing !== null) {
+    const commit = () => {
+      if (editing.trim()) renameEstimate(editing);
+      setEditing(null);
+    };
+    return (
+      <form
+        className="flex min-w-0 items-center gap-1"
+        onSubmit={(e) => {
+          e.preventDefault();
+          commit();
+        }}
+      >
+        <input
+          autoFocus
+          value={editing}
+          maxLength={80}
+          onChange={(e) => setEditing(e.target.value)}
+          onKeyDown={(e) => e.key === 'Escape' && setEditing(null)}
+          onBlur={commit}
+          aria-label={t('workspace.topbar.rename')}
+          data-testid="case-title-input"
+          className="field h-8 w-[min(320px,30vw)] text-[14px] font-semibold"
+        />
+        <button type="submit" className="btn btn-ghost btn-icon btn-sm" aria-label={t('workspace.topbar.renameSave')}>
+          <Check size={15} />
+        </button>
+      </form>
+    );
+  }
+
+  return (
+    <div className="flex min-w-0 items-center gap-1">
+      <span className="truncate text-[14px] font-semibold text-fg" data-testid="case-title" title={title}>
+        {title}
+      </span>
+      {isXray && (
+        <button
+          type="button"
+          data-testid="case-rename"
+          onClick={() => setEditing(title)}
+          className="btn btn-ghost btn-icon btn-sm shrink-0"
+          aria-label={t('workspace.topbar.rename')}
+          title={t('workspace.topbar.rename')}
+        >
+          <Pencil size={13} />
+        </button>
+      )}
+    </div>
+  );
+}
+
 /**
- * Five things only: the case, "Show the patient", export, "…" for everything else, language.
- * (Was 11 controls that collapsed into unreadable icons at 1280×720.)
+ * The case on the left, the next actions on the right: (Edit annotation), Show the patient,
+ * Export, More. The language is not here — it is chosen once, in Settings.
  */
 export function TopBar() {
   const { t } = useTranslation();
@@ -42,66 +88,52 @@ export function TopBar() {
   const sidebarOpen = useUiStore((s) => s.sidebarOpen);
   const setSidebarTab = useUiStore((s) => s.setSidebarTab);
   const setSidebarOpen = useUiStore((s) => s.setSidebarOpen);
+  const showGrid = useViewerStore((s) => s.showGrid);
+  const toggleGrid = useViewerStore((s) => s.toggleGrid);
   const [glbError, setGlbError] = useState(false);
 
-  const title = currentCase ? (currentCase.titleIsKey ? t(currentCase.title) : currentCase.title) : t('workspace.noCase');
   const isDemo = currentCase?.isDemo ?? true;
   const isXray = currentCase?.sourceType === 'xray-estimate';
+  const sourceKey = isXray ? 'xray' : isDemo ? 'demo' : 'local';
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-panel px-3" data-testid="topbar">
-      <Logo to="/dashboard" />
-      <span className="mx-1 h-5 w-px bg-line" aria-hidden />
-      <Link to="/cases" className="hidden text-[13px] whitespace-nowrap text-fg-3 hover:text-fg-2 xl:inline">
-        {t('common.nav.cases')}
-      </Link>
-      <span className="hidden text-fg-3 xl:inline" aria-hidden>
-        /
-      </span>
-      <div className="flex min-w-0 items-center gap-2">
-        <span className="truncate text-[14px] font-semibold text-fg" data-testid="case-title" title={title}>
-          {title}
+    <header className="flex h-12 shrink-0 items-center gap-3 border-b border-line bg-panel px-3" data-testid="topbar">
+      <Logo to="/dashboard" compact />
+      <nav aria-label={t('pages.nav.label')} className="flex min-w-0 items-center gap-2 text-[13px]">
+        <Link to="/cases" className="shrink-0 text-fg-3 hover:text-fg max-md:hidden">
+          {t('common.nav.cases')}
+        </Link>
+        <span className="text-fg-3 max-md:hidden" aria-hidden>
+          /
         </span>
+        <CaseName />
         {currentCase && (
           <span
             data-testid="case-badge"
             data-source={currentCase.sourceType}
-            className={`shrink-0 rounded-sm border px-1.5 py-px text-[10.5px] tracking-wide uppercase ${
-              isDemo ? 'border-line text-fg-3' : 'border-warn/40 text-warn'
-            }`}
+            className="shrink-0 truncate text-[12.5px] text-fg-3 max-lg:hidden"
           >
-            {isXray ? t('workspace.badge.xray') : isDemo ? t('workspace.badge.demo') : t('workspace.badge.local')}
+            {t(`workspace.badge.${sourceKey}`)}
           </span>
         )}
+      </nav>
+
+      <div className="ml-auto flex shrink-0 items-center gap-2">
         {isXray && (
-          <Link
-            to="/xray"
-            data-testid="edit-estimate"
-            className="flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-[12.5px] whitespace-nowrap text-accent hover:bg-panel-hover"
-          >
-            <Pencil size={12} />
+          <Link to="/xray" data-testid="edit-estimate" className="btn max-lg:hidden">
             {t('workspace.xray.edit')}
           </Link>
         )}
-      </div>
-
-      <div className="ml-auto flex shrink-0 items-center gap-1.5">
-        <button
-          type="button"
-          data-testid="topbar-patient"
-          onClick={() => void go('/patient')}
-          className="flex h-9 items-center gap-1.5 rounded-md bg-accent px-3 text-[13px] font-medium whitespace-nowrap text-bg hover:opacity-90"
-        >
-          {pending === '/patient' ? <Loader2 size={14} className="animate-spin" /> : <MonitorSmartphone size={14} />}
+        <button type="button" data-testid="topbar-patient" onClick={() => void go('/patient')} className="btn btn-primary">
+          {pending === '/patient' && <Loader2 size={14} className="animate-spin" />}
           {t('workspace.topbar.patient')}
         </button>
 
-        <Menu testId="export-menu" label={t('workspace.topbar.export')} icon={<Download size={14} />} align="right" showLabel>
+        <Menu testId="export-menu" label={t('workspace.topbar.export')} align="right" showLabel trailing={<ChevronDown size={14} className="text-fg-3" />}>
           {(close) => (
             <>
               <MenuItem
                 testId="export-screenshot"
-                icon={<Camera size={13} />}
                 onClick={() => {
                   void exportScreenshot();
                   close();
@@ -111,7 +143,6 @@ export function TopBar() {
               </MenuItem>
               <MenuItem
                 testId="export-glb"
-                icon={<Box size={13} />}
                 disabled={!isDemo}
                 hint={!isDemo ? t('workspace.export.glbDisabled') : glbError ? t('workspace.export.glbFailed') : undefined}
                 onClick={() => {
@@ -126,7 +157,6 @@ export function TopBar() {
               <MenuSeparator />
               <MenuItem
                 testId="export-notes-json"
-                icon={<FileJson size={13} />}
                 disabled={!currentCase}
                 onClick={() => {
                   if (currentCase) exportNotes(currentCase, 'json');
@@ -137,7 +167,6 @@ export function TopBar() {
               </MenuItem>
               <MenuItem
                 testId="export-notes-txt"
-                icon={<FileText size={13} />}
                 disabled={!currentCase}
                 onClick={() => {
                   if (currentCase) exportNotes(currentCase, 'txt');
@@ -146,23 +175,24 @@ export function TopBar() {
               >
                 {t('workspace.export.notesTxt')}
               </MenuItem>
-              <p className="px-3 pt-1.5 pb-1 text-[11px] text-fg-3">{t('workspace.export.note')}</p>
+              <p className="px-3 pt-2 pb-1.5 text-[12px] text-fg-3">{t('workspace.export.note')}</p>
             </>
           )}
         </Menu>
 
-        <Menu
-          testId="more-menu"
-          label={t('workspace.topbar.more')}
-          icon={<MoreHorizontal size={16} />}
-          align="right"
-          chevron={false}
-        >
+        <Menu testId="more-menu" label={t('workspace.topbar.more')} align="right" icon={<MoreHorizontal size={16} />} iconOnly>
           {(close) => (
             <>
+              {isXray && (
+                <>
+                  <Link to="/xray" role="menuitem" className="flex w-full items-center px-3 py-2 text-left text-[13px] text-fg hover:bg-panel-hover lg:hidden">
+                    {t('workspace.xray.edit')}
+                  </Link>
+                  <MenuSeparator className="lg:hidden" />
+                </>
+              )}
               <MenuItem
                 testId="topbar-import"
-                icon={<Upload size={13} />}
                 onClick={() => {
                   setImportOpen(true);
                   close();
@@ -171,7 +201,7 @@ export function TopBar() {
                 {t('workspace.topbar.import')}
               </MenuItem>
               <MenuSeparator />
-              <MenuLabel icon={<FolderOpen size={12} />}>{t('workspace.topbar.demoCase')}</MenuLabel>
+              <MenuLabel>{t('workspace.topbar.demoCase')}</MenuLabel>
               {DEMO_CASES.map((d) => (
                 <MenuItem
                   key={d.id}
@@ -182,14 +212,18 @@ export function TopBar() {
                     close();
                   }}
                 >
-                  <span className="block">{t(d.titleKey)}</span>
-                  <span className="block font-mono text-[10.5px] text-fg-3">{d.id}</span>
+                  {t(d.titleKey)}
                 </MenuItem>
               ))}
               <MenuSeparator />
+              <MenuItem testId="sidebar-toggle" active={sidebarOpen} onClick={() => { toggleSidebar(); close(); }}>
+                {sidebarOpen ? t('workspace.topbar.hideSidebar') : t('workspace.topbar.showSidebar')}
+              </MenuItem>
+              <MenuItem testId="tool-grid" active={showGrid} onClick={() => { toggleGrid(); close(); }}>
+                {showGrid ? t('workspace.topbar.hideGrid') : t('workspace.topbar.showGrid')}
+              </MenuItem>
               <MenuItem
                 testId="menu-ai-studio"
-                icon={<FlaskConical size={13} />}
                 hint={t('workspace.topbar.aiStudioHint')}
                 onClick={() => {
                   setSidebarOpen(true);
@@ -199,30 +233,17 @@ export function TopBar() {
               >
                 {t('workspace.topbar.aiStudio')}
               </MenuItem>
-              <MenuItem
-                testId="sidebar-toggle"
-                icon={<PanelRight size={13} />}
-                active={sidebarOpen}
-                onClick={() => {
-                  toggleSidebar();
-                  close();
-                }}
-              >
-                {t('workspace.topbar.toggleSidebar')}
-              </MenuItem>
               <Link
                 to="/settings"
                 role="menuitem"
                 data-testid="topbar-settings"
-                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-fg hover:bg-panel-hover"
+                className="flex w-full items-center px-3 py-2 text-left text-[13px] text-fg hover:bg-panel-hover"
               >
-                <Settings size={13} className="text-fg-3" />
                 {t('workspace.topbar.settings')}
               </Link>
               <MenuSeparator />
               <MenuItem
                 testId="clear-session"
-                icon={<Trash2 size={13} />}
                 hint={t('workspace.topbar.clearSessionHint')}
                 onClick={() => {
                   clearSession();
@@ -234,8 +255,6 @@ export function TopBar() {
             </>
           )}
         </Menu>
-
-        <LanguageSwitcher className="ml-1 shrink-0" />
       </div>
     </header>
   );

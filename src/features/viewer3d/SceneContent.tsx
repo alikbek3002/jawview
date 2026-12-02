@@ -104,7 +104,7 @@ function FpsMeter() {
 function AnatomySync() {
   useEffect(() => {
     syncNow();
-    return useCaseStore.subscribe((s, prev) => {
+    const unCase = useCaseStore.subscribe((s, prev) => {
       if (
         s.currentCase !== prev.currentCase ||
         s.selectedObjectId !== prev.selectedObjectId ||
@@ -112,6 +112,13 @@ function AnatomySync() {
       )
         syncNow();
     });
+    const unView = useViewerStore.subscribe((s, prev) => {
+      if (s.showRoots !== prev.showRoots || s.highlightChanges !== prev.highlightChanges) syncNow();
+    });
+    return () => {
+      unCase();
+      unView();
+    };
   }, []);
   return null;
 }
@@ -154,7 +161,9 @@ export function SceneContent({ variant }: { variant: Variant }) {
   const modelRef = useRef<Group>(null);
   const showGrid = useViewerStore((s) => s.showGrid);
   const showAxes = useViewerStore((s) => s.showAxes);
+  const presenting = useViewerStore((s) => s.presenting);
   const interactive = variant !== 'hero';
+  const autoRotate = variant === 'hero' || (variant === 'workspace' && presenting);
 
   const onMove = (e: ThreeEvent<PointerEvent>) => {
     if (!e.object.visible) return;
@@ -183,7 +192,7 @@ export function SceneContent({ variant }: { variant: Variant }) {
 
   return (
     <>
-      <color attach="background" args={[variant === 'hero' ? '#0B1118' : '#101923']} />
+      <color attach="background" args={['#1b1c20']} />
       <StudioEnvironment />
       <RenderContext />
       <FpsMeter />
@@ -205,7 +214,7 @@ export function SceneContent({ variant }: { variant: Variant }) {
       </group>
 
       <SoftShadow y={-49} />
-      {variant === 'workspace' && showGrid && <gridHelper args={[260, 26, '#2c3d4e', '#1b2834']} position={[0, -52, 0]} />}
+      {variant === 'workspace' && showGrid && <gridHelper args={[260, 26, '#3a3c42', '#26282d']} position={[0, -52, 0]} />}
 
       <OrbitControls
         makeDefault
@@ -214,16 +223,16 @@ export function SceneContent({ variant }: { variant: Variant }) {
         rotateSpeed={variant === 'patient' ? 0.7 : 0.85}
         enableZoom={variant !== 'hero'}
         enablePan={variant === 'workspace' || variant === 'preview'}
-        autoRotate={variant === 'hero'}
-        autoRotateSpeed={0.6}
+        autoRotate={autoRotate}
+        autoRotateSpeed={variant === 'hero' ? 0.6 : 0.8}
         screenSpacePanning
       />
       <ToolBinding variant={variant} />
       <CameraRig modelRef={modelRef} margin={variant === 'hero' ? 0.95 : variant === 'patient' ? 0.9 : 1.08} />
 
-      {variant === 'workspace' && showAxes && (
+      {variant === 'workspace' && showAxes && !presenting && (
         <GizmoHelper alignment="bottom-right" margin={[60, 60]}>
-          <GizmoViewport axisColors={['#EF7272', '#43D9BA', '#38A9C4']} labelColor="#0B1118" />
+          <GizmoViewport axisColors={['#c46a64', '#6fae7f', '#6f93cf']} labelColor="#151619" />
         </GizmoHelper>
       )}
     </>

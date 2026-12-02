@@ -3,7 +3,7 @@
   "badge": {
     "demo": "Synthetic demo",
     "local": "Local file",
-    "xray": "Estimated 3D"
+    "xray": "Estimated 3D from an X-ray"
   },
   "noCase": "No case loaded",
   "topbar": {
@@ -15,10 +15,15 @@
     "session": "Session",
     "clearSession": "Clear session",
     "clearSessionHint": "Unloads imported files and notes, reopens the demo",
-    "toggleSidebar": "Side panel",
     "more": "More",
     "aiStudio": "Research: CT segmentation demo",
-    "aiStudioHint": "A demonstration without a neural network; not part of the X-ray → 3D flow"
+    "aiStudioHint": "A demonstration without a neural network; not part of the X-ray → 3D flow",
+    "rename": "Rename the case",
+    "renameSave": "Save the name",
+    "hideSidebar": "Hide the side panel",
+    "showSidebar": "Show the side panel",
+    "hideGrid": "Hide the grid",
+    "showGrid": "Show the grid"
   },
   "export": {
     "screenshot": "Screenshot (PNG)",
@@ -29,32 +34,13 @@
     "notesTxt": "Case notes (TXT)",
     "note": "Exports are not surgically accurate."
   },
-  "tools": {
-    "select": "Select (V)",
-    "rotate": "Rotate (R)",
-    "pan": "Pan (P)",
-    "zoom": "Zoom (Z)",
-    "reset": "Reset camera (0)",
-    "front": "Front view (F)",
-    "side": "Side view (S)",
-    "top": "Top view (T)",
-    "grid": "Toggle grid (G)",
-    "fullscreen": "Fullscreen",
-    "measure": "Measurements — disabled: requires verified geometric scale",
-    "toolNames": {
-      "select": "Select",
-      "rotate": "Rotate",
-      "pan": "Pan",
-      "zoom": "Zoom"
-    }
-  },
   "layout": {
-    "label": "Layout",
-    "3d-focus": "3D Focus",
-    "quad": "Quad View",
-    "split": "3D + info",
-    "sideBySide": "X-ray + 3D",
-    "blend": "X-ray ↔ 3D"
+    "label": "What to show",
+    "3d-focus": "3D",
+    "split": "3D and details",
+    "sideBySide": "X-ray and 3D",
+    "blend": "Overlay",
+    "3d-only": "3D only"
   },
   "slices": {
     "axial": "Axial",
@@ -84,26 +70,30 @@
     "sourceXray": "Estimated 3D from a 2D X-ray (parametric)"
   },
   "tabs": {
-    "anatomy": "Anatomy",
-    "properties": "Properties",
+    "anatomy": "Model",
+    "properties": "Selection",
     "ai": "AI Studio",
     "notes": "Notes",
-    "research": "research"
+    "research": "research",
+    "label": "Side panel"
   },
   "tree": {
     "search": "Filter objects",
-    "isolate": "Isolate",
+    "isolate": "Only selected",
     "showAll": "Show all",
-    "resetVisibility": "Reset",
+    "resetVisibility": "As opened",
     "resetVisibilityHint": "Restore the initial visibility of this case",
     "hide": "Hide",
     "show": "Show",
     "empty": "No objects",
     "noMatch": "No matching objects",
-    "meshes": "Meshes"
+    "title": "Model parts",
+    "isolateHint": "Show only the selected object",
+    "collapse": "Collapse",
+    "expand": "Expand"
   },
   "chart": {
-    "title": "Dental chart (FDI)",
+    "title": "Tooth chart",
     "upper": "Upper",
     "lower": "Lower",
     "note": "Absent or unmapped teeth are not a diagnosis.",
@@ -113,7 +103,7 @@
   },
   "props": {
     "empty": "Nothing selected",
-    "emptyHint": "Select an object in the 3D view, the tree or the dental chart.",
+    "emptyHint": "Click a tooth in 3D, in the tooth chart or on the X-ray.",
     "name": "Name",
     "type": "Type",
     "fdi": "FDI",
@@ -125,7 +115,7 @@
     "opacity": "Opacity",
     "color": "Color",
     "resetColor": "Reset color",
-    "isolate": "Isolate",
+    "isolate": "Only this object",
     "types": {
       "jaw": "Jaw",
       "tooth-group": "Tooth group",
@@ -143,7 +133,7 @@
     "xrayReadOnly": "The X-ray is no longer in memory — values are read-only.",
     "showOnXray": "Open in annotation",
     "view": "View",
-    "showPatient": "Patient Mode",
+    "showPatient": "Show the patient",
     "toothNote": "Note",
     "toothNotePlaceholder": "Note on this object…",
     "details": "More (type, source, colour)"
@@ -152,18 +142,16 @@
     "placeholder": "Add a note…",
     "add": "Add note",
     "linkTo": "Linked to: {{name}}",
-    "empty": "No notes yet",
+    "empty": "No notes yet. Write the first one — it stays in this session only.",
     "delete": "Delete note",
-    "hint": "Notes are kept only in the current session, until the app or tab is closed."
+    "hint": "Notes are kept only in the current session, until the app or tab is closed.",
+    "toCase": "Note for the whole case"
   },
   "status": {
-    "prototype": "Research Prototype",
-    "mode": "Mode",
-    "modelLoaded": "Model loaded",
     "modelLoading": "Model loading",
     "objects": "{{count}} objects",
     "fps": "{{fps}} FPS",
-    "localSession": "Local · nothing is sent"
+    "localSession": "Everything stays on this computer"
   },
   "mobile": {
     "title": "The workspace needs a larger screen",
@@ -171,7 +159,7 @@
     "cta": "Open Patient Mode"
   },
   "xray": {
-    "edit": "Edit estimate",
+    "edit": "Edit the annotation",
     "title": "Source X-ray",
     "noImage": "The X-ray image is no longer in memory (the session was reloaded).",
     "params": "Arch width ×{{w}} · depth ×{{d}} · bone ×{{b}}",
@@ -179,5 +167,40 @@
     "notice": "Template jaw personalised from a manual annotation of a 2D X-ray. Depth, bone thickness and canals are not recovered. Not for diagnosis, surgery or measurements.",
     "source": "Source X-ray",
     "sideHint": "Click a tooth on the X-ray to select it in 3D, and the other way round."
+  },
+  "view": {
+    "label": "View from",
+    "front": "Front",
+    "side": "Side",
+    "top": "Top",
+    "reset": "Reset view",
+    "roots": "Roots",
+    "rootsHint": "Make the bone see-through to show the roots (R)"
+  },
+  "changes": {
+    "button": "Changes from the X-ray: {{count}}",
+    "title": "Changes from the X-ray",
+    "hint": "Highlight implants, crowns and gaps and show them one by one (C)",
+    "none": "The annotation changed nothing",
+    "item": "{{fdi}} — {{status}}",
+    "counter": "{{n}} of {{total}}",
+    "prev": "Previous change",
+    "next": "Next change"
+  },
+  "present": {
+    "button": "Present",
+    "hint": "Only the model, a large label, slow rotation (F)",
+    "keys": "Esc — leave",
+    "keysXray": "← → — changes · Esc — leave",
+    "exit": "Leave presentation"
+  },
+  "marked": {
+    "title": "Marked on the X-ray",
+    "implant": "Implants",
+    "crown": "Crowns",
+    "missing": "Missing",
+    "none": "Every tooth is as in the template: nothing is marked on the X-ray.",
+    "show": "Show tooth {{fdi}} in 3D",
+    "hint": "A tooth number turns the model to it."
   }
 }

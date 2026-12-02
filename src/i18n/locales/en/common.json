@@ -16,11 +16,12 @@
   "notImplemented": "Not available in v0.2",
   "nav": {
     "home": "Home",
-    "dashboard": "Dashboard",
+    "dashboard": "Home",
     "workspace": "Workspace",
     "cases": "Cases",
     "patient": "Patient Mode",
-    "settings": "Settings"
+    "settings": "Settings",
+    "xray": "X-ray → 3D"
   },
   "webglMissing": "3D view unavailable: this device or graphics driver does not support WebGL.",
   "loading": "Loading…"
