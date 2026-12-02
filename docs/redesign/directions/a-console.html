@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<title>Направление A — «Пульт»</title>
+<link rel="stylesheet" href="mock.css" />
+<style>
+  .A { --bg:#0A0F14; --bg2:#0E141B; --panel:#121A23; --line:#1F2B37; --fg:#E6EDF3; --fg2:#97A6B4; --fg3:#5F6E7C;
+       --acc:#43D9BA; --mis:#EF7272; --imp:#5AB8F0; --cro:#E5B567; background:var(--bg); color:var(--fg); font-size:13px; }
+  .A .top { height:44px; border-bottom:1px solid var(--line); display:flex; align-items:center; padding:0 14px; gap:14px; background:var(--bg2); }
+  .A .logo { font-weight:700; font-size:14px; display:flex; gap:7px; align-items:center; }
+  .A .logo b { width:18px; height:18px; border:2px solid var(--acc); border-top:none; border-radius:0 0 9px 9px; display:inline-block; }
+  .A .crumb { color:var(--fg2); } .A .crumb b { color:var(--fg); font-weight:600; }
+  .A .seg { display:flex; background:var(--panel); border:1px solid var(--line); border-radius:7px; padding:2px; }
+  .A .seg span { padding:4px 12px; border-radius:5px; color:var(--fg2); font-size:12px; }
+  .A .seg span.on { background:#1C2733; color:var(--fg); box-shadow: inset 0 0 0 1px #2B3A48; }
+  .A .chip { border:1px solid var(--line); border-radius:999px; padding:3px 10px; color:var(--fg2); font-size:11.5px; display:flex; gap:6px; align-items:center; }
+  .A .chip i { width:6px; height:6px; border-radius:50%; background:var(--acc); display:inline-block; }
+  .A .btn { background:var(--acc); color:#05261F; font-weight:600; border-radius:7px; padding:6px 12px; font-size:12.5px; }
+  .A .btn2 { border:1px solid var(--line); color:var(--fg); border-radius:7px; padding:6px 12px; font-size:12.5px; background:var(--panel); }
+  .A .side { width:262px; background:var(--bg2); border-right:1px solid var(--line); padding:14px; }
+  .A .insp { width:300px; background:var(--bg2); border-left:1px solid var(--line); padding:16px; }
+  .A h5 { font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--fg3); font-weight:600; margin:0 0 10px; }
+  .A .chart { display:flex; flex-direction:column; gap:3px; }
+  .A .crow { display:flex; gap:2px; }
+  .A .t { width:27px; height:22px; font:11px Consolas,monospace; color:var(--fg2); background:#16202A; border-radius:4px; display:flex; align-items:center; justify-content:center; }
+  .A .chart .crow:nth-child(2) { margin-bottom:8px; }
+  .A .t.mid { margin-left:5px; }
+  .A .t.mis { background:transparent; border:1px dashed var(--mis); color:var(--mis); }
+  .A .t.imp { background:var(--imp); color:#04202f; } .A .t.cro { background:var(--cro); color:#2a1d05; }
+  .A .t.sel { outline:2px solid #fff; outline-offset:1px; }
+  .A .layer { display:flex; align-items:center; gap:8px; padding:7px 4px; border-bottom:1px solid #18222C; color:var(--fg); }
+  .A .layer em { font-style:normal; color:var(--fg3); margin-left:auto; font:11px Consolas,monospace; }
+  .A .dot { width:9px; height:9px; border-radius:2px; display:inline-block; }
+  .A .stage { position:relative; background: radial-gradient(ellipse at 50% 40%, #16212C 0%, #0C1218 70%); }
+  .A .label { position:absolute; top:12px; left:50%; transform:translateX(-50%); border:1px solid #6B5A2E; background:rgba(40,32,12,.85); color:#F0CB7E; padding:4px 12px; border-radius:999px; font-size:11.5px; white-space:nowrap; }
+  .A .pill { position:absolute; bottom:18px; left:50%; transform:translateX(-50%); background:rgba(18,26,35,.92); border:1px solid var(--line); border-radius:12px; padding:5px; display:flex; gap:3px; box-shadow:0 10px 30px rgba(0,0,0,.4); }
+  .A .pill span { width:32px; height:30px; border-radius:7px; display:flex; align-items:center; justify-content:center; color:var(--fg2); font-size:13px; }
+  .A .pill span.on { background:#1F2C38; color:var(--acc); }
+  .A .pill .sep { width:1px; background:var(--line); margin:4px 3px; }
+  .A .status { height:26px; border-top:1px solid var(--line); background:var(--bg2); display:flex; align-items:center; gap:18px; padding:0 14px; color:var(--fg3); font-size:11.5px; }
+  .A .sl { height:4px; background:#1E2A35; border-radius:2px; position:relative; margin:10px 0 4px; }
+  .A .sl b { position:absolute; left:0; top:0; bottom:0; background:var(--acc); border-radius:2px; }
+  .A .sl i { position:absolute; top:-5px; width:14px; height:14px; border-radius:50%; background:#fff; border:3px solid var(--acc); }
+  .A .slab { display:flex; justify-content:space-between; color:var(--fg3); font-size:10.5px; }
+  .A .stbtn { display:grid; grid-template-columns: repeat(4,1fr); gap:4px; }
+  .A .stbtn span { border:1px solid var(--line); border-radius:6px; padding:6px 0; text-align:center; font-size:11.5px; color:var(--fg2); }
+  .A .stbtn span.on { border-color:var(--imp); color:#BFE6FF; background:rgba(90,184,240,.12); }
+  .A kbd { font:10px Consolas,monospace; border:1px solid #2B3947; border-bottom-width:2px; border-radius:4px; padding:0 4px; color:var(--fg2); }
+  .A .pin { position:absolute; display:flex; align-items:center; gap:6px; font-size:11.5px; }
+  .A .pin b { width:10px; height:10px; border-radius:50%; border:2px solid #fff; display:inline-block; }
+  .A .pin span { background:rgba(10,15,20,.85); border:1px solid var(--line); padding:2px 8px; border-radius:999px; }
+</style>
+</head>
+<body>
+
+<!-- A1: doctor workspace -->
+<div class="frame f-desk A col" id="a-workspace">
+  <div class="top">
+    <div class="logo"><b></b>JawView</div>
+    <div class="crumb">Случаи / <b>Демо-пациент · ОПТГ</b> <span class="mono" style="color:var(--fg3)">JV-XR-001</span></div>
+    <div style="flex:1"></div>
+    <div class="seg"><span>Снимок</span><span class="on">Рядом</span><span>3D</span></div>
+    <div style="flex:1"></div>
+    <div class="chip"><i></i>Локально · ничего не отправляется</div>
+    <div class="btn2">Экспорт</div>
+    <div class="btn">Показать пациенту</div>
+    <div class="chip">RU</div>
+  </div>
+  <div class="row grow">
+    <div class="side col gap16">
+      <div>
+        <h5>Зубная формула · FDI</h5>
+        <div class="chart" data-sel="46" data-layout="quad"></div>
+        <div class="row gap12" style="margin-top:10px; color:var(--fg2); font-size:11px; flex-wrap:wrap">
+          <span><span class="dot" style="background:var(--imp)"></span> имплантат</span>
+          <span><span class="dot" style="background:var(--cro)"></span> коронка</span>
+          <span><span class="dot" style="border:1px dashed var(--mis)"></span> нет зуба</span>
+        </div>
+      </div>
+      <div>
+        <h5>Слои</h5>
+        <div class="layer">◉ Верхняя челюсть <em>кость</em></div>
+        <div class="layer">◉ Нижняя челюсть <em>кость</em></div>
+        <div class="layer">◉ Зубы <em>28</em></div>
+        <div class="layer"><span class="dot" style="background:var(--imp)"></span> Имплантаты <em>46</em></div>
+        <div class="layer"><span class="dot" style="background:var(--cro)"></span> Коронки <em>16</em></div>
+        <div class="layer" style="color:var(--fg3)"><span class="dot" style="border:1px dashed var(--mis)"></span> Нет зуба <em>47 · 25</em></div>
+      </div>
+      <div style="margin-top:auto; color:var(--fg3); font-size:11px; line-height:1.5">Дерево по статусам, а не 36 строк «Моляр». Полный список — по запросу.</div>
+    </div>
+
+    <div class="grow row" style="border-right:1px solid var(--line)">
+      <div style="width:50%; background:#06090C; border-right:1px solid var(--line); position:relative" class="col">
+        <div style="padding:10px 12px; color:var(--fg2); font-size:11.5px; display:flex; gap:8px"><span>Исходный снимок</span><span class="chip" style="padding:1px 8px">синтетический образец</span></div>
+        <div class="grow col center" style="padding:0 10px">
+          <div class="panowrap" data-sel="46" style="width:100%"><img class="pano" src="assets/panoramic-sample.jpg" /></div>
+        </div>
+        <div style="padding:10px 12px; color:var(--fg3); font-size:11px">Клик по зубу на снимке выделяет его в 3D — и наоборот</div>
+      </div>
+      <div class="grow stage">
+        <div class="label">⚠ Примерная 3D по 2D-снимку — не измерение</div>
+        <img class="jaw" src="assets/jaw-right-46.png" style="left:6%; top:12%; width:88%; height:72%" />
+        <div class="pin abs" style="left:64%; top:52%"><b style="background:var(--imp)"></b><span>46 · имплантат</span></div>
+        <div class="pill">
+          <span class="on">↖</span><span>⟲</span><span>✥</span><div class="sep"></div><span>⬒</span><span>⬓</span><span>⬚</span><div class="sep"></div><span title="isolate">◎</span><span>▣</span>
+        </div>
+        <div class="abs mono" style="right:14px; top:14px; width:46px; height:46px; border:1px solid var(--line); border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--fg3); font-size:10px">ВИД</div>
+      </div>
+    </div>
+
+    <div class="insp col gap16">
+      <div>
+        <div style="color:var(--fg3); font-size:11px">Выбран</div>
+        <div style="font-size:18px; font-weight:650; margin-top:2px">Зуб 46 <span style="color:var(--fg2); font-weight:400; font-size:14px">· первый моляр</span></div>
+      </div>
+      <div>
+        <h5>Статус по снимку</h5>
+        <div class="stbtn"><span>Есть</span><span>Нет</span><span class="on">Имплантат</span><span>Коронка</span></div>
+        <div style="color:var(--fg3); font-size:11px; margin-top:6px">Отметил врач · 14:02 · <kbd>3</kbd></div>
+      </div>
+      <div>
+        <h5>Форма</h5>
+        <div>Длина корня</div>
+        <div class="sl"><b style="width:50%"></b><i style="left:calc(50% - 7px)"></i></div>
+        <div class="slab"><span>короче</span><span>как в шаблоне</span><span>длиннее</span></div>
+        <div style="margin-top:12px">Наклон</div>
+        <div class="sl"><b style="width:50%"></b><i style="left:calc(50% - 7px)"></i></div>
+        <div class="slab"><span>к центру</span><span>0°</span><span>от центра</span></div>
+      </div>
+      <div>
+        <h5>Для пациента</h5>
+        <div class="btn2" style="text-align:center">Показать этот зуб пациенту</div>
+        <div style="color:var(--fg2); font-size:12px; margin-top:8px; line-height:1.5">Текст пациенту: «Здесь стоит имплантат — искусственный корень с коронкой».</div>
+      </div>
+      <div style="margin-top:auto; color:var(--fg3); font-size:11px; line-height:1.5">Значения — множители шаблона, а не миллиметры. Нейросетевая разметка — в исследовании, не установлена.</div>
+    </div>
+  </div>
+  <div class="status"><span>Исследовательский прототип · не для диагностики</span><span>Случай живёт только в этой вкладке</span><span style="margin-left:auto">⌘K — команды</span></div>
+  <div class="note-stamp">макет A1</div>
+</div>
+
+<!-- A2: X-ray → 3D, one screen -->
+<div class="frame f-desk A col" id="a-xray">
+  <div class="top">
+    <div class="logo"><b></b>JawView</div>
+    <div class="crumb"><b>Рентген → 3D</b></div>
+    <div style="flex:1"></div>
+    <div class="row gap8" style="color:var(--fg2); font-size:12px; align-items:center">
+      <span style="color:var(--acc)">✓ Снимок</span><span style="color:var(--fg3)">—</span>
+      <span style="color:var(--acc)">✓ Линии</span><span style="color:var(--fg3)">—</span>
+      <span class="seg"><span class="on">3 · Зубы</span></span><span style="color:var(--fg3)">—</span>
+      <span>4 · Готово</span>
+    </div>
+    <div style="flex:1"></div>
+    <div class="chip"><i></i>Снимок только в памяти</div>
+    <div class="btn">Готово → в рабочую среду</div>
+  </div>
+  <div class="row grow">
+    <div class="col" style="width:58%; background:#06090C; border-right:1px solid var(--line)">
+      <div class="grow col center" style="padding:18px 18px 8px">
+        <div class="panowrap" data-sel="46" style="width:100%"><img class="pano" src="assets/panoramic-sample.jpg" /></div>
+      </div>
+      <div style="padding:10px 18px 16px">
+        <div class="row gap8" style="align-items:center">
+          <span style="color:var(--fg2); font-size:12px; margin-right:6px">Кисть:</span>
+          <span class="btn2" style="padding:5px 10px"><kbd>1</kbd> Есть</span>
+          <span class="btn2" style="padding:5px 10px; border-color:var(--mis)"><kbd>2</kbd> Нет зуба</span>
+          <span class="btn2" style="padding:5px 10px; border-color:var(--imp); background:rgba(90,184,240,.14)"><kbd>3</kbd> Имплантат</span>
+          <span class="btn2" style="padding:5px 10px; border-color:var(--cro)"><kbd>4</kbd> Коронка</span>
+          <span style="flex:1"></span>
+          <span class="btn2" style="padding:5px 10px"><kbd>Ctrl Z</kbd> Отменить</span>
+        </div>
+        <div style="color:var(--fg3); font-size:11.5px; margin-top:10px">Отмечено 4 зуба · остальные 28 — «есть» по шаблону · клик — назначить кисть, Shift+клик — открыть зуб</div>
+      </div>
+    </div>
+    <div class="grow col">
+      <div class="stage grow">
+        <div class="label">⚠ Примерная 3D — не измерение</div>
+        <img class="jaw" src="assets/jaw-right-46.png" style="left:5%; top:10%; width:90%; height:70%" />
+        <div class="abs" style="left:16px; bottom:16px; background:rgba(18,26,35,.95); border:1px solid var(--line); border-left:3px solid var(--imp); border-radius:8px; padding:9px 12px; width:300px">
+          <div style="font-weight:600">46 → имплантат</div>
+          <div style="color:var(--fg2); font-size:12px; margin-top:2px">3D обновлена · камера повёрнута к зубу</div>
+        </div>
+      </div>
+      <div style="border-top:1px solid var(--line); padding:14px 16px; background:var(--bg2)">
+        <h5>Дуга</h5>
+        <div class="row gap16">
+          <div class="grow">Ширина<div class="sl"><b style="width:55%"></b><i style="left:calc(55% - 7px)"></i></div><div class="slab"><span>уже</span><span>шире</span></div></div>
+          <div class="grow">Глубина<div class="sl"><b style="width:50%"></b><i style="left:calc(50% - 7px)"></i></div><div class="slab"><span>площе</span><span>глубже</span></div></div>
+          <div class="grow">Кость<div class="sl"><b style="width:45%"></b><i style="left:calc(45% - 7px)"></i></div><div class="slab"><span>ниже</span><span>выше</span></div></div>
+        </div>
+        <div class="row gap8" style="margin-top:12px; align-items:center; color:var(--fg3); font-size:11.5px">
+          <span class="chip" style="padding:2px 8px">Авторазметка нейросетью · в исследовании</span> Сейчас вся разметка — ваша.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="note-stamp">макет A2</div>
+</div>
+
+<!-- A3: patient on phone -->
+<div class="frame f-phone A col" id="a-patient">
+  <div class="row" style="padding:14px 16px 8px; align-items:center; gap:10px">
+    <div class="logo"><b></b></div>
+    <div><div style="font-weight:650; font-size:15px">Ваша 3D-модель</div><div style="color:var(--fg3); font-size:11.5px">по панорамному снимку</div></div>
+    <div style="margin-left:auto" class="chip">RU</div>
+  </div>
+  <div style="margin:0 16px; border:1px solid #6B5A2E; background:rgba(40,32,12,.7); color:#F0CB7E; border-radius:8px; padding:6px 10px; font-size:11.5px">Примерная 3D по снимку — не точная копия и не диагноз</div>
+  <div class="stage grow" style="margin-top:6px">
+    <img class="jaw" src="assets/jaw-right-46.png" style="left:2%; top:8%; width:96%; height:80%" />
+    <div class="pin abs" style="left:66%; top:47%"><b style="background:var(--imp)"></b><span>46 · имплантат</span></div>
+    <div class="pin abs" style="left:52%; top:22%"><b style="background:var(--cro)"></b><span>16 · коронка</span></div>
+  </div>
+  <div style="background:var(--panel); border-top:1px solid var(--line); border-radius:16px 16px 0 0; padding:10px 16px 14px">
+    <div style="width:36px; height:4px; background:#2B3947; border-radius:2px; margin:0 auto 10px"></div>
+    <div class="seg" style="margin-bottom:12px"><span class="grow" style="text-align:center">Снимок</span><span class="grow on" style="text-align:center">3D</span><span class="grow" style="text-align:center">Верх</span><span class="grow" style="text-align:center">Низ</span></div>
+    <h5>Что отметил врач</h5>
+    <div class="layer"><span class="dot" style="background:var(--imp)"></span> 46 — имплантат <em>›</em></div>
+    <div class="layer"><span class="dot" style="background:var(--cro)"></span> 16 — коронка <em>›</em></div>
+    <div class="layer"><span class="dot" style="border:1px dashed var(--mis)"></span> 47, 25 — зуба нет <em>›</em></div>
+    <div style="color:var(--fg3); font-size:11px; margin-top:10px">Вопросы о лечении — к вашему врачу.</div>
+  </div>
+  <div class="note-stamp">макет A3</div>
+</div>
+
+<script src="mock.js"></script>
+</body>
+</html>
