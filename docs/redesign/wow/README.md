@@ -56,3 +56,6 @@ holds 60 fps after switching N8AO to its performance preset — the default pres
 On a software renderer (SwiftShader, i.e. no GPU at all) the app picks *low*: no intro
 animation, no post effects, no endless decorative motion, opaque canvas.
 The unit test "builds fast enough for live sliders" (estimate rebuild) still passes.
+
+Recording of the landing (live site, real GPU): [`landing.mp4`](landing.mp4), [`landing.gif`](landing.gif).
+`after/` screenshots are taken from https://jawview.vercel.app after the deploy.
