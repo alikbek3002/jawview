@@ -1,7 +1,7 @@
 {
   "appName": "JawView",
   "team": "Aalam Team",
-  "version": "v0.1 Research Prototype",
+  "version": "v0.2 · Research prototype",
   "disclaimer": "Research prototype. Not intended for diagnosis or clinical decision-making.",
   "syntheticLabel": "Synthetic demonstration anatomy — not patient data.",
   "localOnly": "Local processing",
@@ -13,8 +13,16 @@
   "open": "Open",
   "close": "Close",
   "comingSoon": "Coming soon",
-  "notImplemented": "Not available in v0.1",
-  "nav": { "home": "Home", "dashboard": "Dashboard", "workspace": "Workspace", "cases": "Cases", "patient": "Patient Mode", "settings": "Settings" },
+  "notImplemented": "Not available in v0.2",
+  "nav": {
+    "home": "Home",
+    "dashboard": "Home",
+    "workspace": "Workspace",
+    "cases": "Cases",
+    "patient": "Patient Mode",
+    "settings": "Settings",
+    "xray": "X-ray → 3D"
+  },
   "webglMissing": "3D view unavailable: this device or graphics driver does not support WebGL.",
   "loading": "Loading…"
 }

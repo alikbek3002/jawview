@@ -1,0 +1,29 @@
+/* Shared helpers for rough direction mockups (not production CSS). */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #2a2d31; font-family: "Segoe UI", Inter, system-ui, sans-serif; padding: 40px; }
+.frame { position: relative; overflow: hidden; margin: 0 0 40px; }
+.f-desk { width: 1440px; height: 900px; }
+.f-phone { width: 390px; height: 844px; border-radius: 0; }
+.row { display: flex; }
+.col { display: flex; flex-direction: column; }
+.grow { flex: 1; min-width: 0; min-height: 0; }
+.center { align-items: center; justify-content: center; }
+.gap4 { gap: 4px; } .gap6 { gap: 6px; } .gap8 { gap: 8px; } .gap12 { gap: 12px; } .gap16 { gap: 16px; } .gap24 { gap: 24px; }
+.abs { position: absolute; }
+.mono { font-family: Consolas, "JetBrains Mono", monospace; }
+.jaw { position: absolute; object-fit: contain; pointer-events: none; }
+.pano { display: block; width: 100%; height: auto; }
+.note-stamp {
+  position: absolute; right: 10px; bottom: 8px; z-index: 50; font: 11px Consolas, monospace;
+  color: rgba(255,255,255,.55); background: rgba(0,0,0,.45); padding: 3px 7px; border-radius: 4px;
+}
+.light .note-stamp { color: rgba(0,0,0,.55); background: rgba(255,255,255,.7); }
+/* FDI tooth grid overlay on the panoramic (proportional to calibration area of the sample) */
+.tgrid { position: absolute; display: grid; grid-template-columns: repeat(16, 1fr); grid-template-rows: 1fr 1fr; }
+.tgrid > i { border: 1px solid rgba(94, 230, 200, .35); font-style: normal; font-size: 10px; color: #cfe; display: flex; justify-content: center; }
+.tgrid > i.u { align-items: flex-start; padding-top: 2px; }
+.tgrid > i.l { align-items: flex-end; padding-bottom: 2px; }
+.tgrid > i.mis { background: rgba(239, 114, 114, .35); border-color: #ef7272; }
+.tgrid > i.imp { background: rgba(90, 184, 240, .35); border-color: #5ab8f0; }
+.tgrid > i.cro { background: rgba(229, 181, 103, .35); border-color: #e5b567; }
+.tgrid > i.sel { outline: 2px solid #fff; outline-offset: -2px; z-index: 2; }

@@ -199,7 +199,7 @@ export function drawSyntheticPanoramic(
 
   // Watermark
   ctx.textBaseline = 'top';
-  ctx.fillStyle = 'rgba(255,190,60,0.9)';
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
   ctx.font = '600 22px system-ui, sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText('SYNTHETIC SAMPLE — NOT A PATIENT', 24, 20);

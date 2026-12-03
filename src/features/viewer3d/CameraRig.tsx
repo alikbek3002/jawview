@@ -4,6 +4,7 @@ import { Box3, MathUtils, PerspectiveCamera, Sphere, Vector3, type Mesh, type Ob
 import type { OrbitControls as OrbitControlsImpl } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { CameraPreset } from '@/types/anatomy';
 import { useViewerStore } from '@/stores/viewerStore';
+import { sceneRegistry } from '@/services/sceneRegistry';
 
 const DIRS: Record<CameraPreset, [number, number, number]> = {
   iso: [0.62, 0.42, 1],
@@ -45,6 +46,14 @@ export function fitSphere(root: Object3D | null): Sphere {
   return use.getBoundingSphere(new Sphere());
 }
 
+/** World-space centre of a registered object's mesh (null if it is not in the scene). */
+function focusPoint(id: string): Vector3 | null {
+  const o = sceneRegistry.meshes.get(id);
+  if (!o || !o.visible) return null;
+  const box = new Box3().setFromObject(o);
+  return box.isEmpty() ? null : box.getCenter(new Vector3());
+}
+
 /**
  * Smoothly animates the camera to `viewerStore.cameraRequest` presets and fits
  * the distance to the model. The request is consumed inside useFrame so the
@@ -55,6 +64,7 @@ export function CameraRig({ modelRef, margin = 1.08 }: { modelRef: RefObject<Obj
   const controls = useThree((s) => s.controls) as unknown as OrbitControlsImpl | null;
   const size = useThree((s) => s.size);
   const pending = useRef<CameraPreset | 'reset' | null>(useViewerStore.getState().cameraRequest.preset);
+  const pendingFocus = useRef<string | null>(null);
   const first = useRef(true);
   const anim = useRef<{
     t: number;
@@ -67,7 +77,10 @@ export function CameraRig({ modelRef, margin = 1.08 }: { modelRef: RefObject<Obj
   useEffect(
     () =>
       useViewerStore.subscribe((s, prev) => {
-        if (s.cameraRequest.nonce !== prev.cameraRequest.nonce) pending.current = s.cameraRequest.preset;
+        if (s.cameraRequest.nonce !== prev.cameraRequest.nonce) {
+          pending.current = s.cameraRequest.preset;
+          pendingFocus.current = s.cameraRequest.focusId ?? null;
+        }
       }),
     [],
   );
@@ -82,7 +95,22 @@ export function CameraRig({ modelRef, margin = 1.08 }: { modelRef: RefObject<Obj
       const hfov = 2 * Math.atan(Math.tan(fov / 2) * aspect);
       const dist = (sphere.radius / Math.sin(Math.min(fov, hfov) / 2)) * margin;
       const dir = new Vector3(...DIRS[preset]).normalize();
-      const toPos = sphere.center.clone().add(dir.multiplyScalar(dist));
+      let target = sphere.center.clone();
+      let fitDist = dist;
+      const focus = pendingFocus.current ? focusPoint(pendingFocus.current) : null;
+      pendingFocus.current = null;
+      if (focus) {
+        // look at the object from outside the arch, slightly from above/below its jaw
+        const out = focus.clone().sub(sphere.center);
+        const vertical = Math.sign(out.y || 1) * 0.35;
+        out.y = 0;
+        if (out.lengthSq() < 1e-6) out.set(0, 0, 1);
+        out.normalize();
+        dir.set(out.x, vertical, out.z + 0.25).normalize();
+        target = sphere.center.clone().lerp(focus, 0.45);
+        fitDist = dist * 0.78;
+      }
+      const toPos = target.clone().add(dir.multiplyScalar(fitDist));
       camera.near = Math.max(0.1, dist / 100);
       camera.far = dist * 20;
       camera.updateProjectionMatrix();
@@ -91,7 +119,7 @@ export function CameraRig({ modelRef, margin = 1.08 }: { modelRef: RefObject<Obj
       if (first.current) {
         first.current = false;
         camera.position.copy(toPos);
-        controls.target.copy(sphere.center);
+        controls.target.copy(target);
         controls.update();
       } else {
         anim.current = {
@@ -99,7 +127,7 @@ export function CameraRig({ modelRef, margin = 1.08 }: { modelRef: RefObject<Obj
           fromPos: camera.position.clone(),
           toPos,
           fromTarget: controls.target.clone(),
-          toTarget: sphere.center.clone(),
+          toTarget: target,
         };
       }
     }

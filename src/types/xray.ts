@@ -45,6 +45,8 @@ export interface XrayImageMeta {
   height: number;
   /** true for our generated synthetic sample panoramic */
   isSynthetic: boolean;
+  /** when the image was opened in this session (ISO time); names the case */
+  loadedAt?: string;
 }
 
 /** Pluggable estimator. Manual = doctor annotation; Neural = ONNX model in browser. */

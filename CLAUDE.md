@@ -25,6 +25,20 @@ npx playwright install chromium   # once per machine
 
 Open the dev server via `localhost`, not `127.0.0.1`.
 
+## Web deployment (Vercel)
+
+Public address: <https://jawview.vercel.app> (Vercel project `jawview`, **no git integration** —
+a push does not deploy). Deploy by hand from a checkout of the `redesign` branch:
+
+```bash
+vercel link --yes --project jawview   # once per checkout
+vercel deploy --prod --yes
+```
+
+`vercel.json` rewrites every path except `/assets/` and `/models/` to `index.html` (SPA routes;
+a missing model or chunk must stay a 404, never HTML). `.vercelignore` limits the upload to what
+the web build needs. `vercel link` may append `.env*` to `.gitignore` — do not commit that line.
+
 ## Stack
 
 React 19 + TypeScript (strict) + Vite 8 + Tailwind 4 · three 0.187 + @react-three/fiber 9 +
@@ -62,11 +76,29 @@ Layers are separated; a lower layer never imports a higher one.
   nonce, so pressing the same preset twice still animates.
 - No React state updates inside `useFrame`. FPS is shown only when actually measured.
 - Dispose geometry, materials, textures and Object URLs when a case is replaced.
-- Heavy routes/components are lazy-loaded.
+- Heavy routes/components are lazy-loaded (`src/app/routes.ts`); buttons into a heavy route use
+  `useGo()` (spinner until the chunk is loaded), chunks are prefetched when idle.
+- Do not keep a full-size WebGL canvas running under an opaque overlay: in headless Chromium
+  (SwiftShader) it stopped producing frames once uncovered. Unmount the scene instead.
+- The "Estimated 3D" chip is drawn by `JawScene` itself for every `xray-estimate` view; it has
+  no off switch on purpose.
+- Workspace chrome: top bar = case (renamable for an estimate) · "Edit the annotation" · "Show the
+  patient" · Export · "More" (import, demo cases, side panel, grid, CT demo, settings, clear
+  session). Under it a view bar in words: what to show · Front / Side / Top / Reset · Roots ·
+  Changes from the X-ray · Present. No icon-only toolbar. The CT segmentation demo is research and
+  is not a sidebar tab.
+- **Look (redesign week 2):** one graphite palette, one accent (calm blue), three data colours
+  for tooth statuses — all in `src/styles/tokens.css`. Controls use the shared classes in
+  `src/index.css` (`btn`, `btn-primary`, `btn-ghost`, `btn-sm/lg`, `btn-toggle`, `seg`, `field`,
+  `label`, `card`). No gradients, glows, `backdrop-blur`, pill chips, UPPERCASE labels, mono
+  type for UI, or text under 12 px. Honesty labels are calm neutral plaques, not amber banners.
 
 ## i18n
 
-EN (primary), RU, KG. **Every UI string goes through i18next.** Each feature owns one
+EN (primary), RU, KG. The language follows the system (Electron passes the OS language via
+preload; the browser uses `navigator.languages`): ru → RU, ky → KG, else EN. It is changed only
+in Settings (remembered in localStorage) — no language switch in headers. **Every UI string goes
+through i18next.** Each feature owns one
 namespace file per language: `src/i18n/locales/{en,ru,kg}/<feature>.json`; the file name is
 the top-level key (`t('workspace.topbar.import')`). Add a key to all three files at once —
 `tests/unit/i18n.test.ts` fails otherwise. Uncertain Kyrgyz medical terms go into
@@ -121,4 +153,5 @@ README · [XRAY_TO_3D](docs/XRAY_TO_3D.md) · [PRODUCT_VISION](docs/PRODUCT_VISI
 [ROADMAP](docs/ROADMAP.md) · [DICOM_INTEGRATION](docs/DICOM_INTEGRATION.md) ·
 [AI_INTEGRATION](docs/AI_INTEGRATION.md) · [ASSET_LICENSES](docs/ASSET_LICENSES.md) ·
 [RESEARCH_PLAN](docs/RESEARCH_PLAN.md) · [PERFORMANCE](docs/PERFORMANCE.md) ·
-[DEMO_SCRIPT](docs/DEMO_SCRIPT.md) · [KG_TERMS_REVIEW](docs/KG_TERMS_REVIEW.md)
+[DEMO_SCRIPT](docs/DEMO_SCRIPT.md) · [KG_TERMS_REVIEW](docs/KG_TERMS_REVIEW.md) ·
+[redesign](docs/redesign/README.md) ([week 1](docs/redesign/week1.md), [week 2](docs/redesign/week2.md))

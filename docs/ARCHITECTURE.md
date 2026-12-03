@@ -12,7 +12,7 @@ src/
     LandingPage  DashboardPage  WorkspacePage  CasesPage  PatientPage  SettingsPage
   features/                one folder per feature, owns its UI + i18n namespace
     viewer3d/              JawScene (R3F canvas, lights, controls, picking, camera transitions)
-    workspace/             top bar, left toolbar, layouts, status bar
+    workspace/             top bar, view bar, layouts, changes from the X-ray, status bar
     anatomy/               object tree, properties panel
     dental-chart/          FDI chart linked to caseStore selection
     import-center/         modal: drag & drop, validation, status, open

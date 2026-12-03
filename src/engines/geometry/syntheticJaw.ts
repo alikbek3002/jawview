@@ -1,5 +1,6 @@
 import {
   BufferAttribute,
+  BoxGeometry,
   BufferGeometry,
   CatmullRomCurve3,
   DoubleSide,
@@ -9,8 +10,10 @@ import {
   LatheGeometry,
   Matrix4,
   Mesh,
+  MeshBasicMaterial,
   MeshPhysicalMaterial,
   Quaternion,
+  RingGeometry,
   Shape,
   Vector2,
   Vector3,
@@ -34,7 +37,34 @@ export interface SyntheticJaw {
   group: Group;
   /** meshReference (= anatomy id) -> mesh */
   meshes: Map<string, Mesh>;
+  /**
+   * `gap-<fdi>` -> marker where an annotated missing tooth would stand (estimate only).
+   * Hidden by default; shown by "Changes from the X-ray". Not anatomy: not selectable.
+   */
+  gaps: Map<string, Mesh>;
   dispose: () => void;
+}
+
+/** Colour of "missing" on the X-ray, the chart and these markers (--jv-missing). */
+const GAP_COLOR = '#e07a72';
+
+/** A ghost crown with a ring at the occlusal end: "a tooth was here". */
+function gapMarker(dims: ToothDims): Mesh {
+  const ghost = new BoxGeometry(dims.width * 0.78, dims.crown * 0.85, dims.depth * 0.78);
+  ghost.translate(0, dims.crown * 0.45, 0);
+  const ring = new RingGeometry(dims.width * 0.34, dims.width * 0.46, 32);
+  ring.rotateX(-Math.PI / 2);
+  ring.translate(0, dims.crown * 0.9, 0);
+  const geo = mergeGeometries([ghost.toNonIndexed(), ring.toNonIndexed()], true) ?? ghost;
+  const mats = [
+    new MeshBasicMaterial({ color: GAP_COLOR, transparent: true, opacity: 0.22, depthWrite: false }),
+    new MeshBasicMaterial({ color: GAP_COLOR, transparent: true, opacity: 0.95, side: DoubleSide, depthWrite: false }),
+  ];
+  const m = new Mesh(geo, mats);
+  m.raycast = () => undefined;
+  m.renderOrder = 2;
+  m.visible = false;
+  return m;
 }
 
 interface ToothDims {
@@ -261,6 +291,34 @@ function placeArch(fdis: number[], upper: boolean, as: ArchScale = UNIT): Placed
   return out;
 }
 
+export interface ArchSlot {
+  fdi: number;
+  /** position on the template arch (top view), units ≈ mm, +z = anterior */
+  x: number;
+  z: number;
+  width: number;
+  depth: number;
+  /** rotation of the tooth in the top view (radians, around +y) */
+  angle: number;
+}
+
+/**
+ * Where each tooth sits on the (personalised) template arch, seen from above.
+ * Used by the "panoramic folds into an arch" diagram; same placement as the 3D model.
+ */
+export function archLayout(arch: 'upper' | 'lower', params?: Pick<JawEstimateParams, 'archWidth' | 'archDepth'>): ArchSlot[] {
+  const as: ArchScale = params ? { x: params.archWidth || 1, z: params.archDepth || 1 } : UNIT;
+  const upper = arch === 'upper';
+  return placeArch([...(upper ? FDI_UPPER : FDI_LOWER)], upper, as).map((t) => ({
+    fdi: t.fdi,
+    x: t.position.x,
+    z: t.position.z,
+    width: t.dims.width,
+    depth: t.dims.depth,
+    angle: Math.atan2(t.outward.x, t.outward.z),
+  }));
+}
+
 function toothMatrix(t: PlacedTooth, upper: boolean, tiltDeg = 0): Matrix4 {
   const kind = toothKind(t.fdi);
   const yaw = Math.atan2(t.outward.x, t.outward.z);
@@ -299,6 +357,8 @@ function sweep(
   ring: number,
   section: (u: number) => { inner: number; outer: number; bottom: number; top: number; crest?: 'top' | 'bottom' },
   taper = 0.05,
+  /** cross-section roundness: 1 = ellipse, < 1 = boxier super-ellipse */
+  pw = 0.7,
 ): BufferGeometry {
   const positions: number[] = [];
   const index: number[] = [];
@@ -320,7 +380,6 @@ function sweep(
       const a = (j / ring) * Math.PI * 2;
       const ca = Math.cos(a);
       const sa = Math.sin(a);
-      const pw = 0.7;
       let ox = co + Math.sign(ca) * Math.pow(Math.abs(ca), pw) * hw;
       const oy = cy + Math.sign(sa) * Math.pow(Math.abs(sa), pw) * hy;
       if (sec.crest) {
@@ -395,7 +454,7 @@ function upperJawGeometry(as: ArchScale = UNIT): BufferGeometry {
       top: OCCLUSAL_GAP + 25 + 3 * front,
       crest: 'bottom',
     };
-  });
+  }, 0.05, 0.88);
   roughen(alveolar, 0.25, 1.7);
 
   // palate: a vaulted plate closing the arch
@@ -432,8 +491,13 @@ function upperJawGeometry(as: ArchScale = UNIT): BufferGeometry {
   const merged = mergeGeometries([alveolar.toNonIndexed(), palate.toNonIndexed()]);
   alveolar.dispose();
   palate.dispose();
-  merged.computeVertexNormals();
-  return merged;
+  // weld before computing normals: non-indexed geometry would shade flat (visible facets)
+  merged.deleteAttribute('normal');
+  const welded = mergeVertices(merged, 1e-3);
+  merged.dispose();
+  welded.computeVertexNormals();
+  gumColors(welded, true, () => true);
+  return welded;
 }
 
 function ramusShape(): Shape {
@@ -464,8 +528,9 @@ function lowerJawGeometry(as: ArchScale = UNIT): BufferGeometry {
       top: -OCCLUSAL_GAP - 9.4 - 2.4 * front,
       crest: 'top',
     };
-  });
+  }, 0.05, 0.85);
   roughen(body, 0.3, 4.2);
+  gumColors(body, false, () => true);
 
   const parts: BufferGeometry[] = [body.toNonIndexed()];
   body.dispose();
@@ -491,6 +556,7 @@ function lowerJawGeometry(as: ArchScale = UNIT): BufferGeometry {
     geo.deleteAttribute('normal');
     const merged = mergeVertices(geo, 1e-3);
     merged.computeVertexNormals();
+    fillColor(merged, 1, 1, 1);
     parts.push(merged.toNonIndexed());
     ext.dispose();
   }
@@ -529,6 +595,30 @@ function fillColor(g: BufferGeometry, r: number, gg: number, b: number) {
     c[i * 3] = r;
     c[i * 3 + 1] = gg;
     c[i * 3 + 2] = b;
+  }
+  g.setAttribute('color', new Float32BufferAttribute(c, 3));
+}
+
+/**
+ * Vertex colours of the bone: gum-pink near the alveolar crest fading into bone.
+ * Colours are relative (white = the object's colour), so the user colour picker still works.
+ */
+const GUM: [number, number, number] = [0.98, 0.5, 0.52];
+function gumColors(g: BufferGeometry, upper: boolean, include: (y: number) => boolean) {
+  const pos = g.getAttribute('position') as BufferAttribute;
+  const c = new Float32Array(pos.count * 3);
+  const crest = upper ? UPPER_CREST_Y - 0.8 : LOWER_CREST_Y + 0.8;
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i);
+    const d = upper ? y - crest : crest - y; // distance away from the crest into the bone
+    let t = 1;
+    if (include(y) && d > -1.5) {
+      const k = Math.min(1, Math.max(0, (d - 6.5) / 6));
+      t = k * k * (3 - 2 * k);
+    }
+    c[i * 3] = GUM[0] + (1 - GUM[0]) * t;
+    c[i * 3 + 1] = GUM[1] + (1 - GUM[1]) * t;
+    c[i * 3 + 2] = GUM[2] + (1 - GUM[2]) * t;
   }
   g.setAttribute('color', new Float32BufferAttribute(c, 3));
 }
@@ -589,11 +679,12 @@ function mergeTwo(a: BufferGeometry, b: BufferGeometry): BufferGeometry {
 function boneMaterial(): MeshPhysicalMaterial {
   return new MeshPhysicalMaterial({
     color: BONE_COLOR,
-    roughness: 0.78,
+    vertexColors: true,
+    roughness: 0.86,
     metalness: 0,
-    sheen: 0.25,
-    sheenRoughness: 0.8,
-    sheenColor: '#fff4e0',
+    sheen: 0.35,
+    sheenRoughness: 0.7,
+    sheenColor: '#ffe9de',
     side: DoubleSide,
   });
 }
@@ -602,10 +693,12 @@ function toothMaterial(): MeshPhysicalMaterial {
   return new MeshPhysicalMaterial({
     color: TOOTH_COLOR,
     vertexColors: true,
-    roughness: 0.32,
+    roughness: 0.3,
     metalness: 0,
-    clearcoat: 0.35,
-    clearcoatRoughness: 0.35,
+    clearcoat: 0.55,
+    clearcoatRoughness: 0.22,
+    sheen: 0.15,
+    sheenColor: '#ffffff',
   });
 }
 
@@ -652,6 +745,7 @@ export function buildSyntheticJaw(params?: JawEstimateParams): SyntheticJaw {
   const group = new Group();
   group.name = params ? 'xray-estimated-jaw' : 'synthetic-demo-jaw';
   const meshes = new Map<string, Mesh>();
+  const gaps = new Map<string, Mesh>();
   const as: ArchScale = params ? { x: params.archWidth || 1, z: params.archDepth || 1 } : UNIT;
   const boneK = params?.boneHeight || 1;
 
@@ -683,7 +777,15 @@ export function buildSyntheticJaw(params?: JawEstimateParams): SyntheticJaw {
     for (const t of placeArch([...fdis], upper, as)) {
       const est: ToothEstimate | undefined = params?.teeth[t.fdi];
       const status = est?.status ?? 'present';
-      if (status === 'missing') continue;
+      if (status === 'missing') {
+        const marker = gapMarker(t.dims);
+        marker.name = `gap-${t.fdi}`;
+        marker.userData.gapFdi = t.fdi;
+        marker.applyMatrix4(toothMatrix(t, upper, 0));
+        group.add(marker);
+        gaps.set(marker.name, marker);
+        continue;
+      }
       const kind = toothKind(t.fdi);
       const lowerMolar = !upper && kind === 'molar';
       const rootScale = Math.min(1.6, Math.max(0.4, est?.rootScale ?? 1));
@@ -716,17 +818,20 @@ export function buildSyntheticJaw(params?: JawEstimateParams): SyntheticJaw {
   }
   box.addVectors(min, max).multiplyScalar(0.5);
   for (const m of meshes.values()) m.position.sub(box);
+  for (const m of gaps.values()) m.position.sub(box);
 
   return {
     group,
     meshes,
+    gaps,
     dispose: () => {
-      for (const m of meshes.values()) {
+      for (const m of [...meshes.values(), ...gaps.values()]) {
         m.geometry.dispose();
         const mats = Array.isArray(m.material) ? m.material : [m.material];
         mats.forEach((x) => x.dispose());
       }
       meshes.clear();
+      gaps.clear();
       group.clear();
     },
   };

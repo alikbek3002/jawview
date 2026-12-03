@@ -26,7 +26,9 @@ interface CaseState {
   loadImportedCase: (fileName: string, objects: AnatomyObject[]) => void;
   clearSession: () => void;
   /** Open an estimated 3D model built from a 2D X-ray (parametric, not measured). */
-  loadEstimatedCase: (params: JawEstimateParams, xray: XrayImageMeta) => void;
+  loadEstimatedCase: (params: JawEstimateParams, xray: XrayImageMeta, title?: string | null) => void;
+  /** Rename the current case (in memory only). */
+  renameCase: (title: string) => void;
   /** Update estimate params of the current 'xray-estimate' case (3D rebuilds). Keeps visibility/selection where possible. */
   updateEstimate: (params: JawEstimateParams) => void;
 
@@ -97,7 +99,12 @@ export function isEffectivelyVisible(objs: AnatomyObject[], id: string): boolean
 export function buildEstimatedAnatomy(params: JawEstimateParams): AnatomyObject[] {
   return buildDemoAnatomy()
     .filter((o) => o.fdiNumber === undefined || params.teeth[o.fdiNumber]?.status !== 'missing')
-    .map((o) => ({ ...o, source: 'xray-estimate' as const, isSynthetic: false }));
+    .map((o) => ({
+      ...o,
+      source: 'xray-estimate' as const,
+      isSynthetic: false,
+      ...(o.fdiNumber !== undefined && { toothStatus: params.teeth[o.fdiNumber]?.status ?? 'present' }),
+    }));
 }
 
 function makeDemoCase(caseId: string): JawCase {
@@ -155,14 +162,18 @@ export const useCaseStore = create<CaseState>((set, get) => ({
     useViewerStore.getState().requestCameraPreset('iso');
   },
 
-  loadEstimatedCase: (params, xray) => {
+  loadEstimatedCase: (params, xray, customTitle) => {
+    const at = xray.loadedAt ? new Date(xray.loadedAt) : new Date();
+    const time = `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
     const prev = get().currentCase;
     if (prev && prev.sourceType === 'imported-3d-model') sceneRegistry.disposeImported();
     set({
       currentCase: {
         id: `XR-${uid().toUpperCase()}`,
-        title: xray.fileName,
-        titleIsKey: false,
+        // a readable name instead of the file name: "Synthetic sample · OPG" / "X-ray estimate · 14:32"
+        title: customTitle || (xray.isSynthetic ? 'cases.xraySample.title' : 'cases.xrayFile.title'),
+        titleIsKey: !customTitle,
+        titleParams: customTitle ? undefined : { time },
         sourceType: 'xray-estimate',
         createdAt: nowIso(),
         anatomyObjects: buildEstimatedAnatomy(params),
@@ -178,6 +189,14 @@ export const useCaseStore = create<CaseState>((set, get) => ({
     });
     useViewerStore.getState().requestCameraPreset('front');
   },
+
+  renameCase: (title) =>
+    set((s) => {
+      const c = s.currentCase;
+      const v = title.trim();
+      if (!c || !v) return s;
+      return { currentCase: { ...c, title: v, titleIsKey: false, titleParams: undefined } };
+    }),
 
   updateEstimate: (params) =>
     set((s) => {

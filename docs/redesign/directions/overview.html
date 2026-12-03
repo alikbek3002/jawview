@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<title>JawView — три направления интерфейса</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #15181c; font-family: "Segoe UI", system-ui, sans-serif; color: #e8edf2; }
+  .board { width: 2400px; padding: 48px; background: #15181c; }
+  h1 { font-size: 34px; font-weight: 650; } .sub { color: #9aa6b2; font-size: 17px; margin: 8px 0 36px; }
+  .dir { display: grid; grid-template-columns: 330px 1fr; gap: 28px; padding: 28px 0; border-top: 1px solid #2a3038; }
+  .meta h2 { font-size: 26px; } .meta .tag { color: #9aa6b2; font-size: 15px; margin: 4px 0 14px; }
+  .meta p { font-size: 14.5px; line-height: 1.55; color: #c6cfd8; margin-bottom: 10px; }
+  .sw { display: flex; gap: 6px; margin: 12px 0; } .sw i { width: 38px; height: 38px; border-radius: 8px; border: 1px solid rgba(255,255,255,.12); }
+  .refs { color: #9aa6b2; font-size: 13px; }
+  .shots { display: flex; gap: 18px; align-items: flex-start; }
+  .shots img { border-radius: 10px; border: 1px solid #2a3038; display: block; }
+  .shots .d { width: 830px; } .shots .p { width: 252px; }
+  .cap { font-size: 13px; color: #9aa6b2; margin-top: 6px; }
+  .verdict { margin-top: 12px; font-size: 14px; padding: 10px 12px; border-radius: 8px; background: #1d232a; border-left: 3px solid #43d9ba; }
+</style>
+</head>
+<body>
+<div class="board" id="directions-overview">
+  <h1>JawView — три направления нового интерфейса</h1>
+  <div class="sub">Грубые макеты, не готовые экраны. 3D — текущий рендер прототипа (белые материалы — ещё не исправлены), снимок — синтетический образец. Разметка совпадает с тем, что видно на образце: 47 и 25 нет, 46 имплантат, 16 коронка.</div>
+
+  <div class="dir">
+    <div class="meta">
+      <h2>A · «Пульт»</h2>
+      <div class="tag">тёмный, плотный, точный — инструмент врача</div>
+      <div class="sw"><i style="background:#0A0F14"></i><i style="background:#121A23"></i><i style="background:#43D9BA"></i><i style="background:#5AB8F0"></i><i style="background:#E5B567"></i><i style="background:#EF7272"></i></div>
+      <p>Снимок и 3D всегда рядом. Формула и слои — по статусам, а не 36 строк. Инспектор зуба говорит словами («короче — как в шаблоне — длиннее»). Кисти на клавишах 1–4 и отмена.</p>
+      <div class="refs">Референсы: Linear, Figma, 3Shape Unite, exocad</div>
+      <div class="verdict">Ближе всего к текущему коду: эволюция, а не переписывание.</div>
+    </div>
+    <div class="shots">
+      <div><img class="d" src="a-workspace.png" /><div class="cap">A1 · рабочая среда врача</div></div>
+      <div><img class="d" src="a-xray.png" /><div class="cap">A2 · «Рентген → 3D» на одном экране</div></div>
+      <div><img class="p" src="a-patient.png" /><div class="cap">A3 · пациент</div></div>
+    </div>
+  </div>
+
+  <div class="dir">
+    <div class="meta">
+      <h2>B · «Кабинет»</h2>
+      <div class="tag">светлый, спокойный — консультация с пациентом</div>
+      <div class="sw"><i style="background:#F3F1EC"></i><i style="background:#FFFFFF"></i><i style="background:#0E8A78"></i><i style="background:#2F86C8"></i><i style="background:#C98A1B"></i><i style="background:#D9534F"></i></div>
+      <p>Рабочая среда собирает «сюжет консультации» — сцены с камерой, подсветкой и подписью врача. Разметка снимка — мастер вопросов («каких зубов нет?», «где имплантаты?»). Пациент листает сцены на телефоне.</p>
+      <div class="refs">Референсы: Complete Anatomy, BioDigital Human, ClinCheck, 3Shape (пациент на телефоне)</div>
+      <div class="verdict">Сильнее всего для пациента и для истории на сцене; нужна светлая тема и сцены.</div>
+    </div>
+    <div class="shots">
+      <div><img class="d" src="b-workspace.png" /><div class="cap">B1 · рабочая среда: сюжет консультации</div></div>
+      <div><img class="d" src="b-xray.png" /><div class="cap">B2 · «Рентген → 3D» вопросами</div></div>
+      <div><img class="p" src="b-patient.png" /><div class="cap">B3 · пациент: сцены</div></div>
+    </div>
+  </div>
+
+  <div class="dir">
+    <div class="meta">
+      <h2>C · «Плёнка → 3D»</h2>
+      <div class="tag">снимок — главный герой; эффектно для жюри</div>
+      <div class="sw"><i style="background:#06080B"></i><i style="background:#10161E"></i><i style="background:#5EE6F0"></i><i style="background:#6CB8FF"></i><i style="background:#F2C46B"></i><i style="background:#FF7A7A"></i></div>
+      <p>Панели плавают над холстом. Под моделью лежит исходный снимок, ползунок «снимок ↔ 3D». Экран разметки показывает, как полоса панорамы сворачивается в дугу: линия от каждого зуба на снимке к месту на дуге. Пациент «стягивает» снимок в 3D пальцем.</p>
+      <div class="refs">Референсы: Spline, Diagnocat (наложение на снимок), Blue Sky Plan (синхронные виды)</div>
+      <div class="verdict">Лучший «вау» и объяснение метода; панели-стекло хуже для долгой работы.</div>
+    </div>
+    <div class="shots">
+      <div><img class="d" src="c-workspace.png" /><div class="cap">C1 · рабочая среда: 3D над плёнкой</div></div>
+      <div><img class="d" src="c-xray.png" /><div class="cap">C2 · «Рентген → 3D»: снимок сворачивается в дугу</div></div>
+      <div><img class="p" src="c-patient.png" /><div class="cap">C3 · пациент: от снимка к 3D</div></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

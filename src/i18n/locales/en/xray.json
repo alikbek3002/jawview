@@ -3,21 +3,23 @@
   "disclaimer": "Estimated 3D from a 2D X-ray — not a measured reconstruction. Not for diagnosis, surgery or measurements.",
   "steps": {
     "label": "Steps",
-    "load": "Load X-ray",
-    "calibrate": "Calibrate",
-    "annotate": "Annotate",
-    "result": "3D result"
+    "load": "Image",
+    "calibrate": "Lines",
+    "annotate": "Teeth",
+    "result": "Done"
   },
   "nav": {
     "workspace": "Workspace",
     "discard": "Discard image",
     "back": "Back",
-    "toAnnotate": "Annotate teeth",
-    "toResult": "View 3D"
+    "toAnnotate": "Next: teeth",
+    "toResult": "Next: result",
+    "exit": "Exit"
   },
   "image": {
     "alt": "Panoramic X-ray",
-    "synthetic": "Synthetic sample"
+    "synthetic": "Synthetic sample",
+    "sampleTitle": "Synthetic sample OPG"
   },
   "load": {
     "title": "Estimated 3D from a panoramic X-ray",
@@ -25,14 +27,16 @@
     "drop": "Drop a panoramic X-ray here",
     "formats": "PNG, JPG or WebP · up to {{size}} MB",
     "browse": "Choose image",
-    "sampleText": "No image at hand? Use a generated sample radiograph with two missing teeth, an implant and a crown.",
-    "sample": "Use synthetic sample",
+    "sampleText": "Open the synthetic sample: two teeth missing, an implant and a crown.",
+    "sample": "Open the sample",
     "how": {
       "1": "Align the guides with the arch ends, the occlusal plane and the root apices.",
       "2": "Mark each tooth: present, missing, implant or crown. Adjust roots and arch shape.",
       "3": "See the estimated 3D update live, then open it in the workspace."
     },
-    "privacy": "The image is kept only in memory of the current session. It is never sent to a server or saved, and is gone once the app or tab is closed or reloaded."
+    "privacy": "The image is kept only in memory of the current session. It is never sent to a server or saved, and is gone once the app or tab is closed or reloaded.",
+    "sampleTitle": "No X-ray at hand?",
+    "howTitle": "How it works"
   },
   "errors": {
     "too-large": "The image is too large (limit {{size}} MB).",
@@ -42,8 +46,8 @@
     "unknown": "Something went wrong while loading the image."
   },
   "calibrate": {
-    "title": "Calibrate the guides",
-    "body": "Drag the lines on the image. The tooth grid in the next step is placed between them, so a rough fit is enough.",
+    "title": "Five lines",
+    "body": "The lines already sit where the template expects them. Move them if the arch on the image is narrower, wider, higher or lower. Being a little off barely changes the result.",
     "reset": "Reset guides",
     "guides": {
       "left": "Arch end (patient right)",
@@ -58,7 +62,9 @@
       "occlusalY": "where upper and lower teeth meet",
       "upperApexY": "approximate level of upper root tips",
       "lowerApexY": "approximate level of lower root tips"
-    }
+    },
+    "roughly": "Roughly is good enough",
+    "why": "Why: between the lines the image is split into 32 columns, one per tooth. In the next step you mark the teeth in those columns."
   },
   "annotate": {
     "brush": "Tooth status",
@@ -67,8 +73,14 @@
     "brushHint": "Click teeth on the image to apply this status.",
     "toothTitle": "Tooth {{fdi}}",
     "noTooth": "Tooth",
-    "noToothHint": "Select a tooth on the image to adjust its root length and tilt.",
-    "toothAria": "Tooth {{fdi}}: {{status}}"
+    "noToothHint": "Click a tooth on the X-ray or in 3D — its status, root length and tilt appear here.",
+    "toothAria": "Tooth {{fdi}}: {{status}}",
+    "brushLabel": "Mark as:",
+    "undo": "Undo",
+    "summary": "Teeth marked: {{marked}}; the other {{rest}} are as in the template.",
+    "howto": "A click applies the mark, a second click returns “present”. Keys 1–4, undo Ctrl+Z.",
+    "fillSample": "As on the sample",
+    "sampleHint": "On the sample: 47 and 25 missing, implant 46, crown 16"
   },
   "status": {
     "present": "Present",
@@ -77,12 +89,12 @@
     "crown": "Crown"
   },
   "params": {
-    "title": "Arch shape",
+    "title": "Arch and bone",
     "archWidth": "Arch width",
     "archDepth": "Arch depth",
     "boneHeight": "Bone height",
-    "rootScale": "Root length",
-    "tilt": "Tilt (crown to distal)"
+    "rootScale": "Root",
+    "tilt": "Tilt"
   },
   "origin": {
     "label": "Values from",
@@ -101,18 +113,72 @@
       "ok": "Model suggestions applied — marked with a dot. Check every tooth.",
       "notModel": "The model returned no suggestion. Annotate manually.",
       "error": "The model failed to run on this image. Annotate manually."
-    }
+    },
+    "chip": "Auto-annotation — in research",
+    "yours": "All annotation is yours for now."
   },
   "result": {
-    "label": "Estimated from X-ray — not measured",
+    "label": "Estimated 3D — not a measurement",
     "title": "Estimated 3D",
-    "body": "A template jaw personalised from your annotation. Depth, bone thickness and canals are not recovered from a 2D image. Edits update the 3D live.",
+    "body": "A template jaw fitted to your annotation. Depth, bone thickness and canals cannot be recovered from a 2D image — surgery and implant planning need CBCT.",
     "openWorkspace": "Open in Workspace",
-    "patient": "Patient view"
+    "patient": "Show the patient",
+    "tabs": {
+      "fold": "X-ray on the arch",
+      "blend": "X-ray over 3D"
+    },
+    "tabHint": {
+      "fold": "Click a tooth on the X-ray or on the arch",
+      "blend": "Drag the slider: the X-ray shows through the 3D"
+    },
+    "marked": "Marked on the X-ray",
+    "none": "Nothing marked: all teeth present as in the template.",
+    "rest": "The other {{n}} are \"present\" as in the template."
   },
   "phone": {
     "body": "On a phone you can preview the flow with a synthetic sample. Annotation needs a larger screen.",
     "build": "Build estimated 3D",
     "desktop": "Use a desktop or tablet to calibrate and annotate your own X-ray."
+  },
+  "footerPrivacy": "The image never leaves this computer and is gone when the tab closes",
+  "toast": {
+    "body": "3D updated · camera turned to the tooth"
+  },
+  "words": {
+    "template": "as in the template",
+    "width": {
+      "less": "narrower",
+      "more": "wider"
+    },
+    "depth": {
+      "less": "flatter",
+      "more": "deeper"
+    },
+    "bone": {
+      "less": "lower",
+      "more": "higher"
+    },
+    "root": {
+      "less": "shorter",
+      "more": "longer"
+    },
+    "tilt": {
+      "less": "crown to the midline",
+      "none": "upright",
+      "more": "crown to the back"
+    }
+  },
+  "fold": {
+    "aria": "X-ray folded into the template arch",
+    "lower": "Lower arch",
+    "upper": "Upper arch",
+    "howTitle": "How to read this",
+    "how": "A panoramic is the dental arch unrolled into a strip. We fold it back: each column of the image is one tooth on the template arch.",
+    "template": "The arch is a template fitted to your annotation, not a measurement.",
+    "archLabel": "Which arch"
+  },
+  "blend": {
+    "image": "X-ray",
+    "aria": "X-ray ↔ 3D"
   }
 }

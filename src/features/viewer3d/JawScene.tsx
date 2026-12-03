@@ -1,6 +1,7 @@
 import { Component, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { useTranslation } from 'react-i18next';
+import { Info } from 'lucide-react';
 import { useCaseStore } from '@/stores/caseStore';
 import { useViewerStore } from '@/stores/viewerStore';
 import { sceneRegistry } from '@/services/sceneRegistry';
@@ -8,11 +9,13 @@ import { detectWebGL } from './webgl';
 import { SceneContent, type Variant } from './SceneContent';
 
 export interface JawSceneProps {
-  /** workspace: full tools; patient: touch-first, simplified; hero: landing, auto-rotate, no wheel capture */
-  variant?: 'workspace' | 'patient' | 'hero';
+  /** workspace: full tools; preview: like workspace without grid/axes; patient: touch-first; hero: landing, auto-rotate */
+  variant?: 'workspace' | 'preview' | 'patient' | 'hero';
   className?: string;
   /** Show the "synthetic demonstration anatomy" caption over the canvas (default true). */
   showSyntheticLabel?: boolean;
+  /** Where the (always shown) "estimated 3D" chip sits for X-ray estimate cases. */
+  estimateLabel?: 'top' | 'bottom';
 }
 
 function Message({ k }: { k: string }) {
@@ -37,10 +40,11 @@ class CanvasBoundary extends Component<{ children: ReactNode }, { failed: boolea
   }
 }
 
-export function JawScene({ variant = 'workspace', className = '', showSyntheticLabel = true }: JawSceneProps) {
+export function JawScene({ variant = 'workspace', className = '', showSyntheticLabel = true, estimateLabel = 'top' }: JawSceneProps) {
   const { t } = useTranslation();
   const [webgl] = useState(() => detectWebGL());
   const currentCase = useCaseStore((s) => s.currentCase);
+  const presenting = useViewerStore((s) => s.presenting) && variant === 'workspace';
   const down = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
@@ -87,15 +91,19 @@ export function JawScene({ variant = 'workspace', className = '', showSyntheticL
       )}
       {importedMissing && <Message k="viewer.importedMissing" />}
       {showSyntheticLabel && webgl && currentCase?.isDemo && (
-        <div className="pointer-events-none absolute bottom-2 left-3 select-none text-[11px] text-fg-2">
+        <div className="pointer-events-none absolute bottom-2 left-3 text-[12px] text-fg-3 select-none">
           {t('viewer.syntheticLabel')}
         </div>
       )}
-      {showSyntheticLabel && webgl && currentCase?.sourceType === 'xray-estimate' && (
+      {/* Honesty rule: every view of an estimate says so — not optional, not hideable. */}
+      {currentCase?.sourceType === 'xray-estimate' && (
         <div
           data-testid="estimated-label"
-          className="pointer-events-none absolute bottom-2 left-3 select-none text-[11px] text-fg-2"
+          className={`pointer-events-none absolute inset-x-2 z-10 mx-auto flex w-fit max-w-[calc(100%-1rem)] items-center gap-2 rounded-md border border-line-strong bg-panel text-center leading-tight text-fg select-none ${
+            presenting ? 'px-4 py-2.5 text-[17px]' : 'px-3 py-1.5 text-[12.5px]'
+          } ${estimateLabel === 'top' ? 'top-3' : 'bottom-3'}`}
         >
+          <Info size={presenting ? 18 : 14} className="shrink-0 text-fg-3" aria-hidden />
           {t('viewer.estimatedLabel')}
         </div>
       )}

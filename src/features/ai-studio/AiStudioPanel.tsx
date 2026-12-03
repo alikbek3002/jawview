@@ -46,10 +46,10 @@ export function AiStudioPanel() {
           <li key={s.key} className="flex items-start justify-between gap-2 px-2.5 py-2">
             <div className="min-w-0">
               <div className="font-medium text-fg">{t(`ai.sections.${s.key}.title`)}</div>
-              <div className="text-[11.5px] leading-snug text-fg-3">{t(`ai.sections.${s.key}.desc`)}</div>
+              <div className="text-[12px] leading-snug text-fg-3">{t(`ai.sections.${s.key}.desc`)}</div>
             </div>
             <span
-              className={`shrink-0 rounded-sm border px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide ${
+              className={`shrink-0 text-[12px] ${
                 s.status === 'demo' ? 'border-accent/40 text-accent' : 'border-line text-fg-3'
               }`}
             >
@@ -66,7 +66,7 @@ export function AiStudioPanel() {
               type="button"
               data-testid="ai-run"
               onClick={run}
-              className="flex items-center justify-center gap-2 rounded-md bg-accent px-3 py-2 font-medium text-bg transition-opacity hover:opacity-90"
+              className="btn btn-primary w-full"
             >
               <Play size={14} aria-hidden />
               {t('ai.run')}
@@ -102,7 +102,7 @@ export function AiStudioPanel() {
       )}
 
       <div className="rounded-md border border-line p-2.5" data-testid="ai-status" aria-live="polite">
-        <div className="mb-1.5 flex items-center justify-between text-[11px] uppercase tracking-wide text-fg-3">
+        <div className="mb-1.5 flex items-center justify-between label">
           <span>{t('ai.progress')}</span>
           <span>{t(`ai.jobStatus.${job?.status ?? 'idle'}`)}</span>
         </div>
@@ -116,7 +116,7 @@ export function AiStudioPanel() {
             return (
               <li key={k} className={`flex items-center gap-2 text-[12px] ${active ? 'text-fg' : done ? 'text-fg-2' : 'text-fg-3'}`}>
                 <span
-                  className={`h-1.5 w-1.5 shrink-0 rounded-full ${active ? 'animate-pulse bg-accent' : done ? 'bg-accent/60' : 'bg-line'}`}
+                  className={`h-1.5 w-1.5 shrink-0 rounded-full ${active ? 'animate-pulse bg-accent' : done ? 'bg-fg-3' : 'bg-line'}`}
                   aria-hidden
                 />
                 {t(k)}
@@ -129,7 +129,7 @@ export function AiStudioPanel() {
 
       {(running || job?.status === 'completed') && (
         <div className="rounded-md border border-line p-2.5">
-          <div className="mb-1.5 text-[11px] uppercase tracking-wide text-fg-3">{t('ai.legend')}</div>
+          <div className="mb-1.5 label">{t('ai.legend')}</div>
           <ul className="grid grid-cols-2 gap-x-2 gap-y-1">
             {LEGEND.map((g) => (
               <li key={g} className="flex items-center gap-1.5 text-[12px] text-fg-2">
@@ -151,7 +151,7 @@ export function AiStudioPanel() {
         </div>
       )}
 
-      <p className="text-[11px] leading-snug text-fg-3">{t('ai.footnote')}</p>
+      <p className="text-[12px] leading-snug text-fg-3">{t('ai.footnote')}</p>
     </div>
   );
 }

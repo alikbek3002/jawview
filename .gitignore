@@ -36,3 +36,6 @@ research/xray2d3d/data/
 
 # десктоп-сборки (установщик ~100 МБ) — не в git, раздаются отдельно
 release/
+docs/redesign/refs/
+# Vercel CLI (локальная привязка к проекту)
+.vercel

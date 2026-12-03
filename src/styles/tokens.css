@@ -1,37 +1,55 @@
 /*
- * JawView design tokens. Dark theme is default; a light theme can be added
- * by redefining the same variables under [data-theme="light"].
- * Tailwind utilities map to these via @theme in index.css (bg-bg, text-fg, border-line, ...).
+ * JawView design tokens (v2, «спокойный графит»).
+ *
+ * One neutral graphite palette, one accent (calm blue), three data colours for tooth
+ * statuses. No gradients, glows, glass or neon. Tailwind utilities map to these through
+ * @theme in index.css (bg-bg, text-fg, border-line, bg-accent, ...).
+ *
+ * Spacing follows a 4 px grid (Tailwind's default scale). Type scale: 12 / 13 / 14 / 16 / 20 / 28 / 40.
+ * Nothing in the UI is smaller than 12 px.
  */
 :root {
-  /* color */
-  --jv-bg: #0b1118;
-  --jv-bg-2: #101923;
-  --jv-panel: #141f2b;
-  --jv-panel-hover: #1a2836;
-  --jv-line: #263545;
-  --jv-accent: #43d9ba;
-  --jv-accent-2: #38a9c4;
-  --jv-fg: #eaf1f7;
-  --jv-fg-2: #8c9dad;
-  --jv-fg-3: #5d6e7e;
-  --jv-warn: #e5b567;
-  --jv-error: #ef7272;
+  /* surfaces: graphite, not navy */
+  --jv-bg: #151619; /* app background */
+  --jv-bg-2: #1b1c20; /* insets, 3D canvas, image wells */
+  --jv-panel: #202125; /* bars, panels, cards */
+  --jv-panel-hover: #292a2f; /* hover on panel items */
+  --jv-line: #323439; /* hairlines and control borders */
+  --jv-line-strong: #43464d; /* hovered borders, separators that must read */
+
+  /* text */
+  --jv-fg: #e9eaec;
+  --jv-fg-2: #b0b3b9;
+  --jv-fg-3: #8a8e96; /* ≥4.5:1 on --jv-panel */
+
+  /* the one accent: calm blue. -strong is the button fill (white text ≥4.5:1) */
+  --jv-accent: #7aa7f5;
+  --jv-accent-strong: #2f6bd3;
+  --jv-accent-strong-hover: #3a77e0;
+
+  /* data colours: tooth statuses on the X-ray, the chart and in 3D */
+  --jv-missing: #e07a72;
+  --jv-implant: #a593f2;
+  --jv-crown: #d9a94f;
+
+  /* feedback */
+  --jv-warn: #d9a94f;
+  --jv-error: #e07a72;
+  --jv-ok: #6dbb92;
 
   /* radius */
   --jv-r-sm: 4px;
   --jv-r-md: 6px;
-  --jv-r-lg: 10px;
+  --jv-r-lg: 8px;
 
   /* sizing */
-  --jv-topbar-h: 56px;
-  --jv-toolbar-w: 52px;
-  --jv-sidebar-w: 288px;
+  --jv-topbar-h: 48px;
+  --jv-sidebar-w: 320px;
   --jv-statusbar-h: 28px;
 
-  /* type */
-  --jv-font: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
-  --jv-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, ui-monospace, monospace;
+  /* type: the system UI font (Segoe UI on Windows) — no web fonts, nothing loaded from outside */
+  --jv-font: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Roboto, Arial, sans-serif;
+  --jv-mono: 'Cascadia Mono', Consolas, ui-monospace, monospace;
 
   color-scheme: dark;
 }

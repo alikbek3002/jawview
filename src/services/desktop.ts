@@ -7,6 +7,8 @@ interface DesktopInfo {
   isDesktop: true;
   platform: string;
   versions: { electron: string; chrome: string };
+  /** OS language (BCP 47), used to pick the interface language on first start */
+  locale?: string;
 }
 
 export const desktop: DesktopInfo | null =

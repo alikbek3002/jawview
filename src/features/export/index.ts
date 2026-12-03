@@ -103,7 +103,7 @@ export async function exportDemoGlb(): Promise<boolean> {
 }
 
 function caseTitle(c: JawCase): string {
-  return c.titleIsKey ? i18n.t(c.title) : c.title;
+  return c.titleIsKey ? i18n.t(c.title, c.titleParams ?? {}) : c.title;
 }
 
 function estimateLines(c: JawCase): string[] {

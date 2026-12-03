@@ -61,7 +61,7 @@ export const xraySession = {
       file,
       url,
       bitmap,
-      meta: { fileName: file.name, width: bitmap.width, height: bitmap.height, isSynthetic: !!opts.isSynthetic },
+      meta: { fileName: file.name, width: bitmap.width, height: bitmap.height, isSynthetic: !!opts.isSynthetic, loadedAt: new Date().toISOString() },
       version: ++version,
     };
     emit();

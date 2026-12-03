@@ -10,11 +10,18 @@ import type { CameraPreset, ViewerTool, WorkspaceLayout } from '@/types/anatomy'
 interface ViewerStoreState {
   activeTool: ViewerTool;
   cameraPreset: CameraPreset;
-  cameraRequest: { preset: CameraPreset | 'reset'; nonce: number };
+  /** `focusId`: turn the camera towards this anatomy object (keeps the whole model in view). */
+  cameraRequest: { preset: CameraPreset | 'reset'; nonce: number; focusId?: string };
   layout: WorkspaceLayout;
   showGrid: boolean;
   showAxes: boolean;
   fullscreen: boolean;
+  /** Bone made see-through so roots (length / tilt from the annotation) are visible. */
+  showRoots: boolean;
+  /** Estimate: tint implants / crowns and mark missing teeth ("what the annotation changed"). */
+  highlightChanges: boolean;
+  /** Presentation mode (F): panels hidden, model auto-rotates, big honesty label. */
+  presenting: boolean;
   fps: number | null;
   modelLoaded: boolean;
   webglAvailable: boolean | null;
@@ -22,10 +29,15 @@ interface ViewerStoreState {
 
   setTool: (t: ViewerTool) => void;
   requestCameraPreset: (p: CameraPreset | 'reset') => void;
+  /** Turn the camera to look at one object (a tooth) from outside the arch. */
+  requestFocus: (objectId: string) => void;
   setLayout: (l: WorkspaceLayout) => void;
   toggleGrid: () => void;
   toggleAxes: () => void;
   setFullscreen: (v: boolean) => void;
+  setShowRoots: (v: boolean) => void;
+  setHighlightChanges: (v: boolean) => void;
+  setPresenting: (v: boolean) => void;
   setFps: (fps: number | null) => void;
   setModelLoaded: (v: boolean) => void;
   setWebglAvailable: (v: boolean) => void;
@@ -36,9 +48,13 @@ export const useViewerStore = create<ViewerStoreState>((set) => ({
   cameraPreset: 'iso',
   cameraRequest: { preset: 'iso', nonce: 0 },
   layout: '3d-focus',
-  showGrid: true,
-  showAxes: true,
+  // grid and axes are engineering aids: off by default, available in Settings
+  showGrid: false,
+  showAxes: false,
   fullscreen: false,
+  showRoots: false,
+  highlightChanges: false,
+  presenting: false,
   fps: null,
   modelLoaded: false,
   webglAvailable: null,
@@ -50,10 +66,15 @@ export const useViewerStore = create<ViewerStoreState>((set) => ({
       cameraPreset: preset === 'reset' ? 'iso' : preset,
       cameraRequest: { preset, nonce: s.cameraRequest.nonce + 1 },
     })),
+  requestFocus: (focusId) =>
+    set((s) => ({ cameraRequest: { preset: s.cameraPreset, nonce: s.cameraRequest.nonce + 1, focusId } })),
   setLayout: (layout) => set({ layout }),
   toggleGrid: () => set((s) => ({ showGrid: !s.showGrid })),
   toggleAxes: () => set((s) => ({ showAxes: !s.showAxes })),
   setFullscreen: (fullscreen) => set({ fullscreen }),
+  setShowRoots: (showRoots) => set({ showRoots }),
+  setHighlightChanges: (highlightChanges) => set({ highlightChanges }),
+  setPresenting: (presenting) => set({ presenting }),
   setFps: (fps) => set({ fps }),
   setModelLoaded: (modelLoaded) => set({ modelLoaded }),
   setWebglAvailable: (webglAvailable) => set({ webglAvailable }),

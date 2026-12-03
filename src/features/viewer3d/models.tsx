@@ -8,7 +8,12 @@ import { applyAnatomyState } from './anatomySync';
 
 export function syncNow() {
   const s = useCaseStore.getState();
-  applyAnatomyState(s.currentCase?.anatomyObjects ?? [], s.selectedObjectId, s.hoveredObjectId);
+  const v = useViewerStore.getState();
+  const isEstimate = s.currentCase?.sourceType === 'xray-estimate';
+  applyAnatomyState(s.currentCase?.anatomyObjects ?? [], s.selectedObjectId, s.hoveredObjectId, {
+    showRoots: v.showRoots,
+    highlightChanges: isEstimate && v.highlightChanges,
+  });
 }
 
 /** Procedural synthetic demo jaw. Geometry is built once per mount and disposed on unmount. */
@@ -65,10 +70,12 @@ export function EstimatedModel() {
   useEffect(() => {
     if (!jaw) return;
     for (const [ref, mesh] of jaw.meshes) sceneRegistry.register(ref, mesh);
+    for (const [ref, mesh] of jaw.gaps) sceneRegistry.register(ref, mesh);
     syncNow();
     useViewerStore.getState().setModelLoaded(true);
     return () => {
       for (const [ref, mesh] of jaw.meshes) sceneRegistry.unregister(ref, mesh);
+      for (const [ref, mesh] of jaw.gaps) sceneRegistry.unregister(ref, mesh);
       jaw.dispose();
     };
   }, [jaw]);

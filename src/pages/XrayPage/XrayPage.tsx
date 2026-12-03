@@ -1,18 +1,31 @@
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ArrowRight, Box, Check, MonitorSmartphone, RotateCcw, TriangleAlert, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Loader2 } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
-import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
-import { TOOTH_STATUSES } from '@/engines/xray/calibration';
-import { DEFAULT_CALIBRATION } from '@/engines/xray/calibration';
+import { Disclaimer } from '@/components/ui/Disclaimer';
+import { DEFAULT_CALIBRATION, statusCounts } from '@/engines/xray/calibration';
 import { SAMPLE_CALIBRATION, sampleEstimate } from '@/engines/xray/syntheticPanoramic';
 import { xraySession } from '@/services/xraySession';
 import { useCaseStore } from '@/stores/caseStore';
+import { useViewerStore } from '@/stores/viewerStore';
+import { useGo } from '@/app/useGo';
 import { useXrayEditor, XRAY_STEPS, type XrayStep } from '@/features/xray-to-3d/xrayEditorStore';
 import { XrayImageView, STATUS_DOT } from '@/features/xray-to-3d/XrayImageView';
-import { AnnotatePanel } from '@/features/xray-to-3d/AnnotatePanel';
+import { StatusLegend } from '@/features/xray-to-3d/StatusLegend';
+import {
+  ArchControls,
+  BrushBar,
+  ChangeToast,
+  NeuralChip,
+  ToothEditor,
+  useAnnotateShortcuts,
+} from '@/features/xray-to-3d/AnnotatePanel';
+import { CalibrateGuide } from '@/features/xray-to-3d/CalibrateGuide';
+import { ArchFoldView } from '@/features/xray-to-3d/ArchFoldView';
+import { XrayBlendView } from '@/features/xray-to-3d/XrayBlendView';
 import { LoadStep, startWithSample } from '@/features/xray-to-3d/LoadStep';
+import { focusTargetFor, syncEstimateCase } from '@/features/xray-to-3d/estimateCase';
 
 const JawScene = lazy(() => import('@/features/viewer3d/JawScene'));
 
@@ -33,22 +46,6 @@ function useIsPhone() {
   return phone;
 }
 
-/** xraySession version the 3D case was created for */
-let caseForVersion = -1;
-
-/** Open (or refresh) the estimated case in the shared case store. */
-function syncCase() {
-  const entry = xraySession.get();
-  const ed = useXrayEditor.getState();
-  if (!entry) return;
-  const cs = useCaseStore.getState();
-  if (cs.currentCase?.sourceType === 'xray-estimate' && caseForVersion === entry.version) cs.updateEstimate(ed.params);
-  else {
-    cs.loadEstimatedCase(ed.params, entry.meta);
-    caseForVersion = entry.version;
-  }
-}
-
 /** Live sync while annotating: throttled updateEstimate on every change. */
 function useLiveEstimateSync(active: boolean) {
   const params = useXrayEditor((s) => s.params);
@@ -58,7 +55,7 @@ function useLiveEstimateSync(active: boolean) {
     if (timer.current !== null) return;
     timer.current = window.setTimeout(() => {
       timer.current = null;
-      syncCase();
+      syncEstimateCase();
     }, 90);
   }, [params, active]);
   useEffect(
@@ -70,48 +67,75 @@ function useLiveEstimateSync(active: boolean) {
   );
 }
 
-function DisclaimerBanner() {
-  const { t } = useTranslation();
-  return (
-    <p
-      data-testid="xray-disclaimer"
-      className="flex shrink-0 items-center gap-1.5 border-b border-warn/30 bg-warn/5 px-3 py-1.5 text-[12px] text-warn"
-    >
-      <TriangleAlert size={13} className="shrink-0" aria-hidden />
-      {t('xray.disclaimer')}
-    </p>
-  );
+/**
+ * Selection is shared both ways: a click on a tooth in the X-ray selects (and turns the
+ * camera to) it in 3D; a click on a tooth in 3D selects it on the X-ray.
+ */
+function useSelectionBridge(active: boolean) {
+  useEffect(() => {
+    if (!active) return;
+    let focusTimer: number | undefined;
+    const unEditor = useXrayEditor.subscribe((s, prev) => {
+      const fdiChanged = s.selectedFdi !== prev.selectedFdi;
+      const clicked = s.lastChange && s.lastChange !== prev.lastChange;
+      if (!fdiChanged && !clicked) return;
+      const fdi = s.selectedFdi;
+      if (fdi === null) return;
+      window.clearTimeout(focusTimer);
+      // after the live sync rebuilt the model (missing teeth have no mesh)
+      focusTimer = window.setTimeout(() => {
+        const cs = useCaseStore.getState();
+        const id = `tooth-${fdi}`;
+        const exists = cs.currentCase?.anatomyObjects.some((o) => o.id === id);
+        if (cs.selectedObjectId !== (exists ? id : null)) cs.select(exists ? id : null);
+        const target = focusTargetFor(fdi);
+        if (target) useViewerStore.getState().requestFocus(target);
+      }, 260);
+    });
+    const unCase = useCaseStore.subscribe((s, prev) => {
+      if (s.selectedObjectId === prev.selectedObjectId) return;
+      const m = s.selectedObjectId?.match(/^tooth-(\d\d)$/);
+      if (m) useXrayEditor.getState().select(Number(m[1]));
+    });
+    return () => {
+      window.clearTimeout(focusTimer);
+      unEditor();
+      unCase();
+    };
+  }, [active]);
 }
 
+/** Four numbered steps; done ones show a check, the current one is filled. */
 function Stepper({ step, hasImage, go }: { step: XrayStep; hasImage: boolean; go: (s: XrayStep) => void }) {
   const { t } = useTranslation();
   const cur = XRAY_STEPS.indexOf(step);
   return (
-    <ol className="flex items-center gap-0.5" aria-label={t('xray.steps.label')}>
+    <ol className="flex items-center gap-1" aria-label={t('xray.steps.label')}>
       {XRAY_STEPS.map((s, i) => {
         const done = i < cur;
         const active = s === step;
         return (
           <li key={s} className="flex items-center">
-            {i > 0 && <span className="mx-1 h-px w-4 bg-line" aria-hidden />}
+            {i > 0 && <span className={`mx-1.5 h-px w-6 ${done || active ? 'bg-fg-3' : 'bg-line-strong'}`} aria-hidden />}
             <button
               type="button"
               data-testid={`xray-step-${s}`}
               aria-current={active ? 'step' : undefined}
               disabled={s !== 'load' && !hasImage}
               onClick={() => go(s)}
-              className={`flex h-7 items-center gap-1.5 rounded-sm px-2 text-[12px] whitespace-nowrap disabled:opacity-35 ${
-                active ? 'bg-accent/15 text-fg' : 'text-fg-2 hover:bg-panel-hover hover:text-fg'
+              className={`flex h-8 items-center gap-2 rounded-md px-2 text-[13px] whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-40 ${
+                active ? 'font-medium text-fg' : done ? 'text-fg-2 hover:text-fg' : 'text-fg-3 hover:text-fg-2'
               }`}
             >
               <span
-                className={`flex h-4 w-4 items-center justify-center rounded-full border font-mono text-[10px] ${
-                  active ? 'border-accent text-accent' : done ? 'border-accent/60 bg-accent/20 text-accent' : 'border-line text-fg-3'
+                className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-semibold ${
+                  active ? 'bg-accent-strong text-white' : done ? 'border border-fg-3 text-fg-2' : 'border border-line-strong text-fg-3'
                 }`}
+                aria-hidden
               >
-                {done ? <Check size={9} /> : i + 1}
+                {done ? <Check size={12} strokeWidth={3} /> : i + 1}
               </span>
-              <span className="hidden md:inline">{t(`xray.steps.${s}`)}</span>
+              <span className="max-md:sr-only">{t(`xray.steps.${s}`)}</span>
             </button>
           </li>
         );
@@ -120,43 +144,15 @@ function Stepper({ step, hasImage, go }: { step: XrayStep; hasImage: boolean; go
   );
 }
 
-function Legend() {
-  const { t } = useTranslation();
+const btnPrimary = 'btn btn-primary';
+
+function ScenePreview({ children }: { children?: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-fg-3">
-      {TOOTH_STATUSES.map((s) => (
-        <span key={s} className="flex items-center gap-1">
-          <span className={`h-2.5 w-2.5 rounded-[2px] ${STATUS_DOT[s]}`} />
-          {t(`xray.status.${s}`)}
-        </span>
-      ))}
-      <span className="flex items-center gap-1">
-        <span className="text-accent-2">•</span>
-        {t('xray.origin.modelLegend')}
-      </span>
-    </div>
-  );
-}
-
-function PanelFooter({ children }: { children: React.ReactNode }) {
-  return <div className="mt-auto flex shrink-0 items-center gap-2 border-t border-line px-3 py-2.5">{children}</div>;
-}
-
-const btnGhost =
-  'flex h-8 items-center gap-1.5 rounded-sm border border-line px-3 text-[12px] text-fg-2 hover:bg-panel-hover hover:text-fg';
-const btnPrimary = 'flex h-8 items-center gap-1.5 rounded-sm bg-accent px-3 text-[12px] font-medium text-bg hover:opacity-90';
-
-function ScenePreview() {
-  const { t } = useTranslation();
-  return (
-    <div className="relative h-full min-h-0 w-full overflow-hidden rounded-sm border border-line bg-bg-2" data-testid="xray-3d-preview">
+    <div className="relative h-full min-h-0 w-full overflow-hidden bg-bg-2" data-testid="xray-3d-preview">
       <Suspense fallback={<div className="h-full w-full bg-bg-2" />}>
-        <JawScene variant="workspace" showSyntheticLabel={false} className="absolute inset-0 h-full w-full" />
+        <JawScene variant="preview" showSyntheticLabel={false} className="absolute inset-0 h-full w-full" />
       </Suspense>
-      <p className="pointer-events-none absolute bottom-2 left-2 flex items-center gap-1.5 rounded-sm border border-warn/40 bg-bg/75 px-2 py-1 text-[11px] text-warn">
-        <TriangleAlert size={11} />
-        {t('xray.result.label')}
-      </p>
+      {children}
     </div>
   );
 }
@@ -169,59 +165,91 @@ function PhoneFlow() {
   const run = async () => {
     setBusy(true);
     try {
-      if (!xraySession.get()) await startWithSample();
-      syncCase();
+      if (!xraySession.get()) {
+        await startWithSample();
+        useXrayEditor.getState().applyStatuses(sampleEstimate());
+      }
+      syncEstimateCase();
       setReady(true);
     } finally {
       setBusy(false);
     }
   };
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-4" data-testid="xray-phone">
-      <h1 className="text-[16px] font-semibold text-fg">{t('xray.load.title')}</h1>
-      <p className="text-[13px] leading-relaxed text-fg-2">{t('xray.phone.body')}</p>
-      {entry && <img src={entry.url} alt={t('xray.image.alt')} className="w-full rounded-sm border border-line" />}
+    <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-5" data-testid="xray-phone">
+      <h1 className="text-[20px] leading-tight font-semibold text-fg">{t('xray.load.title')}</h1>
+      <p className="text-[15px] leading-relaxed text-fg-2">{t('xray.phone.body')}</p>
+      {entry && <img src={entry.url} alt={t('xray.image.alt')} className="w-full rounded-md border border-line" />}
       {ready ? (
-        <div className="h-[340px] shrink-0">
+        <div className="h-[360px] shrink-0 overflow-hidden rounded-md border border-line">
           <ScenePreview />
         </div>
       ) : (
-        <button type="button" data-testid="xray-use-sample" disabled={busy} onClick={() => void run()} className={`${btnPrimary} h-10 justify-center`}>
+        <button type="button" data-testid="xray-use-sample" disabled={busy} onClick={() => void run()} className="btn btn-primary btn-lg w-full">
+          {busy && <Loader2 size={15} className="animate-spin" />}
           {entry ? t('xray.phone.build') : t('xray.load.sample')}
         </button>
       )}
-      <p className="flex items-start gap-1.5 text-[12px] text-fg-3">
-        <MonitorSmartphone size={14} className="mt-px shrink-0" />
-        {t('xray.phone.desktop')}
-      </p>
+      <p className="text-[13px] text-fg-3">{t('xray.phone.desktop')}</p>
+      <Disclaimer className="mt-auto" />
     </div>
+  );
+}
+
+/** Summary of what was marked, as chips: "missing 47 · 25", "implant 46"… */
+function MarkSummary() {
+  const { t } = useTranslation();
+  const params = useXrayEditor((s) => s.params);
+  const groups = (['missing', 'implant', 'crown'] as const)
+    .map((st) => ({ st, fdis: Object.values(params.teeth).filter((x) => x.status === st).map((x) => x.fdi) }))
+    .filter((g) => g.fdis.length);
+  if (!groups.length) return <p className="text-[13px] text-fg-3">{t('xray.result.none')}</p>;
+  return (
+    <ul className="flex flex-col divide-y divide-line border-y border-line" data-testid="xray-mark-summary">
+      {groups.map((g) => (
+        <li key={g.st} className="flex items-center gap-2 py-2 text-[14px]">
+          <span className={`h-2.5 w-2.5 shrink-0 rounded-[2px] ${STATUS_DOT[g.st]}`} />
+          <span className="text-fg-2">{t(`xray.status.${g.st}`)}</span>
+          <span className="ml-auto font-medium text-fg tabular-nums">{g.fdis.join(', ')}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
 export default function XrayPage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const { go: goRoute, pending } = useGo();
   const phone = useIsPhone();
   const entry = useXraySessionEntry();
   const step = useXrayEditor((s) => s.step);
   const sessionVersion = useXrayEditor((s) => s.sessionVersion);
   const setStep = useXrayEditor((s) => s.setStep);
   const setCalib = useXrayEditor((s) => s.setCalib);
+  const params = useXrayEditor((s) => s.params);
+  const [resultView, setResultView] = useState<'fold' | 'blend'>('fold');
 
   // A new image arrived (Import Center, or a reload lost the old one)
   useEffect(() => {
     const ed = useXrayEditor.getState();
-    if (entry && entry.version !== sessionVersion) ed.begin(entry.version, entry.meta.isSynthetic ? SAMPLE_CALIBRATION : undefined, entry.meta.isSynthetic ? sampleEstimate() : undefined);
+    if (entry && entry.version !== sessionVersion) ed.begin(entry.version, entry.meta.isSynthetic ? SAMPLE_CALIBRATION : undefined);
     else if (!entry && ed.step !== 'load') ed.reset();
   }, [entry, sessionVersion]);
 
   const live = !!entry && (step === 'annotate' || step === 'result');
   useLiveEstimateSync(live);
+  useSelectionBridge(live);
+  useAnnotateShortcuts(!!entry && step === 'annotate' && !phone);
 
   const go = (s: XrayStep) => {
     if (s !== 'load' && !xraySession.get()) return;
-    if (s === 'annotate' || s === 'result') syncCase();
+    if (s === 'annotate' || s === 'result') syncEstimateCase();
     setStep(s);
+  };
+
+  const finish = (path: '/workspace' | '/patient') => {
+    syncEstimateCase();
+    void goRoute(path);
   };
 
   const discard = () => {
@@ -229,149 +257,213 @@ export default function XrayPage() {
     useXrayEditor.getState().reset();
   };
 
+  const counts = statusCounts(params);
+
+  // one way forward per screen: the "Done" button lives on the last step only (no duplicate in the header)
   const header = (
-    <header className="flex h-12 shrink-0 items-center gap-3 border-b border-line bg-panel px-3">
-      <Logo to="/dashboard" />
-      <span className="h-5 w-px bg-line" aria-hidden />
-      <span className="text-[13px] font-medium whitespace-nowrap text-fg">{t('xray.title')}</span>
-      {!phone && (
-        <div className="mx-auto">
-          <Stepper step={step} hasImage={!!entry} go={go} />
-        </div>
-      )}
-      <div className={`flex items-center gap-1 ${phone ? 'ml-auto' : ''}`}>
+    <header className="grid h-12 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3 border-b border-line bg-panel px-3 max-sm:flex">
+      <div className="flex min-w-0 items-center gap-3">
+        <Logo to="/dashboard" compact />
+        <span className="truncate text-[14px] font-semibold text-fg">{t('xray.title')}</span>
+      </div>
+      {!phone ? <Stepper step={step} hasImage={!!entry} go={go} /> : <span />}
+      <div className="flex items-center justify-end gap-2">
         {!phone && (
-          <Link to="/workspace" className="flex h-8 items-center gap-1.5 rounded-sm px-2 text-[12px] text-fg-2 hover:bg-panel-hover hover:text-fg">
-            <Box size={13} />
-            <span className="hidden lg:inline">{t('xray.nav.workspace')}</span>
+          <Link to="/dashboard" className="btn btn-ghost btn-sm">
+            {t('xray.nav.exit')}
           </Link>
         )}
-        <LanguageSwitcher />
       </div>
     </header>
+  );
+
+  const footer = (
+    <footer className="flex h-7 shrink-0 items-center gap-4 border-t border-line bg-panel px-3 text-[12px] text-fg-3">
+      <span data-testid="xray-disclaimer" className="min-w-0 truncate">
+        <Disclaimer />
+      </span>
+      <span className="ml-auto whitespace-nowrap max-md:hidden">{t('xray.footerPrivacy')}</span>
+    </footer>
   );
 
   if (phone) {
     return (
       <div className="fixed inset-0 flex flex-col bg-bg text-fg">
         {header}
-        <DisclaimerBanner />
         <PhoneFlow />
+        <span data-testid="xray-disclaimer" className="sr-only">
+          {t('common.disclaimer')}
+        </span>
       </div>
     );
   }
 
   const meta = entry?.meta;
-  const imageMode = step === 'calibrate' ? 'calibrate' : 'annotate';
+
+  const imageInfo = (
+    <div className="flex h-10 shrink-0 items-center gap-3 border-b border-line px-3 text-[13px]">
+      <span className="truncate font-medium text-fg" title={meta?.fileName}>
+        {meta?.isSynthetic ? t('xray.image.sampleTitle') : meta?.fileName}
+      </span>
+      <span className="text-[12px] text-fg-3 tabular-nums max-lg:hidden">
+        {meta?.width} × {meta?.height}
+      </span>
+      {step !== 'calibrate' && <StatusLegend className="ml-auto max-lg:hidden" />}
+    </div>
+  );
+
+  let body: React.ReactNode;
+  if (step === 'load' || !entry) {
+    body = (
+      <main className="min-h-0 flex-1">
+        <LoadStep />
+      </main>
+    );
+  } else if (step === 'calibrate') {
+    body = (
+      <div className="flex min-h-0 flex-1">
+        <main className="flex min-h-0 min-w-0 flex-1 flex-col bg-bg-2">
+          {imageInfo}
+          <div className="min-h-0 flex-1 p-3">
+            <XrayImageView url={entry.url} width={entry.meta.width} height={entry.meta.height} mode="calibrate" />
+          </div>
+        </main>
+        <aside className="flex w-[360px] shrink-0 flex-col border-l border-line bg-panel" data-testid="xray-side-panel">
+          <div className="jv-scroll min-h-0 flex-1 overflow-y-auto px-4 py-4">
+            <CalibrateGuide />
+            <button
+              type="button"
+              onClick={() => setCalib(meta?.isSynthetic ? SAMPLE_CALIBRATION : DEFAULT_CALIBRATION)}
+              className="btn btn-sm mt-4"
+            >
+              {t('xray.calibrate.reset')}
+            </button>
+          </div>
+          <div className="flex shrink-0 items-center gap-2 border-t border-line px-4 py-3">
+            <button type="button" onClick={discard} className="btn btn-ghost">
+              {t('xray.nav.discard')}
+            </button>
+            <button type="button" data-testid="xray-next" onClick={() => go('annotate')} className={`${btnPrimary} ml-auto`}>
+              {t('xray.nav.toAnnotate')}
+              <ArrowRight size={14} />
+            </button>
+          </div>
+        </aside>
+      </div>
+    );
+  } else if (step === 'annotate') {
+    body = (
+      <div className="flex min-h-0 flex-1">
+        <main className="flex min-h-0 min-w-0 flex-1 flex-col bg-bg-2">
+          {imageInfo}
+          <div className="min-h-0 flex-1 p-3">
+            <XrayImageView url={entry.url} width={entry.meta.width} height={entry.meta.height} mode="annotate" />
+          </div>
+          <BrushBar isSynthetic={!!meta?.isSynthetic} />
+        </main>
+        <aside
+          className="flex w-[44%] max-w-[620px] min-w-[420px] shrink-0 flex-col border-l border-line bg-panel"
+          data-testid="xray-side-panel"
+        >
+          <div className="relative min-h-0 flex-1">
+            <ScenePreview>
+              <ChangeToast />
+            </ScenePreview>
+          </div>
+          <div className="flex shrink-0 flex-col gap-3 border-t border-line px-4 py-3" data-testid="xray-annotate-panel">
+            <ToothEditor />
+            <div className="h-px bg-line" />
+            <ArchControls />
+            <div className="flex items-center gap-2 border-t border-line pt-3">
+              <NeuralChip />
+              <button type="button" data-testid="xray-next" onClick={() => go('result')} className={`${btnPrimary} ml-auto shrink-0`}>
+                {t('xray.nav.toResult')}
+                <ArrowRight size={14} />
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    );
+  } else {
+    body = (
+      <div className="flex min-h-0 flex-1">
+        <main className="flex min-h-0 min-w-0 flex-1 flex-col bg-bg">
+          <div className="flex h-11 shrink-0 items-center gap-3 border-b border-line px-3">
+            <div role="tablist" className="seg">
+              <button type="button" role="tab" data-testid="xray-result-fold" aria-selected={resultView === 'fold'} onClick={() => setResultView('fold')}>
+                {t('xray.result.tabs.fold')}
+              </button>
+              <button type="button" role="tab" data-testid="xray-result-blend" aria-selected={resultView === 'blend'} onClick={() => setResultView('blend')}>
+                {t('xray.result.tabs.blend')}
+              </button>
+            </div>
+            <span className="ml-auto text-[13px] text-fg-3 max-lg:hidden">{t(`xray.result.tabHint.${resultView}`)}</span>
+          </div>
+          <div className="relative min-h-0 flex-1">
+            {resultView === 'fold' ? (
+              <ArchFoldView url={entry.url} width={entry.meta.width} height={entry.meta.height} />
+            ) : (
+              <XrayBlendView />
+            )}
+          </div>
+        </main>
+        <aside className="flex w-[340px] shrink-0 flex-col border-l border-line bg-panel" data-testid="xray-side-panel">
+          <div className="jv-scroll flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4">
+            <div>
+              <h2 className="text-[18px] font-semibold text-fg">{t('xray.result.title')}</h2>
+              <p className="mt-1.5 text-[13px] leading-relaxed text-fg-2">{t('xray.result.body')}</p>
+            </div>
+            {/* one 3D canvas at a time: in "X-ray ↔ 3D" the model is in the main view */}
+            {resultView === 'fold' && (
+              <div className="h-[220px] shrink-0 overflow-hidden rounded-md border border-line">
+                <ScenePreview />
+              </div>
+            )}
+            <section>
+              <h3 className="label mb-2">{t('xray.result.marked')}</h3>
+              <MarkSummary />
+              <p className="mt-2 text-[12px] text-fg-3">{t('xray.result.rest', { n: counts.present })}</p>
+            </section>
+          </div>
+          <div className="flex shrink-0 flex-col gap-2 border-t border-line px-4 py-3">
+            <button
+              type="button"
+              data-testid="xray-open-workspace"
+              onClick={() => finish('/workspace')}
+              disabled={!!pending}
+              className="btn btn-primary btn-lg w-full"
+            >
+              {pending === '/workspace' && <Loader2 size={15} className="animate-spin" />}
+              {t('xray.result.openWorkspace')}
+            </button>
+            <div className="flex gap-2">
+              <button type="button" onClick={() => go('annotate')} className="btn shrink-0">
+                <ArrowLeft size={14} />
+                {t('xray.nav.back')}
+              </button>
+              <button
+                type="button"
+                data-testid="xray-patient-view"
+                onClick={() => finish('/patient')}
+                disabled={!!pending}
+                className="btn flex-1"
+              >
+                {pending === '/patient' && <Loader2 size={14} className="animate-spin" />}
+                {t('xray.result.patient')}
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 flex flex-col overflow-hidden bg-bg text-[13px] text-fg" data-testid="xray-page">
       {header}
-      <DisclaimerBanner />
-      {step === 'load' || !entry ? (
-        <main className="min-h-0 flex-1">
-          <LoadStep />
-        </main>
-      ) : (
-        <div className="flex min-h-0 flex-1">
-          <main className="flex min-h-0 min-w-0 flex-1 flex-col bg-bg-2">
-            <div className="flex h-9 shrink-0 items-center gap-2 border-b border-line px-3 text-[12px]">
-              <span className="truncate text-fg-2" title={meta?.fileName}>
-                {meta?.fileName}
-              </span>
-              <span className="font-mono text-[11px] text-fg-3 tabular-nums">
-                {meta?.width}×{meta?.height}
-              </span>
-              {meta?.isSynthetic && (
-                <span className="rounded-sm border border-warn/40 px-1.5 py-px text-[10.5px] tracking-wide text-warn uppercase">
-                  {t('xray.image.synthetic')}
-                </span>
-              )}
-              <div className="ml-auto">{step !== 'calibrate' && <Legend />}</div>
-            </div>
-            {step === 'result' ? (
-              <div className="grid min-h-0 flex-1 grid-cols-2 gap-2 p-2">
-                <div className="min-h-0 min-w-0">
-                  <XrayImageView url={entry.url} width={entry.meta.width} height={entry.meta.height} mode="annotate" />
-                </div>
-                <ScenePreview />
-              </div>
-            ) : (
-              <div className="min-h-0 flex-1 p-3">
-                <XrayImageView url={entry.url} width={entry.meta.width} height={entry.meta.height} mode={imageMode} />
-              </div>
-            )}
-          </main>
-
-          <aside className="flex w-[320px] shrink-0 flex-col border-l border-line bg-panel" data-testid="xray-side-panel">
-            <div className="jv-scroll min-h-0 flex-1 overflow-y-auto">
-              {step === 'calibrate' && (
-                <div className="px-3 py-3">
-                  <h2 className="text-[13px] font-semibold text-fg">{t('xray.calibrate.title')}</h2>
-                  <p className="mt-1 text-[12px] leading-relaxed text-fg-2">{t('xray.calibrate.body')}</p>
-                  <ul className="mt-3 space-y-1.5 text-[12px] text-fg-2">
-                    {(['left', 'right', 'occlusalY', 'upperApexY', 'lowerApexY'] as const).map((g) => (
-                      <li key={g} className="flex gap-2">
-                        <span className={`mt-1.5 h-px w-4 shrink-0 ${g === 'occlusalY' ? 'bg-warn' : 'bg-accent'}`} />
-                        <span>
-                          <span className="text-fg">{t(`xray.calibrate.guides.${g}`)}</span> — {t(`xray.calibrate.hints.${g}`)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                  <button
-                    type="button"
-                    onClick={() => setCalib(meta?.isSynthetic ? SAMPLE_CALIBRATION : DEFAULT_CALIBRATION)}
-                    className={`${btnGhost} mt-3`}
-                  >
-                    <RotateCcw size={12} />
-                    {t('xray.calibrate.reset')}
-                  </button>
-                </div>
-              )}
-              {step === 'result' && (
-                <div className="flex flex-col gap-2 border-b border-line px-3 py-3">
-                  <h2 className="text-[13px] font-semibold text-fg">{t('xray.result.title')}</h2>
-                  <p className="text-[12px] leading-relaxed text-fg-2">{t('xray.result.body')}</p>
-                  <div className="flex gap-2">
-                    <button type="button" data-testid="xray-open-workspace" onClick={() => navigate('/workspace')} className={`${btnPrimary} flex-1 justify-center`}>
-                      {t('xray.result.openWorkspace')}
-                    </button>
-                    <button type="button" data-testid="xray-patient-view" onClick={() => navigate('/patient')} className={`${btnGhost} flex-1 justify-center`}>
-                      {t('xray.result.patient')}
-                    </button>
-                  </div>
-                </div>
-              )}
-              {(step === 'annotate' || step === 'result') && <AnnotatePanel />}
-            </div>
-            <PanelFooter>
-              {step === 'calibrate' ? (
-                <button type="button" onClick={discard} className={btnGhost}>
-                  <X size={12} />
-                  {t('xray.nav.discard')}
-                </button>
-              ) : (
-                <button type="button" onClick={() => go(step === 'result' ? 'annotate' : 'calibrate')} className={btnGhost}>
-                  <ArrowLeft size={12} />
-                  {t('xray.nav.back')}
-                </button>
-              )}
-              {step !== 'result' ? (
-                <button type="button" data-testid="xray-next" onClick={() => go(step === 'calibrate' ? 'annotate' : 'result')} className={`${btnPrimary} ml-auto`}>
-                  {step === 'calibrate' ? t('xray.nav.toAnnotate') : t('xray.nav.toResult')}
-                  <ArrowRight size={12} />
-                </button>
-              ) : (
-                <button type="button" onClick={() => navigate('/workspace')} className={`${btnPrimary} ml-auto`}>
-                  {t('xray.result.openWorkspace')}
-                  <ArrowRight size={12} />
-                </button>
-              )}
-            </PanelFooter>
-          </aside>
-        </div>
-      )}
+      {body}
+      {footer}
     </div>
   );
 }

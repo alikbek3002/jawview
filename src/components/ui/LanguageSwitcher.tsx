@@ -1,22 +1,38 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LANGUAGES, setLanguage, type LanguageCode } from '@/i18n';
+import { setLanguage, storedLanguage, systemLanguage, type LanguageCode } from '@/i18n';
 
-export function LanguageSwitcher({ className = '' }: { className?: string }) {
-  const { t, i18n } = useTranslation();
+/** Language names are written in their own language so anyone can find theirs. */
+const OPTIONS: { code: LanguageCode | null; label: string }[] = [
+  { code: null, label: '' },
+  { code: 'en', label: 'English' },
+  { code: 'ru', label: 'Русский' },
+  { code: 'kg', label: 'Кыргызча' },
+];
+
+/**
+ * Language choice — lives in Settings only. The interface starts in the system language;
+ * an explicit choice is remembered, "As in the system" forgets it.
+ */
+export function LanguageSwitcher() {
+  const { t } = useTranslation();
+  const [stored, setStored] = useState<LanguageCode | null>(() => storedLanguage());
+  const sys = systemLanguage();
+  const sysName = OPTIONS.find((o) => o.code === sys)?.label ?? 'English';
   return (
-    <div role="group" aria-label={t('common.language')} className={`flex overflow-hidden rounded-md border border-line ${className}`}>
-      {LANGUAGES.map((l) => (
+    <div role="group" aria-label={t('common.language')} className="seg flex-wrap">
+      {OPTIONS.map((o) => (
         <button
-          key={l.code}
+          key={o.code ?? 'system'}
           type="button"
-          data-testid={`lang-${l.code}`}
-          onClick={() => setLanguage(l.code as LanguageCode)}
-          aria-pressed={i18n.language === l.code}
-          className={`px-2 py-1 text-xs font-medium transition-colors ${
-            i18n.language === l.code ? 'bg-accent/15 text-accent' : 'text-fg-2 hover:text-fg'
-          }`}
+          data-testid={`lang-${o.code ?? 'system'}`}
+          aria-pressed={stored === o.code}
+          onClick={() => {
+            setLanguage(o.code);
+            setStored(o.code);
+          }}
         >
-          {l.label}
+          {o.code ? o.label : t('pages.settings.langSystem', { name: sysName })}
         </button>
       ))}
     </div>

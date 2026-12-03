@@ -1,0 +1,27 @@
+# Веб-сборке (Vercel) нужны только src/, public/, index.html и конфиги.
+node_modules
+dist
+release
+test-results
+playwright-report
+.claude
+/docs
+/research
+/tests
+/electron
+/build
+/scripts
+
+# медицинские и приватные данные, ключи и веса не уходят даже случайно
+.env
+.env.*
+private
+patient-data
+imports
+*.dcm
+*.DCM
+*.nii
+*.nii.gz
+*.nrrd
+*.zip
+*.onnx
