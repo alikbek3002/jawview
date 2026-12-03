@@ -10,11 +10,15 @@
 - The demo anatomy is a stylised approximation, not an anatomically accurate or
   patient-derived model, and is labelled "Synthetic demonstration anatomy — not patient data."
 - User-imported files stay on the user's device and are not part of the project.
+- `public/landing/*.webp` are renders/screenshots of the app itself showing the synthetic demo
+  jaw and the synthetic sample X-ray (made by `scripts/landing-renders.mjs`). No patient data.
 
 ## Fonts and icons
 
-- Fonts: system font stack (Inter is used if already installed on the system). No font files
-  are bundled or loaded from external CDNs.
+- Fonts: **Inter Variable** (optical sizes, Latin + Cyrillic incl. Kyrgyz ң ө ү), bundled from
+  `@fontsource-variable/inter` 5.3.0 — SIL Open Font License 1.1. The woff2 files ship inside the
+  build; nothing is loaded from a CDN. Added in the v3 look for a consistent, characterful type
+  on every OS (the Windows system font made headlines look generic).
 - Icons: `lucide-react` (ISC), see below.
 
 ## Runtime libraries
@@ -32,6 +36,10 @@ Versions and licences read from `node_modules/<pkg>/package.json` on 2026-11-27.
 | react-router-dom | 7.18.7 | MIT |
 | lucide-react | 1.82.0 | ISC |
 | i18next | 27.2.9 | MIT |
+| @react-three/postprocessing | 3.2.2 | MIT — post effects for the high graphics tier only, lazy-loaded |
+| postprocessing | 6.39.6 | Zlib — effect composer used by the above |
+| n8ao | (dependency of the above) | ISC — screen-space ambient occlusion (contacts between teeth and gum) |
+| @fontsource-variable/inter | 5.3.0 | OFL-1.1 — bundled font files |
 | react-i18next | 18.0.3 | MIT |
 
 ## Build and test tools (not shipped to users)

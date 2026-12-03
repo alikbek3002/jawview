@@ -12,9 +12,10 @@ export function StatusBar() {
   return (
     <footer
       data-testid="status-bar"
-      className="flex h-7 shrink-0 items-center gap-4 overflow-hidden border-t border-line bg-panel px-3 text-[12px] whitespace-nowrap text-fg-3"
+      className="flex h-7 shrink-0 items-center gap-4 overflow-hidden border-t border-line bg-bg px-3 text-[12px] whitespace-nowrap text-fg-3"
     >
-      <span data-testid="local-indicator" title={t('common.localOnlyHint')}>
+      <span data-testid="local-indicator" title={t('common.localOnlyHint')} className="inline-flex items-center gap-1.5">
+        <span className="h-1.5 w-1.5 rounded-full bg-ok shadow-[0_0_6px_rgba(111,211,160,0.7)]" aria-hidden />
         {t('workspace.status.localSession')}
       </span>
       <span data-testid="status-model">{modelLoaded ? t('workspace.status.objects', { count }) : t('workspace.status.modelLoading')}</span>

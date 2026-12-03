@@ -10,7 +10,7 @@ import { ToneMappingMode } from 'postprocessing';
 export default function Effects() {
   return (
     <EffectComposer multisampling={0} enableNormalPass={false}>
-      <N8AO halfRes aoRadius={5} distanceFalloff={1.2} intensity={2.2} aoSamples={12} denoiseSamples={6} color="#120a08" />
+      <N8AO halfRes quality="performance" aoRadius={7} distanceFalloff={1} intensity={3} color="#120a08" />
       <SMAA />
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
     </EffectComposer>

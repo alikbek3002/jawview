@@ -29,7 +29,7 @@ export function BrushBar({ isSynthetic }: { isSynthetic: boolean }) {
   const marked = counts.missing + counts.implant + counts.crown;
 
   return (
-    <div className="flex shrink-0 flex-col gap-2 border-t border-line bg-panel px-3 py-2.5" data-testid="xray-brush-bar">
+    <div className="flex shrink-0 flex-col gap-2 border-t border-line bg-gradient-to-b from-panel-2 to-panel px-4 py-3" data-testid="xray-brush-bar">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-[13px] text-fg-2">{t('xray.annotate.brushLabel')}</span>
         <div className="seg" role="group" aria-label={t('xray.annotate.brushLabel')}>
@@ -44,7 +44,7 @@ export function BrushBar({ isSynthetic }: { isSynthetic: boolean }) {
               onClick={() => setBrush(b)}
               className="flex items-center gap-1.5"
             >
-              <span className={`h-2.5 w-2.5 rounded-[2px] ${STATUS_DOT[b]}`} aria-hidden />
+              <span className={`h-2.5 w-2.5 rounded-full ${STATUS_DOT[b]}`} aria-hidden />
               {t(`xray.status.${b}`)}
               {b !== 'present' && counts[b] > 0 && <span className="text-fg-3 tabular-nums">{counts[b]}</span>}
             </button>
@@ -123,7 +123,7 @@ export function ChangeToast() {
     <div
       role="status"
       data-testid="xray-change-toast"
-      className="pointer-events-none absolute top-3 left-3 z-10 rounded-lg border border-line-strong bg-panel px-3 py-2 shadow-md"
+      className="glass jv-pop pointer-events-none absolute top-3 left-3 z-10 rounded-xl px-3.5 py-2.5"
     >
       <p className="text-[14px] font-semibold text-fg">
         {shown.fdi} → {t(`xray.status.${shown.status}`).toLowerCase()}
@@ -143,7 +143,7 @@ export function ToothEditor() {
 
   if (!tooth || selected === null)
     return (
-      <p className="rounded-md border border-dashed border-line-strong px-3 py-2.5 text-[13px] leading-snug text-fg-3" data-testid="xray-no-tooth">
+      <p className="rounded-[10px] border border-dashed border-line-strong bg-white/[0.015] px-3.5 py-3 text-[13px] leading-snug text-fg-3" data-testid="xray-no-tooth">
         {t('xray.annotate.noToothHint')}
       </p>
     );
@@ -151,7 +151,7 @@ export function ToothEditor() {
   return (
     <div data-testid="xray-tooth-editor" className="flex flex-col gap-1.5">
       <div className="flex items-center gap-2">
-        <h3 className="text-[15px] font-semibold text-fg">{t('xray.annotate.toothTitle', { fdi: selected })}</h3>
+        <h3 className="jv-pop text-[16px] font-semibold tracking-[-0.01em] text-fg" key={selected}>{t('xray.annotate.toothTitle', { fdi: selected })}</h3>
         <span className="text-[12px] text-fg-3">{t(`xray.origin.${tooth.origin}`)}</span>
         <div className="seg ml-auto" role="group" aria-label={t('xray.annotate.brush')}>
           {BRUSHES.map((s) => (
@@ -311,7 +311,7 @@ export function NeuralChip() {
         <div
           role="dialog"
           data-testid="xray-neural-reason"
-          className="absolute bottom-full left-0 z-30 mb-2 w-[320px] rounded-lg border border-line-strong bg-panel p-3 text-[13px] leading-snug text-fg-2 shadow-lg"
+          className="glass jv-pop absolute bottom-full left-0 z-30 mb-2 w-[320px] origin-bottom-left rounded-xl p-3.5 text-[13px] leading-snug text-fg-2"
         >
           <p className="font-semibold text-fg">{t('xray.neural.title')}</p>
           <p className="mt-1">{t(unavailable, { defaultValue: t('xray.neural.fallbackUnavailable') })}</p>

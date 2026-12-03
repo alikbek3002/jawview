@@ -182,7 +182,7 @@ export function SceneContent({ variant }: { variant: Variant }) {
         screenSpacePanning
       />
       <ToolBinding variant={variant} />
-      <CameraRig modelRef={modelRef} margin={variant === 'hero' ? 0.95 : variant === 'patient' ? 0.9 : 1.08} intro />
+      <CameraRig modelRef={modelRef} margin={variant === 'hero' ? 0.9 : variant === 'patient' ? 0.9 : 1.08} intro />
       {tier === 'high' && (
         <Suspense fallback={null}>
           <Effects />

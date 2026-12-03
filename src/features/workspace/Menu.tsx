@@ -59,7 +59,7 @@ export function Menu({
       {open && (
         <div
           role="menu"
-          className={`absolute top-full z-40 mt-1 max-w-[320px] min-w-[240px] rounded-lg border border-line-strong bg-panel py-1 shadow-lg ${
+          className={`glass jv-pop absolute top-full z-40 mt-1.5 max-w-[320px] min-w-[240px] rounded-xl bg-[rgba(17,19,24,0.95)] p-1 ${
             align === 'right' ? 'right-0' : 'left-0'
           }`}
         >
@@ -111,5 +111,5 @@ export function MenuLabel({ children }: { children: ReactNode }) {
 }
 
 export function MenuSeparator({ className = '' }: { className?: string }) {
-  return <div className={`my-1 h-px bg-line ${className}`} role="separator" />;
+  return <div className={`mx-2 my-1 h-px bg-line ${className}`} role="separator" />;
 }

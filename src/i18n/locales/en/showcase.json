@@ -1,0 +1,75 @@
+{
+  "hero": {
+    "line1": "From an ordinary X-ray",
+    "line2": "to a 3D jaw you can explain",
+    "chipTeeth": "32 teeth · FDI numbering",
+    "chipOffline": "Works offline",
+    "chipEstimate": "Estimated 3D — not a reconstruction",
+    "scroll": "Scroll to see how",
+    "synthetic": "Synthetic demonstration anatomy — not patient data."
+  },
+  "story": {
+    "eyebrow": "How it works",
+    "title": "One panoramic X-ray. Four steps. A 3D model.",
+    "stageAlt": "Synthetic sample panoramic X-ray",
+    "stageCaption": "Synthetic sample and template model — not patient data.",
+    "result": "Estimated 3D",
+    "resultAlt": "Estimated 3D jaw built from the synthetic sample",
+    "legend": {
+      "missing": "No tooth",
+      "implant": "Implant",
+      "crown": "Crown"
+    }
+  },
+  "features": {
+    "eyebrow": "Inside",
+    "title": "Made for the conversation in the chair",
+    "lead": "Everything a doctor needs to explain, nothing that pretends to diagnose.",
+    "privacy": {
+      "title": "Private by construction",
+      "body": "No server receives files. X-rays live in memory and vanish when the app closes.",
+      "sent": "bytes sent to a server"
+    },
+    "chart": {
+      "title": "FDI dental chart",
+      "body": "Chart, tree and 3D are one selection: tap a tooth anywhere, it lights up everywhere."
+    },
+    "patient": {
+      "title": "Patient mode",
+      "body": "A calm, large view with plain-language explanations of every part."
+    },
+    "present": {
+      "title": "Present",
+      "body": "Panels step aside, the model turns slowly — made for a second screen."
+    },
+    "languages": {
+      "title": "Three languages",
+      "body": "English, Russian and Kyrgyz — follows the system language."
+    },
+    "lite": {
+      "title": "Fast on modest laptops",
+      "body": "Graphics adapt to the machine: full effects on a strong GPU, an economical mode without one.",
+      "tiers": "Economy · Balanced · High"
+    }
+  },
+  "stats": {
+    "teeth": "teeth on the model, FDI numbering",
+    "steps": "steps from X-ray to 3D",
+    "languages": "interface languages",
+    "uploads": "files leave this device"
+  },
+  "honest": {
+    "eyebrow": "Honest by design",
+    "title": "What a 2D X-ray can and cannot tell"
+  },
+  "audience": {
+    "eyebrow": "Two views of one model"
+  },
+  "roadmap": {
+    "eyebrow": "Roadmap"
+  },
+  "final": {
+    "title": "See it for yourself",
+    "lead": "A synthetic sample X-ray is already inside — nothing to upload, nothing to install."
+  }
+}

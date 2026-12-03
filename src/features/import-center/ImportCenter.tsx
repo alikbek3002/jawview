@@ -177,7 +177,7 @@ export function ImportCenter() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4"
+      className="jv-fade fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-[3px]"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !busy) close();
       }}
@@ -188,11 +188,11 @@ export function ImportCenter() {
         aria-modal="true"
         aria-labelledby="import-title"
         data-testid="import-modal"
-        className="flex max-h-[90vh] w-full max-w-[560px] flex-col overflow-hidden rounded-md border border-line bg-panel shadow-2xl"
+        className="card jv-pop flex max-h-[90vh] w-full max-w-[580px] flex-col overflow-hidden rounded-[18px] shadow-[0_40px_120px_-30px_rgba(0,0,0,0.95)]"
       >
-        <header className="flex items-start gap-3 border-b border-line px-4 py-3">
+        <header className="flex items-start gap-3 border-b border-line px-5 py-4">
           <div className="min-w-0 flex-1">
-            <h2 id="import-title" className="text-[14px] font-semibold text-fg">
+            <h2 id="import-title" className="text-[16px] font-semibold tracking-[-0.01em] text-fg">
               {t('import.title')}
             </h2>
             <p className="mt-0.5 flex items-start gap-1.5 text-[12px] text-fg-2">
@@ -204,13 +204,13 @@ export function ImportCenter() {
             type="button"
             onClick={close}
             aria-label={t('common.close')}
-            className="flex h-7 w-7 items-center justify-center rounded-sm text-fg-3 hover:bg-panel-hover hover:text-fg"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-fg-3 transition-colors hover:bg-white/[0.06] hover:text-fg active:scale-[0.94]"
           >
             <X size={14} />
           </button>
         </header>
 
-        <div className="jv-scroll flex flex-col gap-3 overflow-y-auto px-4 py-3">
+        <div className="jv-scroll flex flex-col gap-3 overflow-y-auto px-5 py-4">
           <div
             data-testid="import-dropzone"
             onDragOver={(e) => {
@@ -223,11 +223,13 @@ export function ImportCenter() {
               setDragging(false);
               addFiles(e.dataTransfer.files);
             }}
-            className={`flex flex-col items-center gap-2 rounded-md border border-dashed px-4 py-6 text-center transition-colors ${
-              dragging ? 'border-accent bg-accent-strong/10' : 'border-line-strong'
+            className={`flex flex-col items-center gap-2 rounded-[14px] border border-dashed px-4 py-7 text-center transition-[background-color,border-color,box-shadow] duration-200 ${
+              dragging
+                ? 'border-accent bg-accent-strong/10 shadow-[0_0_0_4px_rgba(61,126,255,0.12)]'
+                : 'border-line-strong bg-[radial-gradient(70%_90%_at_50%_0%,rgba(90,140,230,0.08),transparent_70%)]'
             }`}
           >
-            <Upload size={18} className="text-fg-3" />
+            <Upload size={20} strokeWidth={1.75} className="text-accent" />
             <p className="text-[13px] text-fg">{t('import.drop')}</p>
             <p className="text-[12px] text-fg-3">{t('import.or')}</p>
             <button

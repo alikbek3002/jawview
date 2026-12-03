@@ -80,13 +80,19 @@ export function XrayImageView({
     <div ref={ref} className="relative flex h-full w-full items-center justify-center" data-testid="xray-image-view">
       <div
         ref={boxRef}
-        className="relative select-none"
+        className="relative select-none shadow-[0_24px_70px_-24px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.06)]"
         style={{ width: size.w, height: size.h }}
         onPointerMove={onMove}
         onPointerUp={() => setDrag(null)}
         onPointerCancel={() => setDrag(null)}
       >
-        <img src={url} alt={t('xray.image.alt')} draggable={false} className="absolute inset-0 h-full w-full" />
+        <img src={url} alt={t('xray.image.alt')} draggable={false} className="jv-img-in absolute inset-0 h-full w-full" />
+        {/* first look at a freshly loaded image: one sweep of light (decorative, skipped with reduced motion) */}
+        {mode === 'calibrate' && (
+          <span className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+            <span key={url} className="jv-scan" />
+          </span>
+        )}
 
         {/* Tooth grid */}
         {mode !== 'calibrate' &&
@@ -117,12 +123,12 @@ export function XrayImageView({
                   const target = focusTargetFor(fdi);
                   if (target) useViewerStore.getState().requestFocus(target);
                 }}
-                className={`absolute flex border p-0 transition-colors ${STATUS_CELL[tooth.status]} ${
+                className={`absolute flex border p-0 transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.94] ${STATUS_CELL[tooth.status]} ${
                   upper ? 'items-start' : 'items-end'
                 } justify-center ${isSel ? 'z-10 outline-2 outline-offset-1 outline-accent' : ''}`}
                 style={{ left: pct(c.x), top: pct(c.y), width: pct(c.w), height: pct(c.h) }}
               >
-                <span className="m-0.5 rounded-[2px] bg-black/70 px-0.5 text-[11px] leading-tight font-medium text-white tabular-nums">
+                <span className="m-0.5 rounded-[3px] bg-black/75 px-0.5 text-[11px] leading-tight font-medium text-white tabular-nums">
                   {fdi}
                   {tooth.origin === 'model' && <span className="ml-0.5 text-accent">•</span>}
                 </span>

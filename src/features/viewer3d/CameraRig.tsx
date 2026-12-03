@@ -164,7 +164,8 @@ export function CameraRig({ modelRef, margin = 1.08, intro = false }: { modelRef
     }
     const a = anim.current;
     if (a && controls) {
-      a.t = Math.min(1, a.t + Math.min(dt, 1 / 20) / a.dur);
+      // wall-clock time, so a slow machine still finishes on time (big jumps capped)
+      a.t = Math.min(1, a.t + Math.min(dt, 0.12) / a.dur);
       const k = a.ease(a.t);
       // interpolate on a sphere around the target for an orbit-like move
       const fromOff = a.fromPos.clone().sub(a.fromTarget);

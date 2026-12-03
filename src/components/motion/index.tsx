@@ -139,7 +139,7 @@ export function CountUp({ value, duration = 1200, className, format }: { value: 
 /* ---------- split headline ---------- */
 
 /** Words rise in one after another (blur → sharp). The full text stays readable to screen readers. */
-export function SplitWords({ text, className, baseDelay = 0, step = 55 }: { text: string; className?: string; baseDelay?: number; step?: number }) {
+export function SplitWords({ text, className, wordClassName = '', baseDelay = 0, step = 55 }: { text: string; className?: string; wordClassName?: string; baseDelay?: number; step?: number }) {
   const words = text.split(/(\s+)/);
   let n = 0;
   return (
@@ -151,7 +151,7 @@ export function SplitWords({ text, className, baseDelay = 0, step = 55 }: { text
           <span
             key={idx}
             aria-hidden
-            className="jv-word inline-block"
+            className={`jv-word inline-block ${wordClassName}`}
             style={{ animationDelay: `${baseDelay + n++ * step}ms` }}
           >
             {w}
@@ -172,7 +172,9 @@ export function SplitWords({ text, className, baseDelay = 0, step = 55 }: { text
 export function useScrollProgress<T extends HTMLElement>(onProgress?: (p: number) => void) {
   const ref = useRef<T>(null);
   const cb = useRef(onProgress);
-  cb.current = onProgress;
+  useEffect(() => {
+    cb.current = onProgress;
+  });
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
