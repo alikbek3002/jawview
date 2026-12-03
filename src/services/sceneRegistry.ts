@@ -41,6 +41,20 @@ class SceneRegistry {
     this.importedRoot = null;
   }
 
+  /** Bumped whenever a model (group) is committed to the scene: re-bake shadows, play the intro. */
+  modelVersion = 0;
+  modelRoot: Object3D | null = null;
+  private modelListeners = new Set<() => void>();
+  modelCommitted(root: Object3D) {
+    this.modelRoot = root;
+    this.modelVersion++;
+    this.modelListeners.forEach((l) => l());
+  }
+  onModelChange(cb: () => void): () => void {
+    this.modelListeners.add(cb);
+    return () => this.modelListeners.delete(cb);
+  }
+
   setRenderContext(gl: WebGLRenderer | null, scene: Scene | null, camera: Camera | null) {
     this.gl = gl;
     this.scene = scene;

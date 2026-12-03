@@ -6,8 +6,8 @@ import type { AnatomyObject, Arch } from '@/types/anatomy';
  * FDI numbers are valid here because we generate each tooth ourselves.
  */
 
-export const BONE_COLOR = '#dfccb2';
-export const TOOTH_COLOR = '#f4eee2';
+export const BONE_COLOR = '#d2b89b';
+export const TOOTH_COLOR = '#f7f2e8';
 
 /** Permanent adult dentition, FDI order as displayed on the chart */
 export const FDI_UPPER = [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28];

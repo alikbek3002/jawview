@@ -603,7 +603,7 @@ function fillColor(g: BufferGeometry, r: number, gg: number, b: number) {
  * Vertex colours of the bone: gum-pink near the alveolar crest fading into bone.
  * Colours are relative (white = the object's colour), so the user colour picker still works.
  */
-const GUM: [number, number, number] = [0.98, 0.5, 0.52];
+const GUM: [number, number, number] = [1.0, 0.56, 0.56];
 function gumColors(g: BufferGeometry, upper: boolean, include: (y: number) => boolean) {
   const pos = g.getAttribute('position') as BufferAttribute;
   const c = new Float32Array(pos.count * 3);
@@ -613,7 +613,7 @@ function gumColors(g: BufferGeometry, upper: boolean, include: (y: number) => bo
     const d = upper ? y - crest : crest - y; // distance away from the crest into the bone
     let t = 1;
     if (include(y) && d > -1.5) {
-      const k = Math.min(1, Math.max(0, (d - 6.5) / 6));
+      const k = Math.min(1, Math.max(0, (d - 9) / 7));
       t = k * k * (3 - 2 * k);
     }
     c[i * 3] = GUM[0] + (1 - GUM[0]) * t;
@@ -693,10 +693,10 @@ function toothMaterial(): MeshPhysicalMaterial {
   return new MeshPhysicalMaterial({
     color: TOOTH_COLOR,
     vertexColors: true,
-    roughness: 0.3,
+    roughness: 0.26,
     metalness: 0,
-    clearcoat: 0.55,
-    clearcoatRoughness: 0.22,
+    clearcoat: 0.8,
+    clearcoatRoughness: 0.12,
     sheen: 0.15,
     sheenColor: '#ffffff',
   });
