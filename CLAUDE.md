@@ -163,6 +163,9 @@ the top-level key (`t('workspace.topbar.import')`). Add a key to all three files
 - Do not hide build or type errors; do not claim a feature works without running it.
 - New dependencies need a reason and an entry in [docs/ASSET_LICENSES.md](docs/ASSET_LICENSES.md).
 - Stable `data-testid`s are part of the e2e contract (see `tests/e2e/main.spec.ts`).
+- e2e runs on SwiftShader (the *low* graphics tier, 1–5 fps) and warms the dev server first
+  (`tests/e2e/global-setup.ts`). Transient UI a test checks (toasts) must stay ≥ 5 s; heavy
+  first-screen code goes into lazy chunks, or the first test times out on a busy machine.
 - Dev builds expose `window.__jawview = { caseStore, viewerStore }` for tests and debugging.
 
 ## Docs map
@@ -172,4 +175,4 @@ README · [XRAY_TO_3D](docs/XRAY_TO_3D.md) · [PRODUCT_VISION](docs/PRODUCT_VISI
 [AI_INTEGRATION](docs/AI_INTEGRATION.md) · [ASSET_LICENSES](docs/ASSET_LICENSES.md) ·
 [RESEARCH_PLAN](docs/RESEARCH_PLAN.md) · [PERFORMANCE](docs/PERFORMANCE.md) ·
 [DEMO_SCRIPT](docs/DEMO_SCRIPT.md) · [KG_TERMS_REVIEW](docs/KG_TERMS_REVIEW.md) ·
-[redesign](docs/redesign/README.md) ([week 1](docs/redesign/week1.md), [week 2](docs/redesign/week2.md))
+[redesign](docs/redesign/README.md) ([week 1](docs/redesign/week1.md), [week 2](docs/redesign/week2.md), [round 3 «Lumen»](docs/redesign/wow/README.md))

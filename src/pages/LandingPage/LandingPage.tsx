@@ -5,8 +5,9 @@ import { ArrowRight, Check, Menu, Minus, Stethoscope, UserRound, X } from 'lucid
 import { Logo } from '@/components/ui/Logo';
 import { setLanguage, type LanguageCode } from '@/i18n';
 import { CountUp, Reveal, SplitWords, spotlight, useInView } from '@/components/motion';
-import { XrayStory } from './XrayStory';
-import { Bento } from './Bento';
+// below the fold: loaded after the hero so the first screen paints without three.js geometry code
+const XrayStory = lazy(() => import('./XrayStory').then((m) => ({ default: m.XrayStory })));
+const Bento = lazy(() => import('./Bento').then((m) => ({ default: m.Bento })));
 import './landing.css';
 
 const JawScene = lazy(() => import('@/features/viewer3d/JawScene'));
@@ -438,9 +439,13 @@ export default function LandingPage() {
       <Header />
       <main>
         <Hero />
-        <XrayStory />
+        <Suspense fallback={<section id="how" className="h-[420vh] max-md:h-[380vh]" />}>
+          <XrayStory />
+        </Suspense>
         <Stats />
-        <Bento />
+        <Suspense fallback={<section id="privacy" className="min-h-[900px]" />}>
+          <Bento />
+        </Suspense>
         <Honest />
         <Audience />
         <Roadmap />

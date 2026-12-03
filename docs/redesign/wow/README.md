@@ -46,3 +46,13 @@ After: [`after/`](after/).
 
 Scripts: `scripts/shots.mjs` (all screens), `scripts/shot1.mjs`, `scripts/shotscroll.mjs`,
 `scripts/landing-renders.mjs` (landing images from the running dev server).
+
+## Speed check (2026-12-03)
+
+`node scripts/fps.mjs` on the reference laptop (AMD Radeon integrated graphics, no discrete
+GPU, the owner's class of machine), dev build, 1440×900: landing, workspace and patient mode
+hold **60 fps on every tier** (auto picks *medium* there; *high* with ambient occlusion also
+holds 60 fps after switching N8AO to its performance preset — the default preset ran at 2 fps).
+On a software renderer (SwiftShader, i.e. no GPU at all) the app picks *low*: no intro
+animation, no post effects, no endless decorative motion, opaque canvas.
+The unit test "builds fast enough for live sliders" (estimate rebuild) still passes.
