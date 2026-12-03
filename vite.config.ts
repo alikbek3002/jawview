@@ -11,6 +11,8 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id: string) {
+          // post effects (high graphics tier only) stay in their own lazy chunk
+          if (/[\\/](@react-three[\\/]postprocessing|postprocessing|n8ao)[\\/]/.test(id)) return undefined
           if (id.includes('node_modules/three/')) return 'three'
           if (id.includes('@react-three')) return 'r3f'
         },

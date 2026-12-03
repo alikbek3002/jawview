@@ -8,7 +8,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 const base = process.argv[2] ?? 'http://localhost:5317';
 const only = process.argv[3] ?? 'all';
 mkdirSync('public/landing', { recursive: true });
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 
 async function toWebp(page, png, quality = 0.9) {
   const b64 = png.toString('base64');

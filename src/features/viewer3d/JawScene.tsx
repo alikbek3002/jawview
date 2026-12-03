@@ -79,7 +79,7 @@ export function JawScene({ variant = 'workspace', className = '', showSyntheticL
           <Canvas
             dpr={dprFor(tier)}
             frameloop={paused ? 'never' : 'always'}
-            gl={{ antialias: tier !== 'low', alpha: true, powerPreference: 'high-performance' }}
+            gl={{ antialias: tier !== 'low', alpha: tier !== 'low' || variant === 'hero', powerPreference: 'high-performance' }}
             camera={{ fov: 32, near: 1, far: 4000, position: [70, 45, 150] }}
             onPointerMissed={(e) => {
               if (variant === 'hero') return;

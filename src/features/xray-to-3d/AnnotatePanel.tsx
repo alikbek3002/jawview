@@ -115,7 +115,7 @@ export function ChangeToast() {
   useEffect(() => {
     if (!last) return;
     setShown(last);
-    const id = window.setTimeout(() => setShown(null), 3200);
+    const id = window.setTimeout(() => setShown(null), 5000);
     return () => window.clearTimeout(id);
   }, [last]);
   if (!shown) return null;

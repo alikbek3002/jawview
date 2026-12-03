@@ -149,11 +149,13 @@ export function SceneContent({ variant }: { variant: Variant }) {
   return (
     <>
       {/* transparent canvas: the stage (light pool, vignette) is CSS behind it — see .jv-stage */}
+      {/* low tier: an opaque canvas is cheaper to composite on a software renderer */}
+      {tier === 'low' && variant !== 'hero' && <color attach="background" args={['#0d1016']} />}
       <StudioLighting />
       <RenderContext />
       <FpsMeter />
       <AnatomySync />
-      <IntroAssembly slow={variant === 'hero' ? 1.35 : variant === 'workspace' || variant === 'preview' ? 0.85 : 1} />
+      {tier !== 'low' && <IntroAssembly slow={variant === 'hero' ? 1.35 : variant === 'workspace' || variant === 'preview' ? 0.85 : 1} />}
       {variant === 'hero' && <PointerTilt target={modelRef} />}
       {/* the scene steps its own quality down when the machine cannot keep up (auto mode only) */}
       <PerformanceMonitor flipflops={1} onDecline={() => useQuality.getState().degrade()} />
@@ -182,7 +184,7 @@ export function SceneContent({ variant }: { variant: Variant }) {
         screenSpacePanning
       />
       <ToolBinding variant={variant} />
-      <CameraRig modelRef={modelRef} margin={variant === 'hero' ? 0.9 : variant === 'patient' ? 0.9 : 1.08} intro />
+      <CameraRig modelRef={modelRef} margin={variant === 'hero' ? 0.9 : variant === 'patient' ? 0.9 : 1.08} intro={tier !== 'low'} />
       {tier === 'high' && (
         <Suspense fallback={null}>
           <Effects />

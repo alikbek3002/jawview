@@ -654,3 +654,13 @@ input[type='range'] {
     transition: none;
   }
 }
+
+/* Lite mode: no endless decorative motion either — on a software renderer every animated
+   frame is repainted by the CPU. Entrances still play once; loaders still turn. */
+.jv-lite .jv-live-dot,
+.jv-lite .jv-float {
+  animation: none;
+}
+.jv-lite .jv-stage::after {
+  display: none;
+}

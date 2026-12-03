@@ -477,3 +477,22 @@
     transform: none;
   }
 }
+
+/* lite mode (weak hardware): decorations stand still, entrances still play once */
+.jv-lite .lp-glow,
+.jv-lite .lp-cue-line,
+.jv-lite .lp-radar span,
+.jv-lite .lp-cellwave,
+.jv-lite .lp-orbit,
+.jv-lite .lp-slot,
+.jv-lite .lp-tier,
+.jv-lite .lp-tap {
+  animation: none;
+}
+.jv-lite .lp-chip {
+  animation: jv-pop-in 600ms var(--jv-ease-out) both;
+}
+.jv-lite .lp-radar span:first-child {
+  transform: scale(1.4);
+  opacity: 0.5;
+}
