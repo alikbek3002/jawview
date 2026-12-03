@@ -25,6 +25,20 @@ npx playwright install chromium   # once per machine
 
 Open the dev server via `localhost`, not `127.0.0.1`.
 
+## Web deployment (Vercel)
+
+Public address: <https://jawview.vercel.app> (Vercel project `jawview`, **no git integration** —
+a push does not deploy). Deploy by hand from a checkout of the `redesign` branch:
+
+```bash
+vercel link --yes --project jawview   # once per checkout
+vercel deploy --prod --yes
+```
+
+`vercel.json` rewrites every path except `/assets/` and `/models/` to `index.html` (SPA routes;
+a missing model or chunk must stay a 404, never HTML). `.vercelignore` limits the upload to what
+the web build needs. `vercel link` may append `.env*` to `.gitignore` — do not commit that line.
+
 ## Stack
 
 React 19 + TypeScript (strict) + Vite 8 + Tailwind 4 · three 0.187 + @react-three/fiber 9 +
