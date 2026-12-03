@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>JawView · питч, 12 слайдов</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #000; }
+  .slide { width: 1920px; height: 1080px; position: relative; overflow: hidden; background: #0e0f12; color: #f1f2f4;
+    font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif; }
+  .abs { position: absolute; }
+  .k { position: absolute; left: 120px; top: 84px; font-size: 28px; font-weight: 600; color: #7aa7f5; display: flex; align-items: center; gap: 18px; }
+  .k::before { content: ""; width: 48px; height: 4px; background: #7aa7f5; }
+  h1 { font-weight: 700; letter-spacing: -.025em; line-height: 1.07; font-size: 92px; }
+  p.lead { font-size: 38px; line-height: 1.42; color: #b0b3b9; }
+  .blue { color: #7aa7f5; } .muted { color: #8a8e96; }
+  .num { position: absolute; right: 56px; bottom: 34px; font-size: 22px; color: #6c7078; }
+  .brand { position: absolute; left: 120px; bottom: 34px; font-size: 22px; color: #6c7078; }
+  .note { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; font-size: 22px; color: #8a8e96; }
+  .card { position: absolute; background: #17181c; border: 1px solid #2c2e34; border-radius: 20px; }
+  .card h3 { font-size: 44px; font-weight: 700; line-height: 1.18; letter-spacing: -.01em; }
+  .card p { font-size: 30px; line-height: 1.45; color: #b0b3b9; margin-top: 20px; }
+  .crop { position: absolute; background-repeat: no-repeat; overflow: hidden; }
+  .win { position: absolute; border: 1px solid #3a3d44; border-radius: 18px; overflow: hidden; box-shadow: 0 40px 110px rgba(0,0,0,.65); background: #151619; }
+  .win img { display: block; width: 100%; }
+  .glow { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(70,120,215,.20), rgba(70,120,215,0)); }
+  .mark { display: inline-flex; width: 76px; height: 76px; border-radius: 18px; background: #2f6bd3; align-items: center; justify-content: center; }
+  .mark svg { width: 46px; height: 46px; }
+  .n { font-size: 30px; font-weight: 700; color: #7aa7f5; }
+  .chip { display: inline-flex; align-items: center; gap: 14px; font-size: 30px; padding: 14px 26px; border: 1px solid #34363d; border-radius: 12px; background: #17181c; }
+  .sw { width: 22px; height: 22px; border-radius: 6px; }
+  .model { object-fit: contain; filter: drop-shadow(0 30px 50px rgba(0,0,0,.55)); }
+  ul { list-style: none; } li { position: relative; padding-left: 44px; font-size: 34px; line-height: 1.35; margin-top: 30px; }
+  li::before { content: ""; position: absolute; left: 0; top: 17px; width: 16px; height: 16px; border-radius: 4px; background: #7aa7f5; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide" id="1">
+  <div class="glow" style="left:820px;top:-120px;width:1300px;height:1300px"></div>
+  <img class="abs model" src="shots/model-side.png" style="left:830px;top:80px;width:990px;height:920px">
+  <div class="abs" style="left:120px;top:104px;display:flex;align-items:center;gap:24px">
+    <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"><path d="M6 6v5a6 6 0 0 0 12 0V6"/></svg></span>
+    <span style="font-size:44px;font-weight:700">JawView</span>
+  </div>
+  <h1 class="abs" style="left:120px;top:300px;font-size:112px">Обычный<br>снимок.<br><span class="blue">Понятная<br>челюсть.</span></h1>
+  <p class="lead abs" style="left:120px;top:830px;width:760px">Примерная 3D-модель челюсти по панорамному рентгену</p>
+  <div class="brand" style="color:#b0b3b9">Команда AALAM · Бишкек</div>
+  <div class="num">1</div>
+</section>
+
+<!-- 2 -->
+<section class="slide" id="2">
+  <div class="k">Проблема</div>
+  <h1 class="abs" style="left:120px;top:150px">Пациент не понимает плоский снимок</h1>
+  <div class="win" style="left:420px;top:318px;width:1080px"><img src="shots/pano.png" style="height:540px;object-fit:cover"></div>
+  <p class="lead abs" style="left:0;right:0;top:896px;text-align:center">А врачу трудно объяснить по нему план лечения</p>
+  <div class="note">На снимке — синтетический образец, не пациент</div>
+  <div class="num">2</div>
+</section>
+
+<!-- 3 -->
+<section class="slide" id="3">
+  <div class="k">Почему сейчас плохо</div>
+  <h1 class="abs" style="left:120px;top:150px">Настоящее 3D есть не у всех</h1>
+  <div class="card" style="left:120px;top:400px;width:530px;height:470px;padding:56px 48px">
+    <div class="n">Панорамный снимок</div><h3 style="margin-top:40px">Привычный,<br>но плоский</h3>
+    <p>Зубы, корни и имплантаты слиты в одну серую полосу.</p></div>
+  <div class="card" style="left:695px;top:400px;width:530px;height:470px;padding:56px 48px">
+    <div class="n">КЛКТ — 3D-томография</div><h3 style="margin-top:40px">Объёмная,<br>но не везде</h3>
+    <p>Томограф есть не в каждой клинике, а исследование стоит пациенту дороже обычного снимка.</p></div>
+  <div class="card" style="left:1270px;top:400px;width:530px;height:470px;padding:56px 48px">
+    <div class="n">Объяснение на словах</div><h3 style="margin-top:40px">Жесты<br>и рисунки</h3>
+    <p>Пациенту приходится представлять свою челюсть в уме.</p></div>
+  <div class="brand">JawView</div><div class="num">3</div>
+</section>
+
+<!-- 4 -->
+<section class="slide" id="4">
+  <div class="glow" style="left:960px;top:260px;width:1000px;height:1000px"></div>
+  <div class="k">Решение</div>
+  <h1 class="abs" style="left:120px;top:160px;width:1680px;font-size:88px">JawView превращает обычный панорамный снимок<br>в <span class="blue">примерную 3D-модель</span> челюсти</h1>
+  <div class="win" style="left:120px;top:520px;width:800px"><img src="shots/pano.png" style="height:400px;object-fit:cover"></div>
+  <div class="abs blue" style="left:955px;top:650px;font-size:110px;line-height:1">→</div>
+  <img class="abs model" src="shots/model-front.png" style="left:1130px;top:500px;width:600px;height:480px">
+  <div class="note">Примерная 3D по 2D-снимку — оценка, а не измеренная реконструкция</div>
+  <div class="num">4</div>
+</section>
+
+<!-- 5 -->
+<section class="slide" id="5">
+  <div class="k">Продукт · снимок → 3D</div>
+  <h1 class="abs" style="left:120px;top:136px;font-size:66px">Снимок и модель — на одном экране</h1>
+  <div class="win" style="left:290px;top:246px;width:1340px"><img src="shots/workspace.png"></div>
+  <div class="note" style="bottom:22px;font-size:22px">Синтетический образец. Примерная 3D по 2D-снимку — не замена КЛКТ</div>
+  <div class="num" style="bottom:22px">5</div>
+</section>
+
+<!-- 6 -->
+<section class="slide" id="6">
+  <div class="k">Продукт · разметка зубов</div>
+  <h1 class="abs" style="left:120px;top:136px;font-size:66px">Врач отмечает зуб — модель меняется</h1>
+  <div class="abs" style="right:120px;top:68px;display:flex;gap:16px">
+    <span class="chip"><span class="sw" style="background:#e07a72"></span>Нет зуба</span>
+    <span class="chip"><span class="sw" style="background:#a593f2"></span>Имплантат</span>
+    <span class="chip"><span class="sw" style="background:#d9a94f"></span>Коронка</span>
+  </div>
+  <div class="win" style="left:290px;top:246px;width:1340px"><img src="shots/xray-annotate.png"></div>
+  <div class="note" style="bottom:22px;font-size:22px">Разметку делает врач. Синтетический образец, не пациент</div>
+  <div class="num" style="bottom:22px">6</div>
+</section>
+
+<!-- 7 -->
+<section class="slide" id="7">
+  <div class="k">Продукт · показ пациенту</div>
+  <h1 class="abs" style="left:120px;top:136px;font-size:66px">Пациент видит свой случай по шагам</h1>
+  <div class="win" style="left:290px;top:246px;width:1340px"><img src="shots/patient-3.png"></div>
+  <div class="note" style="bottom:22px;font-size:22px">Крупно и простыми словами: имплантат, коронка, отсутствующий зуб</div>
+  <div class="num" style="bottom:22px">7</div>
+</section>
+
+<!-- 8 -->
+<section class="slide" id="8">
+  <div class="k">Как работает</div>
+  <h1 class="abs" style="left:120px;top:150px">Три шага</h1>
+  <div class="card" style="left:120px;top:340px;width:530px;height:620px;overflow:hidden">
+    <div class="crop" style="left:0;top:0;width:530px;height:330px;background-color:#141414;background-image:url(shots/pano.png);background-size:530px auto;background-position:center"></div>
+    <div class="abs" style="left:48px;right:40px;top:372px"><div class="n">Шаг 1</div><h3 style="margin-top:12px">Загрузить снимок</h3><p>И поправить пять направляющих линий.</p></div></div>
+  <div class="card" style="left:695px;top:340px;width:530px;height:620px;overflow:hidden">
+    <!-- область разметки 233…1238 × 476…862 -->
+    <div class="crop" style="left:0;top:0;width:530px;height:330px;background-image:url(shots/xray-annotate.png);background-size:2052px 1154px;background-position:-199px -407px"></div>
+    <div class="abs" style="left:48px;right:40px;top:372px"><div class="n">Шаг 2</div><h3 style="margin-top:12px">Отметить зубы</h3><p>Нет зуба, имплантат или коронка — одним щелчком.</p></div></div>
+  <div class="card" style="left:1270px;top:340px;width:530px;height:620px;overflow:hidden">
+    <div class="abs" style="left:0;top:0;width:530px;height:330px;background:#1c1d21"></div><img class="abs model" src="shots/model-side.png" style="left:30px;top:20px;width:470px;height:290px">
+    <div class="abs" style="left:48px;right:40px;top:372px"><div class="n">Шаг 3</div><h3 style="margin-top:12px">Показать пациенту</h3><p>3D-модель и короткий рассказ по сценам.</p></div></div>
+  <div class="brand">JawView</div><div class="num">8</div>
+</section>
+
+<!-- 9 -->
+<section class="slide" id="9">
+  <div class="k">Для кого</div>
+  <h1 class="abs" style="left:120px;top:150px">Для стоматологии,<br>где объясняют по панораме</h1>
+  <div class="card" style="left:120px;top:490px;width:530px;height:390px;padding:56px 48px">
+    <div class="n">Пациенту</div><h3 style="margin-top:36px">Понятно,<br>что с зубами</h3><p>Видно объём, а не только тени на снимке.</p></div>
+  <div class="card" style="left:695px;top:490px;width:530px;height:390px;padding:56px 48px">
+    <div class="n">Врачу</div><h3 style="margin-top:36px">Проще объяснить<br>план лечения</h3><p>Показать на модели вместо долгих слов.</p></div>
+  <div class="card" style="left:1270px;top:490px;width:530px;height:390px;padding:56px 48px;border-color:#2f6bd3;background:#141b2a">
+    <div class="n">Клинике</div><h3 style="margin-top:36px">Доверие<br>и согласие</h3><p>Пациенту легче осознанно согласиться на лечение.</p></div>
+  <p class="abs muted" style="left:0;right:0;top:930px;text-align:center;font-size:30px">Это наша гипотеза ценности — проверим её на пилоте в клиниках</p>
+  <div class="brand">JawView</div><div class="num">9</div>
+</section>
+
+<!-- 10 -->
+<section class="slide" id="10">
+  <div class="k">Статус</div>
+  <h1 class="abs" style="left:120px;top:150px">Прототип уже работает</h1>
+  <div class="card" style="left:120px;top:340px;width:817px;height:600px;padding:56px 60px">
+    <h3 class="blue">Уже есть</h3>
+    <ul><li>Приложение для Windows, работает без интернета</li><li>Веб-версия: jawview.vercel.app</li><li>Три языка: русский, кыргызский, английский</li><li>Разметка врачом → примерная 3D и показ пациенту</li></ul></div>
+  <div class="card" style="left:983px;top:340px;width:817px;height:600px;padding:56px 60px">
+    <h3>Дальше</h3>
+    <ul><li>Обучить нейросеть на размеченных снимках, чтобы она предлагала разметку врачу</li><li>Пилот в клиниках</li><li>Сверить 3D-оценку с КЛКТ, прежде чем говорить о точности</li></ul></div>
+  <div class="note">Исследовательский прототип. Не предназначен для диагностики и клинических решений</div>
+  <div class="num">10</div>
+</section>
+
+<!-- 11 -->
+<section class="slide" id="11">
+  <div class="k">Запрос</div>
+  <h1 class="abs" style="left:120px;top:150px">Что нам нужно</h1>
+  <div class="card" style="left:120px;top:390px;width:530px;height:500px;padding:60px 48px">
+    <div class="blue" style="font-size:112px;font-weight:700;line-height:1">1</div><h3 style="margin-top:44px">Клиники-<br>партнёры</h3><p>Для пилота и обратной связи от врачей.</p></div>
+  <div class="card" style="left:695px;top:390px;width:530px;height:500px;padding:60px 48px">
+    <div class="blue" style="font-size:112px;font-weight:700;line-height:1">2</div><h3 style="margin-top:44px">Размеченные<br>снимки</h3><p>Обезличенные, с согласием и по правилам этики — для обучения и проверки.</p></div>
+  <div class="card" style="left:1270px;top:390px;width:530px;height:500px;padding:60px 48px">
+    <div class="blue" style="font-size:112px;font-weight:700;line-height:1">3</div><h3 style="margin-top:44px">Грант или<br>инвестиции</h3><p>На обучение модели, проверку и пилот.</p></div>
+  <div class="brand">JawView</div><div class="num">11</div>
+</section>
+
+<!-- 12 -->
+<section class="slide" id="12">
+  <div class="glow" style="left:900px;top:-60px;width:1200px;height:1200px"></div>
+  <div class="abs" style="left:120px;top:104px;display:flex;align-items:center;gap:24px">
+    <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"><path d="M6 6v5a6 6 0 0 0 12 0V6"/></svg></span>
+    <span style="font-size:44px;font-weight:700">JawView</span>
+  </div>
+  <h1 class="abs" style="left:120px;top:290px;font-size:200px">AALAM</h1>
+  <div class="abs" style="left:120px;top:560px;font-size:76px;font-weight:600">+996 221 221 152</div>
+  <div class="abs blue" style="left:120px;top:680px;font-size:60px;font-weight:600">jawview.vercel.app</div>
+  <div class="abs" style="left:1310px;top:300px;width:490px;height:490px;background:#fff;border-radius:28px;padding:25px"><img src="shots/qr.png" style="width:440px;height:440px;display:block;image-rendering:pixelated"></div>
+  <p class="lead abs" style="left:1310px;width:490px;top:820px;text-align:center">Попробуйте с телефона</p>
+  <div class="note" style="text-align:left;left:120px">Исследовательский прототип. Не для диагностики и операций, не замена КЛКТ</div>
+  <div class="num">12</div>
+</section>
+
+</body>
+</html>
