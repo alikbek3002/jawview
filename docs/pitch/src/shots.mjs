@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
 const base = process.env.JAWVIEW_URL || 'https://jawview.vercel.app';
 
 const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] });
-const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1.5, locale: 'ru-RU' });
+const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 2.5, locale: 'ru-RU' });
 const page = await ctx.newPage();
 const shot = async (name, wait = 3500) => {
   await page.waitForTimeout(wait);
