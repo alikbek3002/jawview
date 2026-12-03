@@ -1,0 +1,498 @@
+/* Landing-only styles (loaded with the landing chunk). Motion: transform / opacity only,
+   scroll-linked parts are driven by one CSS variable (--p) on the section root. */
+
+/* ---------- header ---------- */
+.lp-header {
+  animation: lp-drop 700ms var(--jv-ease-out) both;
+}
+.lp-header-bar {
+  transition:
+    background-color 300ms ease,
+    border-color 300ms ease,
+    box-shadow 300ms ease;
+}
+.lp-header[data-scrolled='false'] .lp-header-bar {
+  background: rgba(13, 15, 20, 0.25);
+  border-color: rgba(255, 255, 255, 0.04);
+  box-shadow: none;
+}
+@keyframes lp-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+.lp-menu {
+  transform-origin: top center;
+  animation: jv-pop-in 220ms var(--jv-ease-out) both;
+}
+
+/* ---------- hero backdrop ---------- */
+.lp-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.lp-glow {
+  position: absolute;
+  inset: -20% -10%;
+  background:
+    radial-gradient(38% 42% at 70% 48%, rgba(64, 120, 255, 0.28), transparent 70%),
+    radial-gradient(30% 34% at 76% 56%, rgba(124, 224, 255, 0.12), transparent 70%),
+    radial-gradient(34% 30% at 18% 18%, rgba(120, 100, 255, 0.1), transparent 70%);
+  animation: lp-drift 22s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes lp-drift {
+  from {
+    transform: translate3d(-1.5%, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(1.5%, -2%, 0) scale(1.06);
+  }
+}
+.lp-beam {
+  position: absolute;
+  left: 50%;
+  top: -30%;
+  width: 140%;
+  height: 90%;
+  transform: translateX(-50%);
+  background: conic-gradient(from 180deg at 50% 0%, transparent 42%, rgba(160, 196, 255, 0.09) 50%, transparent 58%);
+  filter: blur(2px);
+}
+.lp-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(70% 60% at 60% 45%, #000 20%, transparent 75%);
+  -webkit-mask-image: radial-gradient(70% 60% at 60% 45%, #000 20%, transparent 75%);
+}
+.lp-noise {
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.lp-fade-bottom {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 30%;
+  background: linear-gradient(180deg, transparent, var(--jv-bg));
+}
+
+/* the hero 3D floats free: no box, no vignette */
+.lp-free.jv-stage {
+  background: none;
+}
+.lp-free.jv-stage::after {
+  display: none;
+}
+.lp-stage-in {
+  animation: lp-stage-in 1400ms var(--jv-ease-out) 200ms both;
+}
+@keyframes lp-stage-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+    filter: blur(10px);
+  }
+}
+.lp-halo {
+  position: absolute;
+  inset: 12% 10% 14%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(80, 140, 255, 0.22), transparent);
+  filter: blur(20px);
+}
+.lp-ring {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  width: 70%;
+  aspect-ratio: 4 / 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 1px solid rgba(140, 188, 255, 0.1);
+  box-shadow:
+    0 0 40px rgba(80, 140, 255, 0.12),
+    inset 0 0 30px rgba(80, 140, 255, 0.08);
+}
+
+/* floating chips around the hero model */
+.lp-chip {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--jv-fg);
+  white-space: nowrap;
+  animation:
+    jv-pop-in 600ms var(--jv-ease-out) both,
+    jv-float 7s ease-in-out infinite;
+}
+.lp-chip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  flex-shrink: 0;
+}
+
+/* scroll cue */
+.lp-cue-line {
+  width: 1px;
+  height: 36px;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.5));
+  transform-origin: top;
+  animation: lp-cue 2.2s var(--jv-ease-in-out) infinite;
+}
+@keyframes lp-cue {
+  0% {
+    transform: scaleY(0);
+    opacity: 1;
+  }
+  60% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 0;
+  }
+}
+
+/* ---------- X-ray → 3D story (scroll-linked) ---------- */
+.lp-story {
+  --k0: clamp(0, var(--p, 0) / 0.06, 1);
+  --ks: clamp(0, (var(--p, 0) - 0.04) / 0.16, 1);
+  --k1: clamp(0, (var(--p, 0) - 0.22) / 0.14, 1);
+  --k2: clamp(0, (var(--p, 0) - 0.42) / 0.16, 1);
+  --k3: clamp(0, (var(--p, 0) - 0.64) / 0.14, 1);
+  --k4: clamp(0, (var(--p, 0) - 0.8) / 0.12, 1);
+}
+.lp-stage {
+  container-type: size;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+}
+.lp-xray {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  object-fit: cover;
+  opacity: calc(var(--k0) * (1 - 0.88 * var(--k3)));
+  transform: perspective(1200px) rotateX(calc(var(--k3) * 38deg)) scale(calc(0.95 + 0.05 * var(--k0) - 0.08 * var(--k3)));
+  transform-origin: 50% 100%;
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.9);
+}
+.lp-scan {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 18cqw;
+  margin-left: -18cqw;
+  background: linear-gradient(90deg, transparent, rgba(124, 224, 255, 0.0) 40%, rgba(124, 224, 255, 0.28) 92%, rgba(200, 240, 255, 0.9) 100%);
+  transform: translateX(calc(var(--ks) * 118cqw));
+  opacity: calc(min(var(--ks), 1 - var(--ks)) * 6);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.lp-guide {
+  position: absolute;
+  background: rgba(140, 188, 255, 0.85);
+  box-shadow: 0 0 12px rgba(124, 180, 255, 0.7);
+  opacity: calc(var(--k1) * (1 - var(--k3)));
+}
+.lp-guide-h {
+  height: 1.5px;
+  left: 6%;
+  right: 6%;
+  transform: scaleX(var(--k1));
+  transform-origin: left;
+}
+.lp-guide-v {
+  width: 1.5px;
+  top: 6%;
+  bottom: 6%;
+  transform: scaleY(var(--k1));
+  transform-origin: top;
+}
+.lp-guide-dashed {
+  background: repeating-linear-gradient(90deg, rgba(140, 188, 255, 0.7) 0 8px, transparent 8px 14px);
+  box-shadow: none;
+}
+.lp-cell {
+  position: absolute;
+  border: 1px solid rgba(233, 236, 242, 0.28);
+  border-radius: 3px;
+  opacity: calc(clamp(0, (var(--k2) - var(--d)) / 0.35, 1) * (1 - var(--k3)));
+  transform: scale(calc(0.9 + 0.1 * clamp(0, (var(--k2) - var(--d)) / 0.35, 1)));
+}
+.lp-cell[data-status='missing'] {
+  border-color: var(--jv-missing);
+  background: color-mix(in srgb, var(--jv-missing) 22%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--jv-missing) 50%, transparent);
+}
+.lp-cell[data-status='implant'] {
+  border-color: var(--jv-implant);
+  background: color-mix(in srgb, var(--jv-implant) 24%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--jv-implant) 50%, transparent);
+}
+.lp-cell[data-status='crown'] {
+  border-color: var(--jv-crown);
+  background: color-mix(in srgb, var(--jv-crown) 22%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--jv-crown) 50%, transparent);
+}
+/* each tooth folds from its panoramic column to its place on the template arch */
+.lp-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3.2cqw;
+  height: 3.2cqw;
+  margin: -1.6cqw 0 0 -1.6cqw;
+  border-radius: 32%;
+  background: linear-gradient(180deg, #fbf7ef, #d9d2c4);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.25),
+    0 6px 14px -4px rgba(0, 0, 0, 0.8);
+  transform: translate(
+      calc((var(--cx) + (var(--ax) - var(--cx)) * var(--k3)) * 1cqw),
+      calc((var(--cy) + (var(--ay) - var(--cy)) * var(--k3)) * 1cqh)
+    )
+    scale(calc(0.6 + 0.4 * var(--k3)));
+  opacity: calc(min(var(--k3) * 4, 1) * (1 - var(--k4)));
+}
+.lp-dot[data-status='missing'] {
+  background: transparent;
+  box-shadow: 0 0 0 1.5px var(--jv-missing);
+}
+.lp-dot[data-status='implant'] {
+  background: linear-gradient(180deg, #d6ccff, var(--jv-implant));
+}
+.lp-dot[data-status='crown'] {
+  background: linear-gradient(180deg, #f6dda5, var(--jv-crown));
+}
+.lp-result {
+  position: absolute;
+  inset: -24% -6% -16%;
+  opacity: var(--k4);
+  transform: scale(calc(0.88 + 0.12 * var(--k4)));
+  filter: blur(calc((1 - var(--k4)) * 10px));
+}
+.jv-lite .lp-result {
+  filter: none;
+}
+.lp-result img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.lp-result-label {
+  opacity: clamp(0, (var(--k4) - 0.5) * 2, 1);
+}
+.lp-step {
+  transition:
+    opacity 400ms var(--jv-ease-out),
+    transform 400ms var(--jv-ease-out),
+    color 300ms ease;
+}
+.lp-step[data-active='false'] {
+  opacity: 0.38;
+}
+@media (min-width: 768px) { .lp-step[data-active='true'] {
+  transform: translateX(6px);
+} }
+.lp-progress {
+  transform: scaleY(var(--p, 0));
+  transform-origin: top;
+}
+.lp-progress-x {
+  transform: scaleX(var(--p, 0));
+  transform-origin: left;
+}
+
+/* ---------- bento visuals ---------- */
+.lp-radar span {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 1px solid rgba(124, 200, 255, 0.35);
+  animation: lp-radar 4.2s var(--jv-ease-out) infinite;
+}
+.lp-radar span:nth-child(2) {
+  animation-delay: 1.4s;
+}
+.lp-radar span:nth-child(3) {
+  animation-delay: 2.8s;
+}
+@keyframes lp-radar {
+  from {
+    transform: scale(0.5);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.lp-cellwave {
+  animation: lp-wave 3.6s ease-in-out infinite;
+}
+@keyframes lp-wave {
+  0%,
+  70%,
+  100% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+}
+.lp-orbit {
+  animation: jv-spin 9s linear infinite;
+}
+.lp-slot {
+  animation: lp-slot 7.5s var(--jv-ease-in-out) infinite;
+}
+@keyframes lp-slot {
+  0%,
+  28% {
+    transform: translateY(0);
+  }
+  33%,
+  61% {
+    transform: translateY(-33.333%);
+  }
+  66%,
+  94% {
+    transform: translateY(-66.666%);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+.lp-tier {
+  animation: lp-tier 6s ease-in-out infinite;
+}
+@keyframes lp-tier {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  33% {
+    transform: translateX(100%);
+  }
+  66% {
+    transform: translateX(200%);
+  }
+}
+.lp-tap {
+  animation: lp-tap 3s var(--jv-ease-out) infinite;
+}
+@keyframes lp-tap {
+  0%,
+  40% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.9;
+  }
+  90%,
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+/* ---------- audience shots ---------- */
+.lp-shot {
+  transform: perspective(1400px) rotateX(8deg) translateY(6px);
+  transform-origin: 50% 0%;
+  transition: transform 700ms var(--jv-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .card-interactive:hover .lp-shot {
+    transform: perspective(1400px) rotateX(0deg) translateY(0);
+  }
+}
+
+/* ---------- roadmap ---------- */
+.lp-road-fill {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1600ms var(--jv-ease-out) 200ms;
+}
+[data-reveal='in'] .lp-road-fill {
+  transform: scaleX(1);
+}
+.lp-road-fill-y {
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 1600ms var(--jv-ease-out) 200ms;
+}
+[data-reveal='in'] .lp-road-fill-y {
+  transform: scaleY(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-header,
+  .lp-stage-in,
+  .lp-glow,
+  .lp-chip,
+  .lp-cue-line,
+  .lp-radar span,
+  .lp-cellwave,
+  .lp-orbit,
+  .lp-slot,
+  .lp-tier,
+  .lp-tap {
+    animation: none !important;
+  }
+  .lp-chip {
+    opacity: 1;
+  }
+  .lp-shot,
+  .lp-step[data-active='true'] {
+    transform: none;
+  }
+}
+
+/* lite mode (weak hardware): decorations stand still, entrances still play once */
+.jv-lite .lp-glow,
+.jv-lite .lp-cue-line,
+.jv-lite .lp-radar span,
+.jv-lite .lp-cellwave,
+.jv-lite .lp-orbit,
+.jv-lite .lp-slot,
+.jv-lite .lp-tier,
+.jv-lite .lp-tap {
+  animation: none;
+}
+.jv-lite .lp-chip {
+  animation: jv-pop-in 600ms var(--jv-ease-out) both;
+}
+.jv-lite .lp-radar span:first-child {
+  transform: scale(1.4);
+  opacity: 0.5;
+}

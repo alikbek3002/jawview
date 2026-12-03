@@ -1,40 +1,20 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
-import { GizmoHelper, GizmoViewport, OrbitControls } from '@react-three/drei';
-import { CanvasTexture, MOUSE, PMREMGenerator, TOUCH, type Group } from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { GizmoHelper, GizmoViewport, OrbitControls, PerformanceMonitor } from '@react-three/drei';
+import { MOUSE, TOUCH, type Group } from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three/examples/jsm/controls/OrbitControls.js';
 import { useCaseStore } from '@/stores/caseStore';
 import { useViewerStore } from '@/stores/viewerStore';
 import { sceneRegistry } from '@/services/sceneRegistry';
 import { CameraRig } from './CameraRig';
 import { DemoModel, EstimatedModel, ImportedModel, syncNow } from './models';
+import { GroundShadow, StudioLighting } from './Lighting';
+import { IntroAssembly, PointerTilt } from './Intro';
+import { useQuality } from '@/stores/qualityStore';
+
+const Effects = lazy(() => import('./Effects'));
 
 export type Variant = 'workspace' | 'preview' | 'patient' | 'hero';
-
-/** Local, offline studio lighting for physically based materials (no network HDRs). */
-function StudioEnvironment() {
-  const gl = useThree((s) => s.gl);
-  const scene = useThree((s) => s.scene);
-  useEffect(() => {
-    const pmrem = new PMREMGenerator(gl);
-    const room = new RoomEnvironment();
-    const env = pmrem.fromScene(room, 0.04).texture;
-    scene.environment = env;
-    scene.environmentIntensity = 0.45;
-    room.traverse((o) => {
-      const m = o as unknown as { geometry?: { dispose: () => void }; material?: { dispose: () => void } };
-      m.geometry?.dispose();
-      m.material?.dispose();
-    });
-    pmrem.dispose();
-    return () => {
-      scene.environment = null;
-      env.dispose();
-    };
-  }, [gl, scene]);
-  return null;
-}
 
 function RenderContext() {
   const gl = useThree((s) => s.gl);
@@ -47,31 +27,6 @@ function RenderContext() {
     };
   }, [gl, scene, camera]);
   return null;
-}
-
-/** Soft contact shadow under the jaw: a static radial-gradient texture (no extra render pass). */
-function SoftShadow({ y }: { y: number }) {
-  const tex = useMemo(() => {
-    const c = document.createElement('canvas');
-    c.width = c.height = 128;
-    const g = c.getContext('2d');
-    if (g) {
-      const r = g.createRadialGradient(64, 64, 4, 64, 64, 64);
-      r.addColorStop(0, 'rgba(0,0,0,0.55)');
-      r.addColorStop(0.55, 'rgba(0,0,0,0.22)');
-      r.addColorStop(1, 'rgba(0,0,0,0)');
-      g.fillStyle = r;
-      g.fillRect(0, 0, 128, 128);
-    }
-    return new CanvasTexture(c);
-  }, []);
-  useEffect(() => () => tex.dispose(), [tex]);
-  return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, y, 4]} renderOrder={-1} raycast={() => null}>
-      <planeGeometry args={[150, 120]} />
-      <meshBasicMaterial map={tex} transparent depthWrite={false} toneMapped={false} />
-    </mesh>
-  );
 }
 
 /** Real frame-rate measurement; writes to the store ~2x/s (no React re-render per frame). */
@@ -162,6 +117,7 @@ export function SceneContent({ variant }: { variant: Variant }) {
   const showGrid = useViewerStore((s) => s.showGrid);
   const showAxes = useViewerStore((s) => s.showAxes);
   const presenting = useViewerStore((s) => s.presenting);
+  const tier = useQuality((s) => s.tier);
   const interactive = variant !== 'hero';
   const autoRotate = variant === 'hero' || (variant === 'workspace' && presenting);
 
@@ -192,17 +148,17 @@ export function SceneContent({ variant }: { variant: Variant }) {
 
   return (
     <>
-      <color attach="background" args={['#1b1c20']} />
-      <StudioEnvironment />
+      {/* transparent canvas: the stage (light pool, vignette) is CSS behind it — see .jv-stage */}
+      {/* low tier: an opaque canvas is cheaper to composite on a software renderer */}
+      {tier === 'low' && variant !== 'hero' && <color attach="background" args={['#0d1016']} />}
+      <StudioLighting />
       <RenderContext />
       <FpsMeter />
       <AnatomySync />
-      <ambientLight intensity={0.28} />
-      <hemisphereLight args={['#f6f4ff', '#3a2a22', 0.45]} />
-      {/* soft key from above-front, cool fill from the side, warm rim from behind */}
-      <directionalLight position={[60, 110, 120]} intensity={1.45} color="#fff6ec" />
-      <directionalLight position={[-110, 30, 70]} intensity={0.5} color="#dce8ff" />
-      <directionalLight position={[20, 60, -130]} intensity={0.65} color="#ffe6d6" />
+      {tier !== 'low' && <IntroAssembly slow={variant === 'hero' ? 1.35 : variant === 'workspace' || variant === 'preview' ? 0.85 : 1} />}
+      {variant === 'hero' && <PointerTilt target={modelRef} />}
+      {/* the scene steps its own quality down when the machine cannot keep up (auto mode only) */}
+      <PerformanceMonitor flipflops={1} onDecline={() => useQuality.getState().degrade()} />
 
       <group
         ref={modelRef}
@@ -213,7 +169,7 @@ export function SceneContent({ variant }: { variant: Variant }) {
         <Model />
       </group>
 
-      <SoftShadow y={-49} />
+      <GroundShadow y={-49} tier={tier} />
       {variant === 'workspace' && showGrid && <gridHelper args={[260, 26, '#3a3c42', '#26282d']} position={[0, -52, 0]} />}
 
       <OrbitControls
@@ -224,15 +180,20 @@ export function SceneContent({ variant }: { variant: Variant }) {
         enableZoom={variant !== 'hero'}
         enablePan={variant === 'workspace' || variant === 'preview'}
         autoRotate={autoRotate}
-        autoRotateSpeed={variant === 'hero' ? 0.6 : 0.8}
+        autoRotateSpeed={variant === 'hero' ? 0.55 : 0.7}
         screenSpacePanning
       />
       <ToolBinding variant={variant} />
-      <CameraRig modelRef={modelRef} margin={variant === 'hero' ? 0.95 : variant === 'patient' ? 0.9 : 1.08} />
+      <CameraRig modelRef={modelRef} margin={variant === 'hero' ? 0.9 : variant === 'patient' ? 0.9 : 1.08} intro={tier !== 'low'} />
+      {tier === 'high' && (
+        <Suspense fallback={null}>
+          <Effects />
+        </Suspense>
+      )}
 
       {variant === 'workspace' && showAxes && !presenting && (
         <GizmoHelper alignment="bottom-right" margin={[60, 60]}>
-          <GizmoViewport axisColors={['#c46a64', '#6fae7f', '#6f93cf']} labelColor="#151619" />
+          <GizmoViewport axisColors={['#c46a64', '#6fae7f', '#6f93cf']} labelColor="#08090c" />
         </GizmoHelper>
       )}
     </>

@@ -1,0 +1,251 @@
+/*
+ * App-screen motion and materials on top of the v3 system in index.css
+ * (X-ray flow, workspace chrome, patient mode). Transform / opacity only; every piece
+ * has a reduced-motion fallback at the bottom.
+ */
+
+@keyframes jv-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes jv-scan {
+  0% {
+    transform: translateY(-8%);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(1150%);
+    opacity: 0;
+  }
+}
+
+@keyframes jv-img-in {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes jv-march {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes jv-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes jv-slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A step of a flow arrives: quick rise, no blur (big areas with a WebGL canvas inside). */
+.jv-step {
+  animation: jv-step-in 300ms var(--jv-ease-out) both;
+}
+
+/* A freshly loaded X-ray: fades up, then a band of light sweeps over it once. */
+.jv-img-in {
+  animation: jv-img-in 500ms var(--jv-ease-out) both;
+}
+.jv-scan {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 8%;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(124, 224, 255, 0.16) 70%, rgba(170, 236, 255, 0.55) 96%, transparent);
+  box-shadow: 0 6px 24px rgba(124, 224, 255, 0.25);
+  animation: jv-scan 1500ms var(--jv-ease-in-out) 250ms both;
+  z-index: 5;
+}
+
+/* Drop zone: glass well with a marching dashed outline while a file hovers over it. */
+.jv-dropzone {
+  position: relative;
+  background:
+    radial-gradient(70% 90% at 50% 0%, rgba(90, 140, 230, 0.1), transparent 70%),
+    rgba(255, 255, 255, 0.02);
+  transition:
+    background-color var(--jv-dur-hover) ease,
+    box-shadow var(--jv-dur-ui) var(--jv-ease-out),
+    transform var(--jv-dur-ui) var(--jv-ease-out);
+}
+.jv-dropzone > .jv-dash {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.jv-dropzone > .jv-dash rect {
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 6;
+  transition: stroke var(--jv-dur-hover) ease;
+}
+.jv-dropzone[data-dragging='true'] {
+  background:
+    radial-gradient(70% 90% at 50% 30%, rgba(90, 150, 255, 0.2), transparent 70%),
+    rgba(61, 126, 255, 0.06);
+  box-shadow:
+    0 0 0 4px rgba(61, 126, 255, 0.12),
+    0 20px 60px -20px rgba(61, 126, 255, 0.5);
+  transform: scale(1.01);
+}
+.jv-dropzone[data-dragging='true'] > .jv-dash rect {
+  stroke: var(--jv-accent);
+  animation: jv-march 700ms linear infinite;
+}
+.jv-dropzone .jv-drop-icon {
+  transition: transform var(--jv-dur-ui) var(--jv-ease-pop);
+}
+.jv-dropzone[data-dragging='true'] .jv-drop-icon {
+  transform: translateY(-4px) scale(1.08);
+}
+
+/* Floating panels over a 3D stage (patient mode, presentation). */
+.jv-float-in {
+  animation: jv-slide-up 420ms var(--jv-ease-out) both;
+}
+.jv-side-in {
+  animation: jv-slide-in-right 320ms var(--jv-ease-out) both;
+}
+
+/* Workspace: chrome that leaves for "Present" and comes back. */
+.jv-chrome {
+  transition:
+    opacity 320ms var(--jv-ease-out),
+    transform 420ms var(--jv-ease-drawer);
+}
+.jv-chrome[data-hidden='true'] {
+  opacity: 0;
+  pointer-events: none;
+}
+.jv-chrome-top[data-hidden='true'] {
+  transform: translateY(-100%);
+}
+.jv-chrome-right[data-hidden='true'] {
+  transform: translateX(100%);
+}
+.jv-chrome-bottom[data-hidden='true'] {
+  transform: translateY(100%);
+}
+
+/* Tooth-chart cells: lift a little under the pointer. */
+@media (hover: hover) and (pointer: fine) {
+  .jv-lift {
+    transition:
+      transform var(--jv-dur-hover) var(--jv-ease-out),
+      scale var(--jv-dur-press) var(--jv-ease-out),
+      background-color var(--jv-dur-hover) ease,
+      border-color var(--jv-dur-hover) ease,
+      box-shadow var(--jv-dur-hover) ease;
+  }
+  .jv-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jv-step,
+  .jv-float-in,
+  .jv-side-in,
+  .jv-img-in {
+    animation: jv-fade-in 200ms ease both;
+  }
+  .jv-scan {
+    display: none;
+  }
+  .jv-dropzone[data-dragging='true'] {
+    transform: none;
+  }
+  .jv-dropzone[data-dragging='true'] > .jv-dash rect {
+    animation: none;
+  }
+  .jv-chrome {
+    transition: opacity 200ms ease;
+  }
+  .jv-chrome[data-hidden='true'] {
+    transform: none;
+  }
+  .jv-lift:hover {
+    transform: none;
+  }
+}
+
+/* Presentation: a brief fade from black when it starts. */
+@keyframes jv-cine-out {
+  from {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.jv-cine {
+  animation: jv-cine-out 700ms var(--jv-ease-out) both;
+}
+
+/* Back from the presentation: chrome returns from where it went. */
+@keyframes jv-drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+[data-returning] [data-testid='topbar'] {
+  animation: jv-drop-in 380ms var(--jv-ease-out) both;
+}
+[data-returning] [data-testid='right-sidebar'] {
+  animation: jv-slide-in-right 380ms var(--jv-ease-out) both;
+}
+[data-returning] [data-testid='status-bar'] {
+  animation: jv-fade-in 300ms ease both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .jv-cine {
+    display: none;
+  }
+  [data-returning] [data-testid='topbar'],
+  [data-returning] [data-testid='right-sidebar'] {
+    animation: jv-fade-in 200ms ease both;
+  }
+}

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Logo } from '@/components/ui/Logo';
@@ -37,19 +37,25 @@ function PresentHint() {
   const { t } = useTranslation();
   const isXray = useCaseStore((s) => s.currentCase?.sourceType === 'xray-estimate');
   return (
-    <div className="pointer-events-none absolute top-3 right-3 z-20 flex items-center gap-3">
-      <span className="rounded-md border border-line bg-panel px-3 py-1.5 text-[13px] text-fg-2">
+    <>
+    {/* cut to the presentation: a brief fade from black and soft cinema bars */}
+    <div className="jv-cine pointer-events-none absolute inset-0 z-[15] bg-black" aria-hidden />
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-[12] h-24 bg-gradient-to-b from-black/55 to-transparent" aria-hidden />
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[12] h-24 bg-gradient-to-t from-black/55 to-transparent" aria-hidden />
+    <div className="jv-float-in pointer-events-none absolute top-4 right-4 z-20 flex items-center gap-3 [animation-delay:350ms]">
+      <span className="glass rounded-[10px] px-3 py-1.5 text-[13px] text-fg-2">
         {isXray ? t('workspace.present.keysXray') : t('workspace.present.keys')}
       </span>
       <button
         type="button"
         data-testid="present-exit"
         onClick={() => useViewerStore.getState().setPresenting(false)}
-        className="btn pointer-events-auto"
+        className="btn btn-glass pointer-events-auto"
       >
         {t('workspace.present.exit')}
       </button>
     </div>
+    </>
   );
 }
 
@@ -108,13 +114,25 @@ export default function WorkspacePage() {
     document.addEventListener('fullscreenchange', onChange);
     return () => document.removeEventListener('fullscreenchange', onChange);
   }, []);
+  // back from the presentation: the chrome slides in again (see [data-returning] in styles/app.css)
+  const [returning, setReturning] = useState(false);
+  const wasPresenting = useRef(false);
+  useEffect(() => {
+    if (wasPresenting.current && !presenting) {
+      setReturning(true);
+      const id = window.setTimeout(() => setReturning(false), 600);
+      wasPresenting.current = presenting;
+      return () => window.clearTimeout(id);
+    }
+    wasPresenting.current = presenting;
+  }, [presenting]);
   // leaving the page ends the presentation
   useEffect(() => () => useViewerStore.getState().setPresenting(false), []);
 
   return (
     <div className="fixed inset-0 overflow-hidden bg-bg text-[13px] text-fg">
       <PhoneNotice />
-      <div ref={rootRef} className="hidden h-full flex-col bg-bg sm:flex" data-testid="workspace" data-presenting={presenting || undefined}>
+      <div ref={rootRef} className="hidden h-full flex-col bg-bg sm:flex" data-testid="workspace" data-presenting={presenting || undefined} data-returning={returning || undefined}>
         {!presenting && <TopBar />}
         <div className="relative flex min-h-0 flex-1">
           <main className="flex min-h-0 min-w-0 flex-1">

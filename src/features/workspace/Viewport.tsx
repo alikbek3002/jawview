@@ -54,7 +54,7 @@ function ViewToolbar() {
   );
 
   return (
-    <div className="flex min-h-10 shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-line bg-panel px-2 py-1.5" data-testid="view-toolbar">
+    <div className="relative z-10 flex min-h-11 shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-line bg-panel/80 px-2.5 py-1.5" data-testid="view-toolbar">
       <div className="seg" role="group" aria-label={t('workspace.layout.label')}>
         {layouts.map((l) => (
           <button key={l.id} type="button" data-testid={`layout-${l.id}`} aria-pressed={layout === l.id} onClick={() => setLayout(l.id)}>
@@ -125,7 +125,7 @@ function ChangesBar() {
   const c = changes[i];
   return (
     <div
-      className={`absolute top-3 left-3 z-10 flex items-center gap-1 rounded-lg border border-line-strong bg-panel shadow-md ${presenting ? 'p-2' : 'p-1'}`}
+      className={`glass jv-pop absolute top-3 left-3 z-10 flex items-center gap-1 rounded-xl ${presenting ? 'p-2' : 'p-1'}`}
       data-testid="changes-bar"
       role="group"
       aria-label={t('workspace.changes.title')}
@@ -161,8 +161,8 @@ function ScenePane() {
   const isDemo = useCaseStore((s) => s.currentCase?.isDemo ?? true);
   const sourceType = useCaseStore((s) => s.currentCase?.sourceType);
   return (
-    <div className="relative min-h-0 min-w-0 flex-1 overflow-hidden bg-bg-2" data-testid="viewport-3d">
-      <Suspense fallback={<div className="h-full w-full bg-bg-2" />}>
+    <div className="relative min-h-0 min-w-0 flex-1 overflow-hidden" data-testid="viewport-3d">
+      <Suspense fallback={<div className="jv-stage h-full w-full" />}>
         <JawScene variant="workspace" showSyntheticLabel={false} estimateLabel="bottom" className="absolute inset-0 h-full w-full" />
       </Suspense>
       <ChangesBar />
@@ -170,7 +170,7 @@ function ScenePane() {
       {sourceType && sourceType !== 'xray-estimate' && (
         <p
           data-testid="viewport-label"
-          className={`pointer-events-none absolute bottom-3 left-3 z-10 max-w-[calc(100%-1.5rem)] rounded-md border border-line bg-panel px-2.5 py-1 text-[12px] ${
+          className={`glass pointer-events-none absolute bottom-3 left-3 z-10 max-w-[calc(100%-1.5rem)] rounded-[10px] px-2.5 py-1 text-[12px] ${
             isDemo ? 'text-fg-2' : 'text-warn'
           }`}
         >
@@ -224,7 +224,7 @@ function InfoPane() {
     [t('workspace.info.id'), c.id],
   ];
   return (
-    <aside className="jv-scroll w-[320px] shrink-0 overflow-y-auto border-l border-line bg-panel px-4 py-4" data-testid="info-panel">
+    <aside className="jv-side-in jv-scroll w-[320px] shrink-0 overflow-y-auto border-l border-line bg-gradient-to-b from-panel-2 to-panel px-4 py-4" data-testid="info-panel">
       <h3 className="text-[14px] font-semibold text-fg">{t('workspace.info.title')}</h3>
       <dl className="mt-3 divide-y divide-line border-y border-line">
         {rows.map(([k, v]) => (

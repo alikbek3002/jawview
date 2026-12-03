@@ -1,54 +1,77 @@
 /*
- * JawView design tokens (v2, «спокойный графит»).
+ * JawView design tokens (v3, «Lumen»).
  *
- * One neutral graphite palette, one accent (calm blue), three data colours for tooth
- * statuses. No gradients, glows, glass or neon. Tailwind utilities map to these through
- * @theme in index.css (bg-bg, text-fg, border-line, bg-accent, ...).
+ * Deep graphite with one cold light source. Surfaces are layered: background → stage
+ * (where the 3D lives) → panels → raised cards → glass overlays. Each layer is a touch
+ * lighter and carries a hairline highlight on its top edge, like a real material lit from
+ * above. One accent (ice blue) for focus, glow and the 3D rim light; three data colours
+ * for tooth statuses. Motion uses the custom curves below — never the browser defaults.
  *
- * Spacing follows a 4 px grid (Tailwind's default scale). Type scale: 12 / 13 / 14 / 16 / 20 / 28 / 40.
+ * Tailwind utilities map to these through @theme in index.css (bg-bg, text-fg, ...).
+ * Type: Inter Variable with optical sizing (bundled, nothing loaded from outside).
  * Nothing in the UI is smaller than 12 px.
  */
 :root {
-  /* surfaces: graphite, not navy */
-  --jv-bg: #151619; /* app background */
-  --jv-bg-2: #1b1c20; /* insets, 3D canvas, image wells */
-  --jv-panel: #202125; /* bars, panels, cards */
-  --jv-panel-hover: #292a2f; /* hover on panel items */
-  --jv-line: #323439; /* hairlines and control borders */
-  --jv-line-strong: #43464d; /* hovered borders, separators that must read */
+  /* surfaces */
+  --jv-bg: #08090c; /* page */
+  --jv-bg-2: #0c0e12; /* insets, wells, image stages */
+  --jv-panel: #111318; /* bars, panels */
+  --jv-panel-2: #161920; /* raised cards on panels */
+  --jv-panel-hover: #1c2029;
+  --jv-line: rgba(255, 255, 255, 0.075); /* hairlines */
+  --jv-line-strong: rgba(255, 255, 255, 0.13);
+  --jv-highlight: rgba(255, 255, 255, 0.06); /* top-edge light on raised surfaces */
 
   /* text */
-  --jv-fg: #e9eaec;
-  --jv-fg-2: #b0b3b9;
-  --jv-fg-3: #8a8e96; /* ≥4.5:1 on --jv-panel */
+  --jv-fg: #f1f3f6;
+  --jv-fg-2: #a8afbb;
+  --jv-fg-3: #7d8593; /* ≥4.5:1 on --jv-panel */
 
-  /* the one accent: calm blue. -strong is the button fill (white text ≥4.5:1) */
-  --jv-accent: #7aa7f5;
-  --jv-accent-strong: #2f6bd3;
-  --jv-accent-strong-hover: #3a77e0;
+  /* accent: ice blue. -strong fills, -glow is light, not a colour for text */
+  --jv-accent: #8cbcff;
+  --jv-accent-strong: #3d7eff;
+  --jv-accent-strong-hover: #5590ff;
+  --jv-accent-2: #7ce0ff; /* the cyan end of the accent gradient */
+  --jv-glow: rgba(96, 156, 255, 0.35);
 
   /* data colours: tooth statuses on the X-ray, the chart and in 3D */
-  --jv-missing: #e07a72;
-  --jv-implant: #a593f2;
-  --jv-crown: #d9a94f;
+  --jv-missing: #f0857c;
+  --jv-implant: #ad9cff;
+  --jv-crown: #e5b65c;
 
   /* feedback */
-  --jv-warn: #d9a94f;
-  --jv-error: #e07a72;
-  --jv-ok: #6dbb92;
+  --jv-warn: #e5b65c;
+  --jv-error: #f0857c;
+  --jv-ok: #6fd3a0;
 
   /* radius */
-  --jv-r-sm: 4px;
-  --jv-r-md: 6px;
-  --jv-r-lg: 8px;
+  --jv-r-sm: 6px;
+  --jv-r-md: 8px;
+  --jv-r-lg: 12px;
+  --jv-r-xl: 18px;
+
+  /* elevation */
+  --jv-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --jv-shadow-md: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -10px rgba(0, 0, 0, 0.7);
+  --jv-shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.35), 0 24px 64px -20px rgba(0, 0, 0, 0.85);
+
+  /* motion */
+  --jv-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --jv-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --jv-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --jv-ease-pop: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --jv-dur-press: 140ms;
+  --jv-dur-hover: 180ms;
+  --jv-dur-ui: 240ms;
+  --jv-dur-reveal: 700ms;
 
   /* sizing */
-  --jv-topbar-h: 48px;
+  --jv-topbar-h: 52px;
   --jv-sidebar-w: 320px;
   --jv-statusbar-h: 28px;
 
-  /* type: the system UI font (Segoe UI on Windows) — no web fonts, nothing loaded from outside */
-  --jv-font: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Roboto, Arial, sans-serif;
+  /* type */
+  --jv-font: 'Inter Variable', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
   --jv-mono: 'Cascadia Mono', Consolas, ui-monospace, monospace;
 
   color-scheme: dark;

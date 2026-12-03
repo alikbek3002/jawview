@@ -86,10 +86,12 @@ export function StoryPanel({
       aria-live="polite"
       data-testid="patient-story"
       data-scene={scene.key}
-      className="z-10 shrink-0 border-t border-line bg-panel px-4 pt-4 pb-3 sm:absolute sm:top-4 sm:left-4 sm:w-[400px] sm:rounded-lg sm:border sm:p-5 sm:shadow-md"
+      className="glass jv-float-in z-10 shrink-0 rounded-none border-x-0 border-b-0 px-4 pt-4 pb-3 sm:absolute sm:top-5 sm:left-5 sm:w-[420px] sm:rounded-[18px] sm:border sm:p-6"
     >
-      <p className="text-[13px] text-fg-3">{t('patient.story.counter', { n: index + 1, total: scenes.length })}</p>
-      <h2 className="mt-1 text-[22px] leading-tight font-semibold text-fg" data-testid="patient-story-title">
+      {/* the text of each scene arrives on its own (key = scene) */}
+      <div key={scene.key} className="jv-step">
+      <p className="text-[13px] font-medium text-accent tabular-nums">{t('patient.story.counter', { n: index + 1, total: scenes.length })}</p>
+      <h2 className="text-gradient mt-1.5 text-[24px] leading-tight font-semibold tracking-[-0.025em]" data-testid="patient-story-title">
         {t(`patient.story.${scene.kind}.title`)}
       </h2>
       <p className="mt-2 text-[16px] leading-relaxed text-fg-2">
@@ -101,9 +103,13 @@ export function StoryPanel({
           t(`patient.story.${scene.kind}.body`, { teeth, count: scene.teeth.length })
         )}
       </p>
-      <div className="mt-4 flex items-center gap-2">
-        <div className="h-1 flex-1 overflow-hidden rounded-full bg-line" aria-hidden>
-          <div className="h-full rounded-full bg-fg-3 transition-all" style={{ width: `${((index + 1) / scenes.length) * 100}%` }} />
+      </div>
+      <div className="mt-5 flex items-center gap-3">
+        <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/10" aria-hidden>
+          <div
+            className="h-full origin-left rounded-full bg-gradient-to-r from-accent to-accent-2 transition-transform duration-500 ease-[var(--jv-ease-out)]"
+            style={{ transform: `scaleX(${(index + 1) / scenes.length})` }}
+          />
         </div>
         <div className="flex gap-2">
           {index > 0 && (
@@ -135,7 +141,7 @@ export function StoryPanel({
               className="btn btn-primary btn-lg"
             >
               {t('patient.story.next')}
-              <ArrowRight size={16} />
+              <ArrowRight size={16} className="jv-arrow" />
             </button>
           )}
         </div>

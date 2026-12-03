@@ -7,6 +7,7 @@ import { useViewerStore } from '@/stores/viewerStore';
 import { sceneRegistry } from '@/services/sceneRegistry';
 import { detectWebGL } from './webgl';
 import { SceneContent, type Variant } from './SceneContent';
+import { dprFor, useQuality } from '@/stores/qualityStore';
 
 export interface JawSceneProps {
   /** workspace: full tools; preview: like workspace without grid/axes; patient: touch-first; hero: landing, auto-rotate */
@@ -16,6 +17,8 @@ export interface JawSceneProps {
   showSyntheticLabel?: boolean;
   /** Where the (always shown) "estimated 3D" chip sits for X-ray estimate cases. */
   estimateLabel?: 'top' | 'bottom';
+  /** Stop rendering (e.g. scrolled off-screen on the landing) without tearing down the scene. */
+  paused?: boolean;
 }
 
 function Message({ k }: { k: string }) {
@@ -40,7 +43,8 @@ class CanvasBoundary extends Component<{ children: ReactNode }, { failed: boolea
   }
 }
 
-export function JawScene({ variant = 'workspace', className = '', showSyntheticLabel = true, estimateLabel = 'top' }: JawSceneProps) {
+export function JawScene({ variant = 'workspace', className = '', showSyntheticLabel = true, estimateLabel = 'top', paused = false }: JawSceneProps) {
+  const tier = useQuality((s) => s.tier);
   const { t } = useTranslation();
   const [webgl] = useState(() => detectWebGL());
   const currentCase = useCaseStore((s) => s.currentCase);
@@ -64,7 +68,8 @@ export function JawScene({ variant = 'workspace', className = '', showSyntheticL
     <div
       data-testid="jaw-canvas"
       data-variant={variant}
-      className={`relative overflow-hidden bg-bg-2 ${className}`}
+      data-quality={tier}
+      className={`jv-stage relative overflow-hidden ${className}`}
       onPointerDown={(e) => {
         down.current = { x: e.clientX, y: e.clientY };
       }}
@@ -72,8 +77,9 @@ export function JawScene({ variant = 'workspace', className = '', showSyntheticL
       {webgl ? (
         <CanvasBoundary>
           <Canvas
-            dpr={[1, 2]}
-            gl={{ antialias: true, powerPreference: 'high-performance' }}
+            dpr={dprFor(tier)}
+            frameloop={paused ? 'never' : 'always'}
+            gl={{ antialias: tier !== 'low', alpha: tier !== 'low' || variant === 'hero', powerPreference: 'high-performance' }}
             camera={{ fov: 32, near: 1, far: 4000, position: [70, 45, 150] }}
             onPointerMissed={(e) => {
               if (variant === 'hero') return;
@@ -91,7 +97,7 @@ export function JawScene({ variant = 'workspace', className = '', showSyntheticL
       )}
       {importedMissing && <Message k="viewer.importedMissing" />}
       {showSyntheticLabel && webgl && currentCase?.isDemo && (
-        <div className="pointer-events-none absolute bottom-2 left-3 text-[12px] text-fg-3 select-none">
+        <div className="pointer-events-none absolute bottom-2.5 left-3 z-10 text-[12px] text-fg-3 select-none">
           {t('viewer.syntheticLabel')}
         </div>
       )}
@@ -99,7 +105,7 @@ export function JawScene({ variant = 'workspace', className = '', showSyntheticL
       {currentCase?.sourceType === 'xray-estimate' && (
         <div
           data-testid="estimated-label"
-          className={`pointer-events-none absolute inset-x-2 z-10 mx-auto flex w-fit max-w-[calc(100%-1rem)] items-center gap-2 rounded-md border border-line-strong bg-panel text-center leading-tight text-fg select-none ${
+          className={`pointer-events-none absolute inset-x-2 z-10 mx-auto flex w-fit max-w-[calc(100%-1rem)] items-center gap-2 glass jv-pop rounded-[12px] text-center leading-tight text-fg select-none ${
             presenting ? 'px-4 py-2.5 text-[17px]' : 'px-3 py-1.5 text-[12.5px]'
           } ${estimateLabel === 'top' ? 'top-3' : 'bottom-3'}`}
         >

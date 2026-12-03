@@ -35,6 +35,7 @@ export function DemoModel() {
     if (!jaw) return;
     syncNow();
     useViewerStore.getState().setModelLoaded(true);
+    sceneRegistry.modelCommitted(jaw.group);
   }, [jaw]);
   return jaw ? <primitive object={jaw.group} /> : null;
 }
@@ -73,6 +74,7 @@ export function EstimatedModel() {
     for (const [ref, mesh] of jaw.gaps) sceneRegistry.register(ref, mesh);
     syncNow();
     useViewerStore.getState().setModelLoaded(true);
+    sceneRegistry.modelCommitted(jaw.group);
     return () => {
       for (const [ref, mesh] of jaw.meshes) sceneRegistry.unregister(ref, mesh);
       for (const [ref, mesh] of jaw.gaps) sceneRegistry.unregister(ref, mesh);
@@ -105,6 +107,7 @@ export function ImportedModel({ root }: { root: Object3D }) {
     });
     syncNow();
     useViewerStore.getState().setModelLoaded(true);
+    sceneRegistry.modelCommitted(root);
     return () => {
       for (const [ref, o] of regs) sceneRegistry.unregister(ref, o);
       useViewerStore.getState().setModelLoaded(false);

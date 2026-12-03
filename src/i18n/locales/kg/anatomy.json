@@ -1,2 +1,2 @@
-{ "upperJaw": "Үстүнкү жаак", "lowerJaw": "Астынкы жаак", "upperTeeth": "Үстүнкү тиштер", "lowerTeeth": "Астынкы тиштер",
-  "tooth": { "incisor-central": "Борбордук кесүүчү тиш", "incisor-lateral": "Каптал кесүүчү тиш", "canine": "Азуу тиш", "premolar": "Кичи азуу (премоляр)", "molar": "Чоң азуу (моляр)" } }
+{ "upperJaw": "Үстүңкү жаак", "lowerJaw": "Астыңкы жаак", "upperTeeth": "Үстүңкү тиштер", "lowerTeeth": "Астыңкы тиштер",
+  "tooth": { "incisor-central": "Борбордук кесүүчү тиш", "incisor-lateral": "Каптал кесүүчү тиш", "canine": "Ит азуу тиш", "premolar": "Кичи азуу тиш (премоляр)", "molar": "Чоң азуу тиш (моляр)" } }

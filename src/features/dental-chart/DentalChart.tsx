@@ -61,9 +61,15 @@ export function DentalChart() {
         }}
         onMouseEnter={() => o && hover(o.id)}
         onMouseLeave={() => o && hover(null)}
-        className={`h-8 min-w-0 rounded-[4px] border p-0 text-[12px] leading-none font-medium tabular-nums transition-colors ${
-          marked ? STATUS_CELL[status] : !o ? 'cursor-default border-line text-fg-3/50' : visible ? 'border-line-strong text-fg-2 hover:border-fg-3 hover:text-fg' : 'border-line text-fg-3'
-        } ${selected ? 'outline-2 outline-offset-1 outline-accent' : ''} ${o && marked ? 'hover:brightness-125' : ''}`}
+        className={`h-8 min-w-0 rounded-[6px] border p-0 text-[12px] leading-none font-medium tabular-nums ${o ? 'jv-lift active:scale-[0.94]' : ''} ${
+          marked
+            ? STATUS_CELL[status]
+            : !o
+              ? 'cursor-default border-line text-fg-3/50'
+              : visible
+                ? 'border-line-strong bg-gradient-to-b from-white/[0.06] to-white/[0.015] text-fg-2 hover:border-white/25 hover:text-fg'
+                : 'border-line text-fg-3'
+        } ${selected ? 'border-accent! bg-accent-strong/25! text-fg! shadow-[0_0_0_3px_rgba(61,126,255,0.2),0_0_14px_rgba(61,126,255,0.35)]' : ''} ${o && marked ? 'hover:brightness-125' : ''}`}
       >
         {fdi}
       </button>

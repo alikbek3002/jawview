@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, Loader2, Upload } from 'lucide-react';
+import { AlertCircle, ImageUp, Loader2, Lock, Sparkles } from 'lucide-react';
 import { MAX_XRAY_BYTES, XrayFileError, xraySession, type XrayFileErrorCode } from '@/services/xraySession';
 import { generateSyntheticPanoramic, SAMPLE_CALIBRATION } from '@/engines/xray/syntheticPanoramic';
 import { useXrayEditor } from './xrayEditorStore';
@@ -50,12 +50,18 @@ export function LoadStep() {
   };
 
   return (
-    <div className="jv-scroll flex h-full items-start justify-center overflow-y-auto px-6 py-12">
-      <div className="w-full max-w-[760px]">
-        <h1 className="text-[22px] font-semibold text-fg">{t('xray.load.title')}</h1>
-        <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-fg-2">{t('xray.load.lead')}</p>
+    <div className="jv-scroll relative flex h-full items-start justify-center overflow-y-auto px-6 py-14">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-[460px] bg-[radial-gradient(55%_100%_at_50%_0%,rgba(70,120,210,0.16),transparent_70%)]"
+      />
+      <div className="jv-stagger relative w-full max-w-[800px]">
+        <h1 className="text-gradient text-[30px] leading-[1.15] font-semibold tracking-[-0.03em]">{t('xray.load.title')}</h1>
+        <p className="mt-2.5 max-w-2xl text-[14.5px] leading-relaxed text-fg-2" style={{ ['--i' as string]: 1 }}>
+          {t('xray.load.lead')}
+        </p>
 
-        <div className="mt-6 grid gap-4 md:grid-cols-[1fr_240px]">
+        <div className="mt-8 grid gap-4 md:grid-cols-[1fr_250px]" style={{ ['--i' as string]: 2 }}>
           <div
             onDragOver={(e) => {
               e.preventDefault();
@@ -68,14 +74,18 @@ export function LoadStep() {
               void load(e.dataTransfer.files);
             }}
             data-testid="xray-dropzone"
-            className={`flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-6 py-10 text-center transition-colors ${
-              dragging ? 'border-accent bg-accent-strong/10' : 'border-line-strong bg-panel'
-            }`}
+            data-dragging={dragging}
+            className="jv-dropzone flex flex-col items-center justify-center gap-2 rounded-[16px] px-6 py-12 text-center"
           >
-            {busy ? <Loader2 size={20} className="animate-spin text-fg-3" /> : <Upload size={20} className="text-fg-3" aria-hidden />}
-            <p className="mt-1 text-[15px] text-fg">{t('xray.load.drop')}</p>
+            <svg className="jv-dash" aria-hidden>
+              <rect x="0.75" y="0.75" rx="15.5" fill="none" style={{ width: 'calc(100% - 1.5px)', height: 'calc(100% - 1.5px)' }} />
+            </svg>
+            <span className="jv-drop-icon flex h-12 w-12 items-center justify-center rounded-[14px] border border-line-strong bg-gradient-to-b from-white/10 to-white/[0.02] text-accent shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_8px_24px_-8px_rgba(61,126,255,0.5)]">
+              {busy ? <Loader2 size={22} className="animate-spin" /> : <ImageUp size={22} strokeWidth={1.75} aria-hidden />}
+            </span>
+            <p className="mt-2 text-[16px] font-medium text-fg">{t('xray.load.drop')}</p>
             <p className="text-[13px] text-fg-3">{t('xray.load.formats', { size: MAX_MB })}</p>
-            <button type="button" disabled={busy} onClick={() => inputRef.current?.click()} className="btn btn-primary btn-lg mt-3">
+            <button type="button" disabled={busy} onClick={() => inputRef.current?.click()} className="btn btn-primary btn-lg mt-4">
               {t('xray.load.browse')}
             </button>
             <input
@@ -91,8 +101,11 @@ export function LoadStep() {
               }}
             />
           </div>
-          <div className="card flex flex-col gap-3 p-4">
-            <p className="text-[14px] font-medium text-fg">{t('xray.load.sampleTitle')}</p>
+          <div className="card flex flex-col gap-3 p-5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-[10px] border border-line-strong bg-white/[0.04] text-accent-2">
+              <Sparkles size={17} strokeWidth={1.75} aria-hidden />
+            </span>
+            <p className="text-[14.5px] font-medium text-fg">{t('xray.load.sampleTitle')}</p>
             <p className="text-[13px] leading-relaxed text-fg-2">{t('xray.load.sampleText')}</p>
             <button type="button" data-testid="xray-use-sample" disabled={busy} onClick={() => void sample()} className="btn mt-auto w-full">
               {t('xray.load.sample')}
@@ -101,22 +114,31 @@ export function LoadStep() {
         </div>
 
         {error && (
-          <p role="alert" data-testid="xray-error" className="mt-4 flex items-start gap-2 rounded-md border border-error/50 px-3 py-2 text-[13px] text-error">
+          <p
+            role="alert"
+            data-testid="xray-error"
+            className="jv-pop mt-4 flex items-start gap-2 rounded-[10px] border border-error/40 bg-error/[0.06] px-3.5 py-2.5 text-[13px] text-error"
+          >
             <AlertCircle size={15} className="mt-px shrink-0" />
             {t(`xray.errors.${error}`, { size: MAX_MB })}
           </p>
         )}
 
-        <h2 className="mt-10 text-[16px] font-semibold text-fg">{t('xray.load.howTitle')}</h2>
-        <ol className="mt-3 grid gap-4 md:grid-cols-3">
+        <h2 className="mt-12 text-[17px] font-semibold text-fg" style={{ ['--i' as string]: 3 }}>
+          {t('xray.load.howTitle')}
+        </h2>
+        <ol className="mt-4 grid gap-3 md:grid-cols-3" style={{ ['--i' as string]: 4 }}>
           {(['1', '2', '3'] as const).map((k) => (
-            <li key={k} className="flex gap-3 text-[13px] leading-relaxed text-fg-2">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-line-strong text-[12px] font-semibold text-fg">{k}</span>
+            <li key={k} className="card flex flex-col gap-3 p-4 text-[13px] leading-relaxed text-fg-2">
+              <span className="step-dot">{k}</span>
               <span>{t(`xray.load.how.${k}`)}</span>
             </li>
           ))}
         </ol>
-        <p className="mt-8 text-[13px] leading-relaxed text-fg-3">{t('xray.load.privacy')}</p>
+        <p className="mt-8 flex items-start gap-2 text-[13px] leading-relaxed text-fg-3" style={{ ['--i' as string]: 5 }}>
+          <Lock size={14} strokeWidth={1.75} className="mt-[3px] shrink-0" aria-hidden />
+          {t('xray.load.privacy')}
+        </p>
       </div>
     </div>
   );

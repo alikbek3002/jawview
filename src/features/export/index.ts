@@ -35,12 +35,32 @@ export async function exportScreenshot(): Promise<void> {
   if (!gl || !scene || !camera) throw new Error('3D view is not ready');
   // render synchronously right before reading, so no preserveDrawingBuffer is needed
   gl.render(scene, camera);
-  const blob = await new Promise<Blob | null>((resolve) => gl.domElement.toBlob(resolve, 'image/png'));
+  // the WebGL canvas is transparent (the stage light is CSS): put the stage behind it
+  const src = gl.domElement;
+  const out = document.createElement('canvas');
+  out.width = src.width;
+  out.height = src.height;
+  const ctx = out.getContext('2d');
+  if (ctx) {
+    const bg = ctx.createLinearGradient(0, 0, 0, out.height);
+    bg.addColorStop(0, '#10131a');
+    bg.addColorStop(1, '#0a0c10');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, out.width, out.height);
+    const light = ctx.createRadialGradient(out.width / 2, out.height * 0.42, 0, out.width / 2, out.height * 0.42, Math.max(out.width, out.height) * 0.55);
+    light.addColorStop(0, 'rgba(70,110,180,0.22)');
+    light.addColorStop(1, 'rgba(70,110,180,0)');
+    ctx.fillStyle = light;
+    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.drawImage(src, 0, 0);
+  }
+  const canvas = ctx ? out : src;
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (blob) {
     download(blob, `${caseIdForFile()}-screenshot.png`);
     return;
   }
-  const dataUrl = gl.domElement.toDataURL('image/png');
+  const dataUrl = canvas.toDataURL('image/png');
   const res = await fetch(dataUrl);
   download(await res.blob(), `${caseIdForFile()}-screenshot.png`);
 }

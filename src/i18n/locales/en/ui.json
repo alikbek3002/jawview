@@ -1,0 +1,29 @@
+{
+  "dashboard": {
+    "liveCaption": "Live 3D · synthetic sample"
+  },
+  "cases": {
+    "emptyTitle": "No X-ray yet",
+    "previewNote": "Preview — synthetic model",
+    "estimateBadge": "Estimate from an X-ray",
+    "demoBadge": "Synthetic"
+  },
+  "settings": {
+    "quality": {
+      "title": "Graphics",
+      "label": "3D quality",
+      "hint": "Shadows, soft shading between the teeth and glass blur. On a weak laptop without a graphics card choose “Economy” — rotation gets smoother.",
+      "auto": "Auto",
+      "high": "High",
+      "low": "Economy",
+      "now": "Now: {{tier}}",
+      "autoNow": "Chosen automatically for this computer: {{tier}}",
+      "tiers": {
+        "high": "high",
+        "medium": "medium",
+        "low": "economy"
+      },
+      "degraded": "The 3D could not keep up with the screen — quality was lowered automatically."
+    }
+  }
+}

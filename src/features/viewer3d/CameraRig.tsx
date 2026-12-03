@@ -5,6 +5,7 @@ import type { OrbitControls as OrbitControlsImpl } from 'three/examples/jsm/cont
 import type { CameraPreset } from '@/types/anatomy';
 import { useViewerStore } from '@/stores/viewerStore';
 import { sceneRegistry } from '@/services/sceneRegistry';
+import { prefersReducedMotion } from '@/components/motion';
 
 const DIRS: Record<CameraPreset, [number, number, number]> = {
   iso: [0.62, 0.42, 1],
@@ -17,8 +18,12 @@ const DIRS: Record<CameraPreset, [number, number, number]> = {
   bottom: [0, -1, 0.02],
 };
 
-const DURATION = 0.75;
-const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+/** Preset moves: on-screen movement → strong ease-in-out (cubic-bezier(0.77,0,0.175,1)-like). */
+const DURATION = 0.85;
+const ease = (t: number) => (t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2);
+/** First fit: a fly-in that decelerates into place (ease-out quint). */
+const INTRO_DURATION = 1.9;
+const easeOut = (t: number) => 1 - Math.pow(1 - t, 5);
 
 /** Bounding sphere of visible meshes (falls back to everything). */
 export function fitSphere(root: Object3D | null): Sphere {
@@ -59,7 +64,7 @@ function focusPoint(id: string): Vector3 | null {
  * the distance to the model. The request is consumed inside useFrame so the
  * model is guaranteed to be mounted when the fit is computed.
  */
-export function CameraRig({ modelRef, margin = 1.08 }: { modelRef: RefObject<Object3D | null>; margin?: number }) {
+export function CameraRig({ modelRef, margin = 1.08, intro = false }: { modelRef: RefObject<Object3D | null>; margin?: number; intro?: boolean }) {
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
   const controls = useThree((s) => s.controls) as unknown as OrbitControlsImpl | null;
   const size = useThree((s) => s.size);
@@ -72,7 +77,19 @@ export function CameraRig({ modelRef, margin = 1.08 }: { modelRef: RefObject<Obj
     toPos: Vector3;
     fromTarget: Vector3;
     toTarget: Vector3;
+    dur: number;
+    ease: (t: number) => number;
   } | null>(null);
+
+  // the hand always wins: grabbing the model cancels any camera move in flight
+  useEffect(() => {
+    if (!controls) return;
+    const cancel = () => {
+      anim.current = null;
+    };
+    controls.addEventListener('start', cancel);
+    return () => controls.removeEventListener('start', cancel);
+  }, [controls]);
 
   useEffect(
     () =>
@@ -118,9 +135,21 @@ export function CameraRig({ modelRef, margin = 1.08 }: { modelRef: RefObject<Obj
       controls.maxDistance = dist * 4;
       if (first.current) {
         first.current = false;
-        camera.position.copy(toPos);
-        controls.target.copy(target);
-        controls.update();
+        if (intro && !prefersReducedMotion()) {
+          // fly-in: from further out, lower and swung to the side, decelerating into place
+          const off = toPos.clone().sub(target);
+          off.applyAxisAngle(new Vector3(0, 1, 0), -0.85);
+          off.y = off.y * 0.2 - off.length() * 0.06;
+          off.multiplyScalar(1.7);
+          camera.position.copy(target).add(off);
+          controls.target.copy(target);
+          controls.update();
+          anim.current = { t: 0, fromPos: camera.position.clone(), toPos, fromTarget: target.clone(), toTarget: target, dur: INTRO_DURATION, ease: easeOut };
+        } else {
+          camera.position.copy(toPos);
+          controls.target.copy(target);
+          controls.update();
+        }
       } else {
         anim.current = {
           t: 0,
@@ -128,13 +157,16 @@ export function CameraRig({ modelRef, margin = 1.08 }: { modelRef: RefObject<Obj
           toPos,
           fromTarget: controls.target.clone(),
           toTarget: target,
+          dur: prefersReducedMotion() ? 0.001 : DURATION,
+          ease,
         };
       }
     }
     const a = anim.current;
     if (a && controls) {
-      a.t = Math.min(1, a.t + dt / DURATION);
-      const k = ease(a.t);
+      // wall-clock time, so a slow machine still finishes on time (big jumps capped)
+      a.t = Math.min(1, a.t + Math.min(dt, 0.12) / a.dur);
+      const k = a.ease(a.t);
       // interpolate on a sphere around the target for an orbit-like move
       const fromOff = a.fromPos.clone().sub(a.fromTarget);
       const toOff = a.toPos.clone().sub(a.toTarget);

@@ -28,7 +28,7 @@ Open the dev server via `localhost`, not `127.0.0.1`.
 ## Web deployment (Vercel)
 
 Public address: <https://jawview.vercel.app> (Vercel project `jawview`, **no git integration** —
-a push does not deploy). Deploy by hand from a checkout of the `redesign` branch:
+a push does not deploy). Deploy by hand from a checkout of `main`:
 
 ```bash
 vercel link --yes --project jawview   # once per checkout
@@ -87,11 +87,29 @@ Layers are separated; a lower layer never imports a higher one.
   session). Under it a view bar in words: what to show · Front / Side / Top / Reset · Roots ·
   Changes from the X-ray · Present. No icon-only toolbar. The CT segmentation demo is research and
   is not a sidebar tab.
-- **Look (redesign week 2):** one graphite palette, one accent (calm blue), three data colours
-  for tooth statuses — all in `src/styles/tokens.css`. Controls use the shared classes in
-  `src/index.css` (`btn`, `btn-primary`, `btn-ghost`, `btn-sm/lg`, `btn-toggle`, `seg`, `field`,
-  `label`, `card`). No gradients, glows, `backdrop-blur`, pill chips, UPPERCASE labels, mono
-  type for UI, or text under 12 px. Honesty labels are calm neutral plaques, not amber banners.
+- **Look (v3 «Lumen», 2026-12):** deep graphite lit by one cold light; layered surfaces
+  (stage → panel → raised card → glass) with a hairline highlight on the top edge; one accent
+  (ice blue) for focus, glow and the 3D rim light; three data colours for tooth statuses — all in
+  `src/styles/tokens.css`. Type: bundled Inter Variable (optical sizes). Controls use the shared
+  classes in `src/index.css` (`btn`, `btn-primary` = lit white key, `btn-accent`, `btn-glass`,
+  `btn-ghost`, `seg`, `field`, `card`, `card-interactive`, `glass`, `eyebrow`, `skeleton`).
+  No text under 12 px, no mono type for UI. Honesty labels stay calm glass plaques, never banners.
+- **Motion:** custom curves only (`--jv-ease-out`, `--jv-ease-in-out`), UI ≤ 300 ms, press =
+  scale(0.97), hover only under `(hover: hover)`, transform/opacity only. Primitives in
+  `src/components/motion` (`Reveal`, `SplitWords`, `CountUp`, `spotlight`, `useScrollProgress`,
+  `useInView`). Never put `Reveal`/`data-reveal` on an element that also has hover transforms —
+  wrap it (unlayered reveal rules would override the hover). Every animation has a
+  `prefers-reduced-motion` fallback. Routes enter through `.jv-page` (App `PageFrame`).
+- **Graphics quality** (`src/stores/qualityStore.ts`): tier high / medium / low from the GPU
+  (SwiftShader/llvmpipe → low, integrated → medium, discrete/Apple → high), user choice in
+  Settings, `?quality=` override for tests and renders; the scene steps down by itself on slow
+  frames (drei `PerformanceMonitor`, auto only). High = N8AO ambient occlusion (lazy chunk),
+  medium = baked contact shadow, low = gradient blob, 1× pixels, no glass blur (`html.jv-lite`).
+  e2e runs on SwiftShader, i.e. the low tier. The WebGL canvas is transparent — the stage
+  (light pool + vignette) is CSS (`.jv-stage`).
+- **3D intro:** the first generated model in a scene assembles itself (jaws close, teeth
+  erupt) and the camera flies in (`Intro.tsx`, `CameraRig intro`); never on estimate rebuilds,
+  never with reduced motion; grabbing the model cancels any camera move.
 
 ## i18n
 
@@ -145,6 +163,9 @@ the top-level key (`t('workspace.topbar.import')`). Add a key to all three files
 - Do not hide build or type errors; do not claim a feature works without running it.
 - New dependencies need a reason and an entry in [docs/ASSET_LICENSES.md](docs/ASSET_LICENSES.md).
 - Stable `data-testid`s are part of the e2e contract (see `tests/e2e/main.spec.ts`).
+- e2e runs on SwiftShader (the *low* graphics tier, 1–5 fps) and warms the dev server first
+  (`tests/e2e/global-setup.ts`). Transient UI a test checks (toasts) must stay ≥ 5 s; heavy
+  first-screen code goes into lazy chunks, or the first test times out on a busy machine.
 - Dev builds expose `window.__jawview = { caseStore, viewerStore }` for tests and debugging.
 
 ## Docs map
@@ -154,4 +175,4 @@ README · [XRAY_TO_3D](docs/XRAY_TO_3D.md) · [PRODUCT_VISION](docs/PRODUCT_VISI
 [AI_INTEGRATION](docs/AI_INTEGRATION.md) · [ASSET_LICENSES](docs/ASSET_LICENSES.md) ·
 [RESEARCH_PLAN](docs/RESEARCH_PLAN.md) · [PERFORMANCE](docs/PERFORMANCE.md) ·
 [DEMO_SCRIPT](docs/DEMO_SCRIPT.md) · [KG_TERMS_REVIEW](docs/KG_TERMS_REVIEW.md) ·
-[redesign](docs/redesign/README.md) ([week 1](docs/redesign/week1.md), [week 2](docs/redesign/week2.md))
+[redesign](docs/redesign/README.md) ([week 1](docs/redesign/week1.md), [week 2](docs/redesign/week2.md), [round 3 «Lumen»](docs/redesign/wow/README.md))

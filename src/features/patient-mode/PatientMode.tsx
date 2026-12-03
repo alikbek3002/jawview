@@ -88,7 +88,7 @@ export function PatientMode() {
       data-testid={testId}
       aria-pressed={view === v}
       onClick={() => setArch(v)}
-      className="h-9! flex-1 px-4! text-[14px]! sm:flex-none"
+      className="h-10! flex-1 px-5! text-[14.5px]! sm:flex-none"
     >
       {t(`patient.view.${v}`)}
     </button>
@@ -96,7 +96,8 @@ export function PatientMode() {
 
   return (
     <div className="relative flex h-dvh flex-col overflow-hidden bg-bg" data-testid="patient-mode">
-      <header className="relative z-20 flex h-12 shrink-0 items-center gap-3 border-b border-line bg-panel px-3">
+      <header className="glass relative z-20 flex h-[52px] shrink-0 items-center gap-3 rounded-none border-0 px-4 shadow-none">
+        <div className="hairline absolute inset-x-0 bottom-0" aria-hidden />
         <Logo compact to="/dashboard" />
         <span className="text-[14px] font-semibold text-fg">{t('patient.title')}</span>
         <div className="flex-1" />
@@ -111,18 +112,18 @@ export function PatientMode() {
           {/* The X-ray scene shows only the image: the 3D canvas is not kept running hidden underneath
               (a covered full-size WebGL canvas stalled frame production when uncovered in testing). */}
           {story && scene?.kind === 'snapshot' && entry ? (
-            <div className="absolute inset-0 z-[5] flex items-center justify-center bg-bg-2 p-3 pt-12 sm:pl-[420px]" data-testid="patient-snapshot">
+            <div className="jv-stage jv-fade absolute inset-0 z-[5] flex items-center justify-center p-3 pt-12 sm:pl-[460px]" data-testid="patient-snapshot">
               <p
                 data-testid="estimated-label"
-                className="pointer-events-none absolute inset-x-2 top-3 z-10 mx-auto flex w-fit max-w-[calc(100%-1rem)] items-center gap-2 rounded-md border border-line-strong bg-panel px-3 py-1.5 text-center text-[12.5px] leading-tight text-fg"
+                className="glass pointer-events-none absolute inset-x-2 top-3 z-10 mx-auto flex w-fit max-w-[calc(100%-1rem)] items-center gap-2 rounded-[12px] px-3 py-1.5 text-center text-[12.5px] leading-tight text-fg"
               >
                 <Info size={14} className="shrink-0 text-fg-3" aria-hidden />
                 {t('viewer.estimatedLabel')}
               </p>
-              <img src={entry.url} alt={t('xray.image.alt')} className="max-h-full max-w-full rounded-md border border-line object-contain" />
+              <img src={entry.url} alt={t('xray.image.alt')} className="jv-img-in max-h-full max-w-full rounded-xl border border-line object-contain shadow-[0_30px_80px_-30px_rgba(0,0,0,0.95)]" />
             </div>
           ) : (
-            <Suspense fallback={<div className="h-full w-full bg-bg-2" />}>
+            <Suspense fallback={<div className="jv-stage h-full w-full" />}>
               <JawScene variant="patient" showSyntheticLabel={false} className="absolute inset-0 h-full w-full" />
             </Suspense>
           )}
@@ -135,7 +136,7 @@ export function PatientMode() {
             <section
               aria-live="polite"
               data-testid="patient-info"
-              className="absolute inset-x-2 bottom-2 z-10 rounded-lg border border-line bg-panel shadow-md sm:inset-x-auto sm:top-4 sm:bottom-auto sm:left-4 sm:w-[360px]"
+              className="glass jv-float-in absolute inset-x-2 bottom-2 z-10 overflow-hidden rounded-[16px] sm:inset-x-auto sm:top-5 sm:bottom-auto sm:left-5 sm:w-[380px]"
             >
               <button
                 type="button"
@@ -145,14 +146,14 @@ export function PatientMode() {
               >
                 <span className="min-w-0">
                   <span className="block text-[12px] text-fg-3">{t('patient.selected')}</span>
-                  <span className="block truncate text-[17px] font-semibold text-fg" data-testid="patient-selected-name">
+                  <span key={selected?.id ?? 'none'} className="jv-step block truncate text-[18px] font-semibold tracking-[-0.015em] text-fg" data-testid="patient-selected-name">
                     {label(selected)}
                   </span>
                 </span>
                 {infoOpen ? <ChevronDown size={16} className="text-fg-2" /> : <ChevronUp size={16} className="text-fg-2" />}
               </button>
               {infoOpen && (
-                <div className="border-t border-line px-4 py-3">
+                <div className="jv-step border-t border-line px-4 py-3">
                   <p className="text-[15px] leading-relaxed text-fg-2">{t(explainKey(selected))}</p>
                   <p className="mt-2 text-[12px] text-fg-3">{t('patient.educational')}</p>
                   <button
@@ -167,7 +168,7 @@ export function PatientMode() {
                   </button>
                   {notesOpen && (
                     <div
-                      className="mt-2 max-h-36 overflow-y-auto rounded-md border border-line bg-bg p-2.5 text-[13px] text-fg-2"
+                      className="jv-pop mt-2 max-h-36 overflow-y-auto rounded-[10px] border border-line bg-black/30 p-2.5 text-[13px] text-fg-2"
                       data-testid="patient-notes"
                     >
                       {notes.length > 0 ? (
@@ -201,7 +202,7 @@ export function PatientMode() {
         )}
       </div>
 
-      <footer className="relative z-20 shrink-0 border-t border-line bg-panel px-3 pt-2.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+      <footer className="glass relative z-20 shrink-0 rounded-none border-x-0 border-b-0 px-3 pt-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] shadow-none">
         {freeScene && (
           <div className="mx-auto flex max-w-3xl flex-col gap-2 sm:flex-row sm:items-center">
             <div className="seg flex" role="group" aria-label={t('patient.view.label')}>
@@ -214,7 +215,7 @@ export function PatientMode() {
                 type="button"
                 data-testid="patient-reset"
                 onClick={() => requestCameraPreset('reset')}
-                className="btn"
+                className="btn btn-lg"
               >
                 {t('patient.reset')}
               </button>

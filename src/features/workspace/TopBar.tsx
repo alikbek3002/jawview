@@ -97,10 +97,11 @@ export function TopBar() {
   const sourceKey = isXray ? 'xray' : isDemo ? 'demo' : 'local';
 
   return (
-    <header className="flex h-12 shrink-0 items-center gap-3 border-b border-line bg-panel px-3" data-testid="topbar">
+    <header className="glass relative z-20 flex h-[52px] shrink-0 items-center gap-3 rounded-none border-0 px-3 shadow-none" data-testid="topbar">
+      <div className="hairline absolute inset-x-0 bottom-0" aria-hidden />
       <Logo to="/dashboard" compact />
       <nav aria-label={t('pages.nav.label')} className="flex min-w-0 items-center gap-2 text-[13px]">
-        <Link to="/cases" className="shrink-0 text-fg-3 hover:text-fg max-md:hidden">
+        <Link to="/cases" className="shrink-0 text-fg-3 transition-colors hover:text-fg max-md:hidden">
           {t('common.nav.cases')}
         </Link>
         <span className="text-fg-3 max-md:hidden" aria-hidden>
